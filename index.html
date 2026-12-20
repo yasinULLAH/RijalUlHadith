@@ -1,0 +1,2982 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl" data-theme="daylight">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+<meta name="theme-color" content="#047857">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="Rijal ul Hadith (رجال الحدیث) — Advanced Mobile-First Hadith Narrator & Sahabah Encyclopedia with Urdu/Arabic/English Regex Search, Genealogy Explorer, and Isnad Mu'asarah Comparator.">
+<title>رجال الحدیث — Rijal ul Hadith Pro</title>
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style>
+  :root {
+    --bg: #f6f8f7;
+    --surface: #ffffff;
+    --surface-2: #eef4f1;
+    --surface-3: #e2ebe6;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-subtle: #64748b;
+    --border: #dce5e0;
+    --primary: #047857;
+    --primary-hover: #065f46;
+    --primary-soft: #d1fae5;
+    --primary-text: #065f46;
+    --accent: #b45309;
+    --accent-soft: #fef3c7;
+    --danger: #dc2626;
+    --danger-soft: #fee2e2;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.08);
+    --shadow-lg: 0 16px 36px rgba(15, 23, 42, 0.14);
+    --radius: 16px;
+    --font-ui: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-ar: 'Amiri', 'Noto Nastaliq Urdu', Georgia, serif;
+    --font-ur: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Amiri', serif;
+    --reader-scale: 1;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  [data-theme="compact"] {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --surface-3: #e2e8f0;
+    --text: #0f172a;
+    --text-muted: #334155;
+    --text-subtle: #64748b;
+    --border: #cbd5e1;
+    --primary: #0f766e;
+    --primary-hover: #115e59;
+    --primary-soft: #ccfbf1;
+    --primary-text: #115e59;
+    --shadow-sm: none;
+    --shadow-md: 0 1px 3px rgba(15, 23, 42, 0.08);
+    --radius: 10px;
+  }
+  [data-theme="soft"] {
+    --bg: #edf1f4;
+    --surface: #f4f7f9;
+    --surface-2: #e5ebf0;
+    --surface-3: #dae2e8;
+    --text: #1e293b;
+    --text-muted: #475569;
+    --text-subtle: #64748b;
+    --border: #d5dde5;
+    --primary: #059669;
+    --primary-hover: #047857;
+    --primary-soft: #d1fae5;
+    --primary-text: #065f46;
+    --shadow-sm: 4px 4px 10px #d3dbe2, -4px -4px 10px #ffffff;
+    --shadow-md: 6px 6px 14px #cdd6de, -6px -6px 14px #ffffff;
+    --radius: 18px;
+  }
+  [data-theme="night"] {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-2: #1e293b;
+    --surface-3: #273549;
+    --text: #f1f5f9;
+    --text-muted: #cbd5e1;
+    --text-subtle: #94a3b8;
+    --border: #263348;
+    --primary: #10b981;
+    --primary-hover: #34d399;
+    --primary-soft: rgba(16, 185, 129, 0.16);
+    --primary-text: #6ee7b7;
+    --accent: #f59e0b;
+    --accent-soft: rgba(245, 158, 11, 0.16);
+    --danger: #f87171;
+    --danger-soft: rgba(248, 113, 113, 0.16);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 20px 44px rgba(0, 0, 0, 0.6);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-ui);
+    min-height: 100%;
+    overflow-x: hidden;
+  }
+  .font-ar { font-family: var(--font-ar); line-height: 1.85; }
+  .font-ur { font-family: var(--font-ur); line-height: 2.0; }
+  .reader-text { font-size: calc(1.05rem * var(--reader-scale)); }
+  .reader-title { font-size: calc(1.22rem * var(--reader-scale)); }
+
+  /* App Shell */
+  .app-shell {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+  }
+  .side-rail {
+    display: none;
+    width: 84px;
+    background: var(--surface);
+    border-inline-end: 1px solid var(--border);
+    flex-direction: column;
+    align-items: center;
+    padding: 14px 8px;
+    gap: 8px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    z-index: 30;
+    flex-shrink: 0;
+  }
+  @media (min-width: 768px) {
+    .side-rail { display: flex; }
+    .bottom-nav { display: none !important; }
+    .main-wrap { padding-bottom: 24px !important; }
+  }
+  .rail-btn {
+    width: 66px;
+    padding: 10px 4px;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: background 0.16s, color 0.16s, transform 0.12s;
+  }
+  .rail-btn:hover { background: var(--surface-2); color: var(--text); }
+  .rail-btn.active { background: var(--primary-soft); color: var(--primary-text); }
+  .rail-btn:active { transform: scale(0.95); }
+
+  .main-wrap {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: calc(74px + var(--safe-bottom));
+  }
+
+  /* Sticky Top Header */
+  .top-bar {
+    position: sticky;
+    top: 0;
+    z-index: 25;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: var(--shadow-sm);
+  }
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, transform 0.12s;
+    flex-shrink: 0;
+  }
+  .icon-btn:hover { background: var(--surface-3); border-color: var(--primary); }
+  .icon-btn:active { transform: scale(0.94); }
+  .icon-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  /* Cards & Chips */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.16s, box-shadow 0.16s, transform 0.12s;
+  }
+  .card-interactive { cursor: pointer; }
+  .card-interactive:hover { border-color: var(--primary); box-shadow: var(--shadow-md); }
+  .card-interactive:active { transform: scale(0.992); }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.14s, color 0.14s, border-color 0.14s, transform 0.1s;
+  }
+  .chip:hover { border-color: var(--primary); color: var(--text); }
+  .chip:active { transform: scale(0.96); }
+  .chip.active {
+    background: var(--primary);
+    color: #ffffff;
+    border-color: var(--primary);
+  }
+  .chip-soft {
+    background: var(--surface-2);
+    border-color: transparent;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .badge-emerald { background: var(--primary-soft); color: var(--primary-text); }
+  .badge-amber { background: var(--accent-soft); color: var(--accent); }
+  .badge-red { background: var(--danger-soft); color: var(--danger); }
+  .badge-slate { background: var(--surface-2); color: var(--text-muted); }
+
+  /* Highlight match */
+  mark.hl {
+    background: #fde047;
+    color: #0f172a;
+    padding: 0 3px;
+    border-radius: 4px;
+    font-weight: 700;
+  }
+  [data-theme="night"] mark.hl {
+    background: #eab308;
+    color: #090d16;
+  }
+
+  /* Bottom Navigation (React Native Tab Bar feel) */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 40;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 6px 4px calc(6px + var(--safe-bottom));
+    box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08);
+  }
+  .nav-tab {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 5px 2px;
+    border: none;
+    background: transparent;
+    color: var(--text-subtle);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    position: relative;
+    transition: color 0.15s;
+  }
+  .nav-tab .nav-pill {
+    width: 48px;
+    height: 28px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.18s, transform 0.14s;
+  }
+  .nav-tab.active { color: var(--primary); }
+  .nav-tab.active .nav-pill { background: var(--primary-soft); color: var(--primary-text); }
+  .nav-tab:active .nav-pill { transform: scale(0.9); }
+  .nav-badge {
+    position: absolute;
+    top: 2px;
+    inset-inline-end: calc(50% - 22px);
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--danger);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Bottom Sheet / Modal */
+  .sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.52);
+    backdrop-filter: blur(3px);
+    z-index: 60;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .sheet-backdrop.open { display: flex; }
+  @media (min-width: 768px) {
+    .sheet-backdrop { align-items: center; padding: 24px; }
+  }
+  .sheet-panel {
+    width: 100%;
+    max-width: 760px;
+    max-height: 90vh;
+    background: var(--surface);
+    border-radius: 24px 24px 0 0;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: sheetUp 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @media (min-width: 768px) {
+    .sheet-panel { border-radius: 22px; max-height: 86vh; }
+  }
+  @keyframes sheetUp {
+    from { transform: translateY(28px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .sheet-handle {
+    width: 40px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--border);
+    margin: 10px auto 4px;
+    flex-shrink: 0;
+  }
+  @media (min-width: 768px) { .sheet-handle { display: none; } }
+
+  /* Horizontal scrollbars clean */
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  /* Toast */
+  .toast-wrap {
+    position: fixed;
+    bottom: calc(82px + var(--safe-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 90;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+    width: max-content;
+    max-width: 92vw;
+  }
+  @media (min-width: 768px) { .toast-wrap { bottom: 24px; } }
+  .toast-item {
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    animation: fadeInToast 0.18s ease-out;
+  }
+  @keyframes fadeInToast {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Search input styling */
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface-2);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 4px 10px;
+    transition: border-color 0.16s, background 0.16s, box-shadow 0.16s;
+  }
+  .search-box:focus-within {
+    border-color: var(--primary);
+    background: var(--surface);
+    box-shadow: 0 0 0 3px var(--primary-soft);
+  }
+  .search-input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 16px;
+    padding: 8px 4px;
+    outline: none;
+    font-family: var(--font-ar), var(--font-ui);
+  }
+  .search-input::placeholder { color: var(--text-subtle); font-size: 14px; }
+
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+
+  .family-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 13px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .family-pill:hover { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-text); }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- Desktop Left Navigation Rail -->
+  <aside class="side-rail" aria-label="Main Navigation">
+    <div class="w-11 h-11 rounded-2xl flex items-center justify-center font-ar font-bold text-white text-xl mb-2 shadow-sm" style="background: linear-gradient(135deg, #047857, #0d9488);" title="رجال الحدیث">ر</div>
+    <button class="rail-btn active" data-tab="search" onclick="switchTab('search')" title="تلاش / Search">
+      <i data-lucide="search" class="w-5 h-5"></i>
+      <span data-i18n="nav_search">تلاش</span>
+    </button>
+    <button class="rail-btn" data-tab="explore" onclick="switchTab('explore')" title="دریافت / Explore">
+      <i data-lucide="compass" class="w-5 h-5"></i>
+      <span data-i18n="nav_explore">دریافت</span>
+    </button>
+    <button class="rail-btn" data-tab="compare" onclick="switchTab('compare')" title="موازنہ / Compare">
+      <i data-lucide="git-compare-arrows" class="w-5 h-5"></i>
+      <span data-i18n="nav_compare">موازنہ</span>
+      <span id="railCompareCount" class="hidden text-[10px] font-bold px-1.5 rounded-full bg-emerald-600 text-white">0</span>
+    </button>
+    <button class="rail-btn" data-tab="saved" onclick="switchTab('saved')" title="محفوظ / Saved">
+      <i data-lucide="bookmark" class="w-5 h-5"></i>
+      <span data-i18n="nav_saved">محفوظ</span>
+      <span id="railSavedCount" class="hidden text-[10px] font-bold px-1.5 rounded-full bg-amber-600 text-white">0</span>
+    </button>
+    <button class="rail-btn" data-tab="tools" onclick="switchTab('tools')" title="ٹولز / Tools">
+      <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+      <span data-i18n="nav_tools">ٹولز</span>
+    </button>
+    <div class="mt-auto flex flex-col gap-2">
+      <button class="icon-btn" onclick="openHelpModal()" title="Regex Help / رہنمائی">
+        <i data-lucide="help-circle" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="main-wrap">
+    <!-- Sticky Top Header -->
+    <header class="top-bar">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center font-ar font-bold text-white text-lg shrink-0 md:hidden" style="background: linear-gradient(135deg, #047857, #0d9488);">ر</div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="font-ar font-bold text-lg leading-tight truncate" style="color: var(--text);">رجال الحدیث</h1>
+            <span id="dbStatusBadge" class="badge badge-emerald text-[11px]">Loading...</span>
+          </div>
+          <p class="text-[11px] truncate" style="color: var(--text-subtle);" data-i18n="app_subtitle">Rijal al-Hadith &amp; Asma al-Rijal Research Studio</p>
+        </div>
+      </div>
+
+      <!-- Compact Icon-Only Theme + Utility Controls (visible on both mobile & desktop) -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button class="icon-btn" id="btnLangToggle" onclick="toggleLanguage()" title="Switch Urdu / English UI">
+          <span class="text-xs font-bold" id="langBadge">EN</span>
+        </button>
+        <button class="icon-btn" id="themeBtnDaylight" onclick="setTheme('daylight')" title="Emerald Daylight Theme">
+          <i data-lucide="sun" class="w-4 h-4"></i>
+        </button>
+        <button class="icon-btn" id="themeBtnCompact" onclick="setTheme('compact')" title="Flat Compact Research Theme">
+          <i data-lucide="layout-list" class="w-4 h-4"></i>
+        </button>
+        <button class="icon-btn" id="themeBtnSoft" onclick="setTheme('soft')" title="Soft Neumorphism Theme">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+        </button>
+        <button class="icon-btn" id="themeBtnNight" onclick="setTheme('night')" title="Night Reading Theme">
+          <i data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+        <button class="icon-btn hidden sm:inline-flex" onclick="toggleFullscreen()" title="Fullscreen Mode">
+          <i data-lucide="maximize-2" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Data Loader / Progress Banner -->
+    <div id="loadBanner" class="hidden px-3 pt-2.5">
+      <div class="max-w-5xl mx-auto card p-3 flex flex-wrap items-center justify-between gap-2.5" style="background: var(--primary-soft); border-color: var(--primary);">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <i data-lucide="database" class="w-5 h-5 shrink-0" style="color: var(--primary-text);"></i>
+          <div class="text-xs sm:text-sm font-medium" style="color: var(--primary-text);" id="loadBannerText">Loading database...</div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnPickLocalDb" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold text-white cursor-pointer" style="background: var(--primary);" onclick="document.getElementById('localDbFileInput').click()">
+            Load data.AM (33k+)
+          </button>
+          <button id="btnDismissBanner" class="hidden px-2 py-1 rounded-lg text-xs font-semibold cursor-pointer" style="color: var(--primary-text);" onclick="document.getElementById('loadBanner').classList.add('hidden')">✕</button>
+        </div>
+        <div id="loadProgressWrap" class="w-full h-1.5 rounded-full overflow-hidden hidden" style="background: rgba(0,0,0,0.12);">
+          <div id="loadProgressBar" class="h-full transition-all duration-150" style="width: 0%; background: var(--primary);"></div>
+        </div>
+      </div>
+    </div>
+    <input type="file" id="localDbFileInput" accept=".AM,.am,.txt,.json" class="hidden" onchange="handleLocalDbFile(event)">
+
+    <!-- Multi-DB Selector Bar (strictly preserved for ?Select URL mode) -->
+    <div id="multiDbBar" class="hidden px-3 pt-2">
+      <div class="max-w-5xl mx-auto card p-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <span class="text-xs font-bold px-2 shrink-0" style="color: var(--primary);">دائرہ تلاش:</span>
+        <button class="chip active" data-load="data.AM" onclick="loadAlternateDb(this)">رجال الحدیث (data.AM)</button>
+        <button class="chip" data-load="quran.AM" onclick="loadAlternateDb(this)">قرآن تفسیر</button>
+        <button class="chip" data-load="lughat.AM" onclick="loadAlternateDb(this)">لغات</button>
+        <button class="chip" data-load="seerat.AM" onclick="loadAlternateDb(this)">سیرت</button>
+        <button class="chip" data-load="tareekh.AM" onclick="loadAlternateDb(this)">تاریخ</button>
+        <button class="chip" data-load="arabi.AM" onclick="loadAlternateDb(this)">الکتب العربیۃ</button>
+        <button class="chip" data-load="All.AM" onclick="loadAlternateDb(this)">تمام کتب</button>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 1: SEARCH ==================== -->
+    <main id="tab-search" class="tab-view active px-3 pt-3 pb-4">
+      <div class="max-w-5xl mx-auto space-y-3">
+        <!-- Sticky Search Card -->
+        <section class="card p-3 space-y-2.5">
+          <div class="flex items-center gap-2">
+            <div class="search-box flex-1">
+              <i data-lucide="search" class="w-5 h-5 shrink-0" style="color: var(--primary);"></i>
+              <input type="text" id="txt" class="search-input" dir="auto" autocomplete="off"
+                     placeholder="راوی، صحابی، کنیت، شہر یا Regex تلاش کریں (مثلاً: عمر، Bukhari، Makkah)..."
+                     oninput="onSearchInput()" onkeydown="if(event.key==='Enter'){executeSearch(true);}">
+              <button id="btnClearSearch" class="hidden p-1.5 rounded-lg hover:bg-black/5 cursor-pointer" style="color: var(--text-subtle);" onclick="clearSearch()" title="Clear / صاف کریں">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+              <button class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white cursor-pointer shrink-0 transition active:scale-95" style="background: var(--primary);" onclick="executeSearch(true)" data-i18n="btn_search">تلاش</button>
+            </div>
+            <button id="btnOpenFilters" class="icon-btn relative" onclick="openFilterSheet()" title="Advanced Filters / فلٹرز">
+              <i data-lucide="sliders" class="w-4 h-4"></i>
+              <span id="activeFilterDot" class="hidden absolute -top-1 -end-1 w-4 h-4 rounded-full text-[10px] font-bold text-white flex items-center justify-center" style="background: var(--accent);">0</span>
+            </button>
+          </div>
+
+          <!-- Compact Options Row + 1-Tap Regex Operator Bar -->
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <button id="optIgnoreDiacritics" class="chip active" onclick="toggleSearchOpt('ignoreDiacritics')" title="اعراب اور حروف کے فرق کو نظرانداز کریں">
+              <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+              <span data-i18n="opt_diacritics">اعراب نظرانداز</span>
+            </button>
+            <button id="optIgnoreOrder" class="chip active" onclick="toggleSearchOpt('ignoreOrder')" title="الفاظ کی ترتیب کے بغیر تلاش (AND search)">
+              <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+              <span data-i18n="opt_order">ترتیب آزاد</span>
+            </button>
+            <button id="optSynonyms" class="chip" onclick="toggleSearchOpt('synonyms')" title="مترادف الفاظ (fatawa.js)">
+              <i data-lucide="git-branch" class="w-3.5 h-3.5"></i>
+              <span data-i18n="opt_synonyms">مترادف الفاظ</span>
+            </button>
+            <button id="optEngDict" class="chip" onclick="toggleSearchOpt('engDict')" title="انگریزی سے اردو لغت (eng_ur_db.js)">
+              <i data-lucide="languages" class="w-3.5 h-3.5"></i>
+              <span data-i18n="opt_engdict">انگریزی→اردو</span>
+            </button>
+
+            <span class="h-5 w-px mx-1 shrink-0" style="background: var(--border);"></span>
+
+            <!-- 1-Tap Mobile Regex Operator Buttons -->
+            <button class="chip chip-soft font-mono" onclick="insertOperator('۔')" title="کوئی بھی حروف (0 یا زیادہ) — .*">۔</button>
+            <button class="chip chip-soft font-mono" onclick="insertOperator('،')" title="کم از کم ایک حرف — .+">،</button>
+            <button class="chip chip-soft font-mono" onclick="insertOperator('/')" title="لفظ یا دوسرا لفظ — OR">/</button>
+            <button class="chip chip-soft font-mono" onclick="insertOperator('&')" title="پورا جملہ یا دوسرا جملہ — &amp;">&amp;</button>
+            <button class="chip chip-soft font-mono" onclick="insertOperator('\'')" title="ایک حرف یا کوئی نہیں — .?">'</button>
+            <button class="chip chip-soft font-mono" onclick="insertOperator('٪')" title="مکمل لفظ — Exact Word">٪</button>
+            <button class="chip chip-soft" onclick="openHelpModal()" title="Regex Guide">
+              <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <!-- Secondary Filter (Refine Within Results) — Now visible on BOTH Mobile & Desktop! -->
+          <div id="secondaryFilterRow" class="hidden pt-1 border-t flex flex-wrap items-center gap-2" style="border-color: var(--border);">
+            <div class="search-box flex-1 min-w-[200px]" style="padding: 2px 8px;">
+              <i data-lucide="filter" class="w-4 h-4 shrink-0" style="color: var(--accent);"></i>
+              <input type="text" id="txtR" class="search-input" style="font-size: 14px; padding: 6px 4px;" dir="auto"
+                     placeholder="نتائج کے اندر مزید فلٹر کریں (Filter within results)..."
+                     oninput="onSecondaryFilterInput()">
+              <button id="btnClearSecondary" class="hidden p-1 text-xs cursor-pointer" style="color: var(--text-subtle);" onclick="clearSecondaryFilter()">✕</button>
+            </div>
+            <select id="sortSelect" onchange="applySortAndRender()" class="px-3 py-2 rounded-xl text-xs font-semibold border cursor-pointer outline-none" style="background: var(--surface-2); border-color: var(--border); color: var(--text);">
+              <option value="relevance">ترتیب: مطابقت (Relevance)</option>
+              <option value="shortest">مختصر پہلے (Shortest)</option>
+              <option value="death_asc">وفات: قدیم سے جدید (AH ↑)</option>
+              <option value="death_desc">وفات: جدید سے قدیم (AH ↓)</option>
+              <option value="alpha">حروفِ تہجی (A-Z / ا-ی)</option>
+            </select>
+          </div>
+
+          <!-- Quick Recent Searches Strip -->
+          <div id="recentHistoryStrip" class="hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+            <span class="text-[11px] font-semibold shrink-0" style="color: var(--text-subtle);" data-i18n="recent_label">حالیہ:</span>
+            <div id="recentHistoryChips" class="flex items-center gap-1.5"></div>
+          </div>
+        </section>
+
+        <!-- Active Filter Pills Summary -->
+        <div id="activeFiltersBar" class="hidden flex flex-wrap items-center gap-1.5 px-1"></div>
+
+        <!-- Results Meta Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+          <div class="flex items-center gap-2">
+            <span id="resultCountText" class="text-xs sm:text-sm font-bold" style="color: var(--text);">Ready</span>
+            <span id="searchTimingBadge" class="hidden text-[11px] px-2 py-0.5 rounded-full" style="background: var(--surface-2); color: var(--text-subtle);"></span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btnRandomize" class="chip chip-soft text-xs py-1 px-2.5" onclick="showRandomNarrators()">
+              <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+              <span data-i18n="btn_random">منتخب راوی</span>
+            </button>
+            <button id="btnExportResults" class="hidden chip chip-soft text-xs py-1 px-2.5" onclick="exportCurrentResults()">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span data-i18n="btn_export">ایکسپورٹ</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Results Container -->
+        <div id="resultsList" class="grid grid-cols-1 gap-2.5"></div>
+
+        <!-- Infinite Scroll Sentinel & Load More -->
+        <div id="loadMoreWrap" class="hidden text-center py-4">
+          <button id="btnLoadMore" class="px-6 py-2.5 rounded-full text-sm font-bold text-white cursor-pointer shadow-sm transition active:scale-95" style="background: var(--primary);" onclick="renderNextPage()">
+            مزید نتائج دکھائیں (Load More)
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== TAB 2: EXPLORE & ANALYTICS ==================== -->
+    <section id="tab-explore" class="tab-view px-3 pt-3 pb-4">
+      <div class="max-w-5xl mx-auto space-y-4">
+        <!-- KPI Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="card p-3.5">
+            <div class="text-xs font-semibold" style="color: var(--text-subtle);" data-i18n="kpi_total">کل اندراجات</div>
+            <div id="kpiTotal" class="text-2xl font-bold mt-1" style="color: var(--primary);">0</div>
+          </div>
+          <div class="card p-3.5">
+            <div class="text-xs font-semibold" style="color: var(--text-subtle);" data-i18n="kpi_structured">منظم راوی پروفائلز</div>
+            <div id="kpiStructured" class="text-2xl font-bold mt-1" style="color: var(--text);">0</div>
+          </div>
+          <div class="card p-3.5">
+            <div class="text-xs font-semibold" style="color: var(--text-subtle);" data-i18n="kpi_usd">أسد الغابة (صحابہ)</div>
+            <div id="kpiUsd" class="text-2xl font-bold mt-1" style="color: var(--accent);">0</div>
+          </div>
+          <div class="card p-3.5">
+            <div class="text-xs font-semibold" style="color: var(--text-subtle);" data-i18n="kpi_martyrs">شہداء کرام</div>
+            <div id="kpiMartyrs" class="text-2xl font-bold mt-1" style="color: var(--danger);">0</div>
+          </div>
+        </div>
+
+        <!-- Daily / Featured Narrator Spotlight -->
+        <div class="card p-4" style="border-inline-start: 4px solid var(--primary);">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="badge badge-emerald"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i> <span data-i18n="spotlight_title">راویِ خصوصی (Narrator Spotlight)</span></span>
+            <button class="chip chip-soft text-xs py-1" onclick="renderSpotlight(true)">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> <span data-i18n="btn_another">اگلا راوی</span>
+            </button>
+          </div>
+          <div id="spotlightBody"></div>
+        </div>
+
+        <!-- Curated Quick Collections -->
+        <div class="card p-4 space-y-3">
+          <h2 class="font-bold text-sm sm:text-base flex items-center gap-2">
+            <i data-lucide="layers" class="w-4 h-4" style="color: var(--primary);"></i>
+            <span data-i18n="collections_title">موضوعاتی مجموعے (Quick Collections)</span>
+          </h2>
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+            <button class="card card-interactive p-3 text-start" onclick="runQuickCollection('khulafa')">
+              <div class="font-ar font-bold text-base" style="color: var(--primary);">خلفائے راشدین و عشرہ مبشرہ</div>
+              <div class="text-[11px] mt-0.5" style="color: var(--text-subtle);">Early Companions</div>
+            </button>
+            <button class="card card-interactive p-3 text-start" onclick="runQuickCollection('mothers')">
+              <div class="font-ar font-bold text-base" style="color: var(--primary);">امہات المؤمنین</div>
+              <div class="text-[11px] mt-0.5" style="color: var(--text-subtle);">Mothers of the Believers</div>
+            </button>
+            <button class="card card-interactive p-3 text-start" onclick="runQuickCollection('martyrs')">
+              <div class="font-ar font-bold text-base" style="color: var(--danger);">شہداء (Martyrs)</div>
+              <div class="text-[11px] mt-0.5" style="color: var(--text-subtle);">کیسے-شہید-</div>
+            </button>
+            <button class="card card-interactive p-3 text-start" onclick="runQuickCollection('women')">
+              <div class="font-ar font-bold text-base" style="color: var(--accent);">خواتین راویات</div>
+              <div class="text-[11px] mt-0.5" style="color: var(--text-subtle);">Female Narrators (بنت / أم)</div>
+            </button>
+            <button class="card card-interactive p-3 text-start" onclick="runQuickCollection('usd')">
+              <div class="font-ar font-bold text-base" style="color: var(--accent);">أسد الغابة</div>
+              <div class="text-[11px] mt-0.5" style="color: var(--text-subtle);">Sahabah Biographies (ب د ع س)</div>
+            </button>
+            <button class="card card-interactive p-3 text-start" onclick="runQuickCollection('city', 'Medina')">
+              <div class="font-ar font-bold text-base">اہلِ مدینہ</div>
+              <div class="text-[11px] mt-0.5" style="color: var(--text-subtle);">Madinah Scholars</div>
+            </button>
+            <button class="card card-interactive p-3 text-start" onclick="runQuickCollection('city', 'Kufa')">
+              <div class="font-ar font-bold text-base">اہلِ کوفہ</div>
+              <div class="text-[11px] mt-0.5" style="color: var(--text-subtle);">Kufa Narrators</div>
+            </button>
+            <button class="card card-interactive p-3 text-start" onclick="runQuickCollection('city', 'Basra')">
+              <div class="font-ar font-bold text-base">اہلِ بصرہ</div>
+              <div class="text-[11px] mt-0.5" style="color: var(--text-subtle);">Basra Narrators</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Analytics Charts & Top Cities -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="card p-4">
+            <h3 class="font-bold text-sm mb-3 flex items-center gap-2">
+              <i data-lucide="bar-chart-3" class="w-4 h-4" style="color: var(--primary);"></i>
+              <span data-i18n="chart_centuries">صدیوں کے مطابق تقسیم (Death Century AH)</span>
+            </h3>
+            <div class="relative h-56">
+              <canvas id="centuryChart"></canvas>
+            </div>
+          </div>
+          <div class="card p-4">
+            <h3 class="font-bold text-sm mb-3 flex items-center gap-2">
+              <i data-lucide="map-pin" class="w-4 h-4" style="color: var(--accent);"></i>
+              <span data-i18n="top_cities">اہم علمی مراکز (Top Centers of Hadith)</span>
+            </h3>
+            <div id="topCitiesList" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: COMPARE & ISNAD MU'ASARAH ==================== -->
+    <section id="tab-compare" class="tab-view px-3 pt-3 pb-4">
+      <div class="max-w-5xl mx-auto space-y-3">
+        <div class="card p-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-bold text-base flex items-center gap-2">
+              <i data-lucide="git-compare-arrows" class="w-5 h-5" style="color: var(--primary);"></i>
+              <span data-i18n="compare_title">راویوں کا موازنہ اور معاصرت (Narrator &amp; Isnad Overlap Comparator)</span>
+            </h2>
+            <p class="text-xs mt-0.5" style="color: var(--text-subtle);" data-i18n="compare_desc">کسی بھی 2 یا 3 راویوں کے درمیان زمانی معاصرت (Mu'asarah)، شہروں اور خاندانی روابط کا تقابل کریں۔</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button class="chip chip-soft text-xs" onclick="loadDemoComparison()">
+              <i data-lucide="zap" class="w-3.5 h-3.5"></i> <span data-i18n="btn_demo_compare">مثال دیکھیں</span>
+            </button>
+            <button class="chip chip-soft text-xs" style="color: var(--danger);" onclick="clearCompare()">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> <span data-i18n="btn_clear">صاف کریں</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Overlap / Mu'asarah Verdict Card -->
+        <div id="muasarahCard" class="hidden card p-4"></div>
+
+        <!-- Side-by-Side Cards -->
+        <div id="compareGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: SAVED, NOTES & HISTORY ==================== -->
+    <section id="tab-saved" class="tab-view px-3 pt-3 pb-4">
+      <div class="max-w-5xl mx-auto space-y-4">
+        <!-- Sub-tabs inside Saved -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <button class="chip active" id="subTabBookmarks" onclick="switchSavedSubTab('bookmarks')" data-i18n="sub_bookmarks">محفوظ راوی (Bookmarks)</button>
+            <button class="chip" id="subTabNotes" onclick="switchSavedSubTab('notes')" data-i18n="sub_notes">تحقیقی نوٹس (Notes)</button>
+            <button class="chip" id="subTabHistory" onclick="switchSavedSubTab('history')" data-i18n="sub_history">تلاش کی تاریخ (History)</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button class="chip chip-soft text-xs" onclick="exportResearchBackup()">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Backup JSON
+            </button>
+            <button class="chip chip-soft text-xs" onclick="document.getElementById('importBackupInput').click()">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i> Restore
+            </button>
+            <input type="file" id="importBackupInput" accept=".json" class="hidden" onchange="importResearchBackup(event)">
+          </div>
+        </div>
+
+        <div id="savedContentArea" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: TOOLS & SETTINGS ==================== -->
+    <section id="tab-tools" class="tab-view px-3 pt-3 pb-4">
+      <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-3">
+        <!-- Database & Offline Cache Manager -->
+        <div class="card p-4 space-y-3">
+          <h2 class="font-bold text-base flex items-center gap-2">
+            <i data-lucide="hard-drive" class="w-5 h-5" style="color: var(--primary);"></i>
+            <span data-i18n="tools_db_title">ڈیٹابیس اور آف لائن کیشے (Database Manager)</span>
+          </h2>
+          <div class="p-3 rounded-xl space-y-1.5 text-xs sm:text-sm" style="background: var(--surface-2);">
+            <div class="flex justify-between"><span style="color: var(--text-subtle);">Active Source:</span><strong id="toolDbSource">—</strong></div>
+            <div class="flex justify-between"><span style="color: var(--text-subtle);">Total Narrators:</span><strong id="toolDbCount">0</strong></div>
+            <div class="flex justify-between"><span style="color: var(--text-subtle);">Synonyms (fatawa.js):</span><strong id="toolSynCount">0</strong></div>
+            <div class="flex justify-between"><span style="color: var(--text-subtle);">Eng→Ur Dict:</span><strong id="toolDictCount">0</strong></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button class="px-3 py-2.5 rounded-xl text-xs font-bold text-white cursor-pointer flex items-center justify-center gap-1.5" style="background: var(--primary);" onclick="document.getElementById('localDbFileInput').click()">
+              <i data-lucide="folder-open" class="w-4 h-4"></i> Load Local data.AM
+            </button>
+            <button class="px-3 py-2.5 rounded-xl text-xs font-bold border cursor-pointer flex items-center justify-center gap-1.5" style="background: var(--surface-2); border-color: var(--border);" onclick="reloadDatabaseFromNetwork()">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i> Reload data.AM
+            </button>
+            <button class="px-3 py-2.5 rounded-xl text-xs font-bold border cursor-pointer flex items-center justify-center gap-1.5 sm:col-span-2" style="color: var(--danger); border-color: var(--danger-soft); background: var(--danger-soft);" onclick="confirmClearDbCache()">
+              <i data-lucide="trash-2" class="w-4 h-4"></i> Clear Offline IndexedDB Cache
+            </button>
+          </div>
+        </div>
+
+        <!-- Typography & Reading Preferences -->
+        <div class="card p-4 space-y-3">
+          <h2 class="font-bold text-base flex items-center gap-2">
+            <i data-lucide="type" class="w-5 h-5" style="color: var(--accent);"></i>
+            <span data-i18n="tools_read_title">خط اور مطالعہ کی ترتیبات (Typography &amp; Display)</span>
+          </h2>
+          <div class="space-y-3 text-xs sm:text-sm">
+            <div>
+              <div class="flex justify-between mb-1">
+                <label for="fontScaleRange" class="font-semibold">Arabic / Urdu Font Size</label>
+                <span id="fontScaleVal" class="font-bold" style="color: var(--primary);">100%</span>
+              </div>
+              <input type="range" id="fontScaleRange" min="85" max="140" step="5" value="100" class="w-full accent-emerald-600" oninput="setFontScale(this.value)">
+            </div>
+            <div>
+              <label for="fontFamilySelect" class="font-semibold block mb-1">Script Font Style</label>
+              <select id="fontFamilySelect" onchange="setScriptFont(this.value)" class="w-full px-3 py-2 rounded-xl border outline-none" style="background: var(--surface-2); border-color: var(--border); color: var(--text);">
+                <option value="amiri">Amiri Naskh (Classic Hadith Print)</option>
+                <option value="nastaliq">Noto Nastaliq Urdu / Jameel Noori</option>
+                <option value="system">System Clean Sans / Arabic</option>
+              </select>
+            </div>
+            <div class="p-3 rounded-xl font-ar reader-text text-center" style="background: var(--surface-2);">
+              أبو بكر الصديق — عبد الله بن أبي قحافة عثمان بن عامر (ولادت: 51 BH / وفات: 13 AH)
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Regex Guide & Live Tester (Upgraded help.html built right in!) -->
+        <div class="card p-4 space-y-3 md:col-span-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-bold text-base flex items-center gap-2">
+              <i data-lucide="code-2" class="w-5 h-5" style="color: var(--primary);"></i>
+              <span data-i18n="tools_regex_title">ایڈوانس ریگولر ایکسپریشن (Urdu Regex Operators Guide)</span>
+            </h2>
+            <span class="badge badge-slate">100% Maktabatullah Syntax Compatible</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5" id="regexGuideCards"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Mobile Bottom Navigation Bar (React Native Tab Bar) -->
+<nav class="bottom-nav" aria-label="Mobile Navigation">
+  <button class="nav-tab active" data-tab="search" onclick="switchTab('search')">
+    <div class="nav-pill"><i data-lucide="search" class="w-5 h-5"></i></div>
+    <span data-i18n="nav_search">تلاش</span>
+  </button>
+  <button class="nav-tab" data-tab="explore" onclick="switchTab('explore')">
+    <div class="nav-pill"><i data-lucide="compass" class="w-5 h-5"></i></div>
+    <span data-i18n="nav_explore">دریافت</span>
+  </button>
+  <button class="nav-tab" data-tab="compare" onclick="switchTab('compare')">
+    <div class="nav-pill"><i data-lucide="git-compare-arrows" class="w-5 h-5"></i></div>
+    <span data-i18n="nav_compare">موازنہ</span>
+    <span id="mobileCompareBadge" class="nav-badge hidden">0</span>
+  </button>
+  <button class="nav-tab" data-tab="saved" onclick="switchTab('saved')">
+    <div class="nav-pill"><i data-lucide="bookmark" class="w-5 h-5"></i></div>
+    <span data-i18n="nav_saved">محفوظ</span>
+    <span id="mobileSavedBadge" class="nav-badge hidden">0</span>
+  </button>
+  <button class="nav-tab" data-tab="tools" onclick="switchTab('tools')">
+    <div class="nav-pill"><i data-lucide="sliders-horizontal" class="w-5 h-5"></i></div>
+    <span data-i18n="nav_tools">ٹولز</span>
+  </button>
+</nav>
+
+<!-- ==================== BOTTOM SHEET: ADVANCED FILTERS ==================== -->
+<div id="filterSheet" class="sheet-backdrop" onclick="if(event.target===this)closeSheet('filterSheet')">
+  <div class="sheet-panel">
+    <div class="sheet-handle"></div>
+    <div class="px-4 py-3 border-b flex items-center justify-between" style="border-color: var(--border);">
+      <h3 class="font-bold text-base flex items-center gap-2">
+        <i data-lucide="sliders" class="w-4 h-4" style="color: var(--primary);"></i>
+        <span data-i18n="filter_title">ایڈوانس فلٹرز (Advanced Filters)</span>
+      </h3>
+      <button class="icon-btn" onclick="closeSheet('filterSheet')"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+    <div class="p-4 overflow-y-auto space-y-4 text-sm">
+      <div>
+        <label class="font-bold text-xs block mb-2" style="color: var(--text-subtle);">ڈیٹا کی قسم (Record Type)</label>
+        <div class="flex flex-wrap gap-1.5" id="fltTypeGroup">
+          <button class="chip active" data-val="all" onclick="setFacet('type','all')">سب (All)</button>
+          <button class="chip" data-val="structured" onclick="setFacet('type','structured')">منظم راوی (Structured)</button>
+          <button class="chip" data-val="usd" onclick="setFacet('type','usd')">أسد الغابة (Usd al-Ghabah)</button>
+        </div>
+      </div>
+
+      <div>
+        <label class="font-bold text-xs block mb-2" style="color: var(--text-subtle);">دورِ وفات (Era / Death Century AH)</label>
+        <div class="flex flex-wrap gap-1.5" id="fltEraGroup">
+          <button class="chip active" data-val="all" onclick="setFacet('era','all')">سب ادوار</button>
+          <button class="chip" data-val="0-50" onclick="setFacet('era','0-50')">1–50 AH (ابتدائی صحابہ)</button>
+          <button class="chip" data-val="51-100" onclick="setFacet('era','51-100')">51–100 AH (صحابہ / کبار تابعین)</button>
+          <button class="chip" data-val="101-150" onclick="setFacet('era','101-150')">101–150 AH (تابعین)</button>
+          <button class="chip" data-val="151-200" onclick="setFacet('era','151-200')">151–200 AH (تبع تابعین)</button>
+          <button class="chip" data-val="201-300" onclick="setFacet('era','201-300')">201–300 AH (ائمہ حدیث)</button>
+          <button class="chip" data-val="301-999" onclick="setFacet('era','301-999')">301+ AH (متأخرین)</button>
+        </div>
+      </div>
+
+      <div>
+        <label class="font-bold text-xs block mb-2" style="color: var(--text-subtle);">نوعیتِ وفات (Manner of Death)</label>
+        <div class="flex flex-wrap gap-1.5" id="fltDeathGroup">
+          <button class="chip active" data-val="all" onclick="setFacet('death','all')">سب</button>
+          <button class="chip" data-val="martyr" onclick="setFacet('death','martyr')">شہید (Martyr)</button>
+          <button class="chip" data-val="natural" onclick="setFacet('death','natural')">طبعی وفات (Natural)</button>
+        </div>
+      </div>
+
+      <div>
+        <label class="font-bold text-xs block mb-2" style="color: var(--text-subtle);">شہرِ قیام (City of Residence)</label>
+        <div class="flex flex-wrap gap-1.5" id="fltCityGroup">
+          <button class="chip active" data-val="all" onclick="setFacet('city','all')">سب شہر</button>
+          <button class="chip" data-val="Medina" onclick="setFacet('city','Medina')">Medina / مدینہ</button>
+          <button class="chip" data-val="Makkah" onclick="setFacet('city','Makkah')">Makkah / مکہ</button>
+          <button class="chip" data-val="Kufa" onclick="setFacet('city','Kufa')">Kufa / کوفہ</button>
+          <button class="chip" data-val="Basra" onclick="setFacet('city','Basra')">Basra / بصرہ</button>
+          <button class="chip" data-val="Damascus" onclick="setFacet('city','Damascus')">Damascus / دمشق</button>
+          <button class="chip" data-val="Baghdad" onclick="setFacet('city','Baghdad')">Baghdad / بغداد</button>
+          <button class="chip" data-val="Egypt" onclick="setFacet('city','Egypt')">Egypt / مصر</button>
+          <button class="chip" data-val="Hijaz" onclick="setFacet('city','Hijaz')">Hijaz / حجاز</button>
+          <button class="chip" data-val="Sham" onclick="setFacet('city','Sham')">Sham / شام</button>
+        </div>
+      </div>
+
+      <div>
+        <label class="font-bold text-xs block mb-2" style="color: var(--text-subtle);">تلاش کا دائرہ (Search Field Scope)</label>
+        <div class="flex flex-wrap gap-1.5" id="fltScopeGroup">
+          <button class="chip active" data-val="all" onclick="setFacet('scope','all')">مکمل اندراج (All Fields)</button>
+          <button class="chip" data-val="name" onclick="setFacet('scope','name')">صرف نام و کنیت (Name &amp; Kunyah)</button>
+          <button class="chip" data-val="family" onclick="setFacet('scope','family')">خاندان و نسب (Family Tree)</button>
+          <button class="chip" data-val="geo" onclick="setFacet('scope','geo')">شہر اور تواریخ (Cities &amp; Dates)</button>
+        </div>
+      </div>
+    </div>
+    <div class="px-4 py-3 border-t flex items-center justify-between gap-2" style="border-color: var(--border); background: var(--surface-2);">
+      <button class="px-4 py-2 rounded-xl text-xs font-bold border cursor-pointer" style="border-color: var(--border); background: var(--surface);" onclick="resetAllFacets()">Reset Filters</button>
+      <button class="px-5 py-2 rounded-xl text-xs font-bold text-white cursor-pointer" style="background: var(--primary);" onclick="closeSheet('filterSheet'); executeSearch(false);">Apply Filters</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== BOTTOM SHEET / RICH DIALOG: NARRATOR DETAIL ==================== -->
+<div id="detailSheet" class="sheet-backdrop" onclick="if(event.target===this)closeSheet('detailSheet')">
+  <div class="sheet-panel">
+    <div class="sheet-handle"></div>
+    <div class="px-4 py-3 border-b flex items-center justify-between gap-2" style="border-color: var(--border);">
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="detailTypeBadge" class="badge badge-emerald">Narrator</span>
+        <span id="detailEraBadge" class="badge badge-slate hidden"></span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="detailBtnBookmark" class="icon-btn" onclick="toggleDetailBookmark()" title="Bookmark / محفوظ کریں"><i data-lucide="bookmark" class="w-4 h-4"></i></button>
+        <button id="detailBtnCompare" class="icon-btn" onclick="toggleDetailCompare()" title="Compare / موازنہ"><i data-lucide="git-compare-arrows" class="w-4 h-4"></i></button>
+        <button class="icon-btn" onclick="copyDetailCitation()" title="Copy Citation / کاپی"><i data-lucide="copy" class="w-4 h-4"></i></button>
+        <button class="icon-btn" onclick="shareDetailNarrator()" title="Share / شیئر"><i data-lucide="share-2" class="w-4 h-4"></i></button>
+        <button class="icon-btn" onclick="closeSheet('detailSheet')" title="Close"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+    </div>
+    <div id="detailBody" class="p-4 sm:p-5 overflow-y-auto space-y-4"></div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: CONFIRMATION ==================== -->
+<div id="confirmModal" class="sheet-backdrop" onclick="if(event.target===this)closeConfirm(false)">
+  <div class="sheet-panel" style="max-width: 420px;">
+    <div class="sheet-handle"></div>
+    <div class="p-5 space-y-4">
+      <h3 id="confirmTitle" class="font-bold text-base">Confirm Action</h3>
+      <p id="confirmMessage" class="text-sm" style="color: var(--text-muted);"></p>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button class="px-4 py-2 rounded-xl text-xs font-bold border cursor-pointer" style="border-color: var(--border);" onclick="closeConfirm(false)">Cancel</button>
+        <button id="confirmOkBtn" class="px-4 py-2 rounded-xl text-xs font-bold text-white cursor-pointer" style="background: var(--danger);" onclick="closeConfirm(true)">Confirm</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Notifications -->
+<div id="toastWrap" class="toast-wrap"></div>
+
+<!-- Optional local companion scripts (loaded gracefully if present alongside index.html) -->
+<script>
+window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والسلام..Muhammad bin 'Abdullah b. 'Abd al-Muttalib b. Hashim b. 'Abd Manaf b. Qusayy b. Kilab b. Murrah والد۔ عبدالله بن عبد المطلب‎ والدہ- Amina bint Wahb b 'Abd Munaf bin Zuhrah بھائی بہن- None بیویاں- خديجة بنت خويلد سودة بنت زمعة أمّ المؤمنين عائشة بنت أبي بكر الصديق حفصة بنت عمر بن الخطاب أم المؤمنين زينب بنت خزيمة أم سلمة بنت أبي أمية زينب بنت جحش الأسدية أم المؤمنين جويرية بنت الحارث أم حبيبة رملة بنت أبي سفيان صفية بنت حيي بن أخطب ميمونة بنت الحارث بن حزن الهلالية مارية القبطية أم ولد بچے- القاسم بن سيدنا رسول الله صلى الله عليه زينب بنت سيد ولد آدم محمد بن عبد الله رقية بنت محمد بن عبد الله أم كلثوم بنت سيد البشر رسول الله فاطمة الزهراء بنت محمد بن عبد الله عبد الله بن سيد البشر محمد بن عبد الله إبراهيم بن سيد البشر محمد بن عبد الله ولادت- 53 BH/570 CE (9th Rabi' awwal) جگہ- Makkah وفات- 11 AH/632 CE (12th Rabi' awwal جگہ- Medina -طبعی وفات- قیام- Makkah/Medina کنیت- Abu Qasim", "أبو بكر الصديق..Abdullah/'Atique bin Abi Qahafah('Uthman) b. 'Amir b. 'Amr b. Ka'b b. Sa'd b. Taym b. Murra والد۔ أبو قحافة عثمان بن عامر بن عمرو والدہ- سلمى بنت صخر أم الخير بھائی بہن- Quafah ibn Uthman Mu'taq Utaiq بیویاں- Qutaylah bint Abdul-'Uzza أم رومان زينب بنت عامر أسماء بنت عميس بن معد حبيبة بنت خارجة بن زيد بچے- أسماء بنت أبي بكر الصديق عبد الله بن أبي بكر أمّ المؤمنين عائشة بنت أبي بكر الصديق عبد الرحمن بن أبي بكر الصديق محمد بن أبي بكر الصديق أم كلثوم بنت أبي بكر الصديق ولادت- 51 BH/573 CE جگہ- Makkah وفات- 13 AH/634 CE جگہ- Medina -طبعی وفات- قیام- Makkah/Medina کنیت- Abu Bakr", "عمر بن الخطاب بن نفيل..Umar bin al-Khattab b. Nufayl b. 'Abdul-'Uzza b. Riyah b. 'Abdullah b. Qurt b. Razah b. 'Adi b. Ka'b والد۔ Khattab ibn Nufayl والدہ- Hantamah bint Hisham Makhzumi بھائی بہن- زيد بن الخطاب بن نفيل العدوي فاطمة بنت الخطاب بن نفيل القرشية العدوية صفية بنت الخطاب بن نفيل القرشية العدوية بیویاں- زينب بنت مظعون بن حبيب الجمحية أم كلثوم بنت عمرو بن جرول الخزاعية قريبة بنت أبي أمية جميلة بنت ثابت بن أبي الأقلح عاتكة بنت زيد بن عمرو بن نفيل أم كلثوم بنت علي بن أبي طالب أم حكيم بنت الحارث بن هشام بن المغيرة Umm Walad(Lihayyah) Umm Walad(Fakhihah) بچے- عبد الله بن عمر بن الخطاب حفصة بنت عمر بن الخطاب أم المؤمنين عبد الرحمن الأكبر بن عمر بن الخطاب عبيد الله بن عمر بن الخطاب زيد بن عمر بن الخطاب عاصم بن عمر بن الخطاب عياض بن عمر بن الخطاب عياض بن عمر بن الخطاب رقية بنت عمر بن الخطاب فاطمة بنت عمر بن الخطاب 'Abdur Rahman(middle) 'Abdur Rahman(younger) زينب بنت عمر بن الخطاب ولادت- 41 BH/582 CE جگہ- Makkah وفات- 23 AH/645 CE جگہ- Medinah کیسے-شہید- قیام- Makkah/Medina کنیت- Abu Hafs al-Farooq", "عثمان بن عفان..'Uthman Ibn 'Affan b. Abi al-'As b. Umayya b. 'Abd Shams b. 'Abd Manaf b. Qusayy b. Kilab b. Murrah والد۔ 'Affan ibn Abi al-'As والدہ- أروى بنت كريز بن ربيعة بھائی بہن- آمنة بنت عفان بن أبي العاص بیویاں- رقية بنت محمد بن عبد الله أم كلثوم بنت سيد البشر رسول الله فاختة بنت غزوان رملة بنت شيبة بن ربيعة بن عبد شمس أم عمرو بنت جندب بن عمرو فاطمة بنت الوليد بن عبد شمس نائلة بچے- عبد الله بن عثمان بن عفان عبد الله بن عثمان بن عفان عائشة بنت عثمان بن عفان أم أبان بنت عثمان بن عفان أم عمرو بنت عثمان بن عفان عمرو بن عثمان بن عفان أبان بن عثمان بن عفان عمر بن عثمان بن عفان خالد بن عثمان بن عفان مريم بنت عثمان بن عفان الوليد بن عثمان بن عفان سعيد بن عثمان بن عفان أم عثمان بنت عثمان بن عفان أم خالد بنت عثمان بن عفان أروى بنت عثمان بن عفان أم أبان بنت عثمان بن عفان مريم بنت عثمان بن عفان ولادت- 47 BH/579 CE جگہ- Ta'if وفات- 35 AH/655 CE جگہ- Medinah کیسے-شہید- قیام- Makkah/Abyssinia/Medinah کنیت- Dhun-Nurayn Abu 'Abdullah", "علي بن أبي طالب بن عبد المطلب..Ali ibn Abī Tālib ibn 'Abd al-Muttalib b. Hashim b. 'Abd Manaf b. Qusayy b. Kilab b. Murrah b. Ka'b والد۔ أبو طالب بن عبد المطلب بن هاشم والدہ- فاطمة بنت أسد بن هاشم بن عبد مناف بھائی بہن- طالب بن ابي طالب عقيل بن أبي طالب جعفر بن أبي طالب بن عبد المطلب ام هانى بنت أبي طالب جمانة بنت أبي طالب بن عبد المطلب بیویاں- فاطمة الزهراء بنت محمد بن عبد الله خولة الحنفية أسماء بنت عميس بن معد Umm Walad(s) بچے- الحسن بن علي بن أﺑﻲ طالب حسين بن علي بن أﺑﻲ طالب زينب بنت على بن أبي طالب أم كلثوم بنت علي بن أبي طالب محمد بن الحنفية al-Abbas عمر بن علي بن أبي طالب Ja'far 'Uthman Yahya (died young) فاطمة بنت علي بن أبي طالب others ولادت- 23 BH/600 CE (13 Rajab) جگہ- Makkah وفات- 40 AH/661 CE (21 Ramadhan) جگہ- Kufa کیسے-شہید- قیام- Makkah/Medina/kufa کنیت- Abu al-Hasan Abu Turab", "طلحة بن عبيد الله..Talha ibn 'Ubaidullah b. 'Uthman b. 'Amr b. Ka'b b. Sa'd b. Taym b. Murrah b. Ka'b b. Lu'ayy والد۔ 'Ubaidullah b. 'Uthman b. 'Amr والدہ- الصعبة بنت الحضرمي بھائی بہن- عثمان بن عبيد الله بن عثمان التيمي بیویاں- حمنة بنت جحش الأسدية خولة بنت القعقاع بن معبد أم أبان بنت عتبة بن ربيعة بنت عبد شمس أم كلثوم بنت أبي بكر الصديق سعدى بنت عوف المرية الجرباء بنت قسامة بن قيس بچے- محمد بن طلحة بن عبيد الله القرشي التيمي عمران بن طلحة بن عبيد الله التيمي موسى بن طلحة بن عبيد الله التيمى يعقوب بن طلحة بن عبيد الله التيمي إسماعيل بن طلحة بن عبيد الله التيمي إسحاق بن طلحة بن عبيد الله التيمي زكريا بن طلحة بن عبيد الله يوسف بن طلحة بن عبيد الله التيمى عائشة بنت طلحة بن عبيد الله التيمى عيسى بن طلحة بن عبيد الله يحيى بن طلحة بن عبيد الله القرشي Umm Ishaq ولادت- 28 BH/596 CE جگہ- Makkah وفات- 36 AH/656 CE جگہ- Medinah کیسے-شہید-(Jamal) قیام- Makkah/Medinah کنیت- Abu Muhammad", "الزبير بن العوام بن خويلد..Zubayr ibn al-'Awwam bin Khuwaylid bin Asad bin 'Abdul-'Uzza bin Quasyy bin Kilab b. Murrah والد۔ Awwam ibn Khuwaylid bin Asad bin 'Abdul-'Uzza والدہ- صفية بنت عبد المطلب بن هاشم بھائی بہن- السائب بن العوام القرشي الأسدي زينب بنت العوام بن خويلد بن أسد القرشية أم حبيب بنت العوام بن خويلد القرشية عبد الرحمن بن العوام بن خويلد الأسدي عبيد الله بن العوام بن خويلد القرشي بجير بن العوام القرشي الأسدي بیویاں- أسماء بنت أبي بكر الصديق أم خالد بنت خالد بن سعيد بن العاص أم كلثوم بنت عقبة بن أبي معيط al-Rabab bnt Unaif Zainab bint Bishr al-Halal bint Qays تماضر بنت الأصبغ الكلبية بچے- عبد الله بن الزبير بن العوام المنذر بن الزبير بن العوام القرشي عروة بن الزبير عاصم بن الزبير بن العوام al-Muhajir ibn al-Zubayr خديجة الكبرى بنت الزبير بن العوام Ummul Hasan bint al-Zubayr 'Aisha bint al-Zubayr خالد بن الزبير بن العوام عمرو بن الزبير بن العوام حبيبة بنت الزبير بن العوام سودة بنت الزبير بن العوام هند بنت الزبير بن العوام زينب بنت الزبير بن العوام بن خويلد الأسد مصعب بن الزبير بن العوام الأسدي القرشي حمزة بن الزبير بن العوام رملة بنت الزبير بن العوام عبيدة بن الزبير بن العوام القرشي المدني جعفر بن الزبير بن العوام القرشي المدني حفصة بنت الزبير بن العوام خديجة بنت الزبير بن العوام ولادت- 28 BH/596 CE جگہ- Makkah وفات- 36 AH/656 CE جگہ- Medinah کیسے-شہید-[Jamal] قیام- Makkah/Medinah کنیت- Abu 'Abdullah", "عبد الرحمن بن عوف..'Abd ar-Rahman bin 'Awf b. 'Abd 'Awf b. 'Abd b. al-Harith b. Zuhrah b. Kilab b. Murrah b. Ka'b والد۔ 'Awf b. 'Abd 'Awf b. 'Abd b. al-Harith والدہ- الشفاء بنت عوف بن عبد بن الحارث بھائی بہن- عاتكة بنت عوف بن عبد عوف الشفاء بنت عوف بن عبد عوف عبد الله بن عوف الزهري هالة بنت عوف الزهرية بیویاں- أم كلثوم بنت عتبة بن ربيعة بن عبد شمس أم كلثوم بنت عقبة بن أبي معيط سهلة بنت عاصم بن عدي الأنصارية Bahria bint Hani سهلة بنت سهيل بن عمرو أم حكيم بنت قارظ بن خالد bint Abi al-Husayn تماضر بنت الأصبغ الكلبية أسماء بنت سلامة Umm Wald بادية بنت غيلان بن سلمة الثقفي بچے- Salim محمد بن عبد الرحمن بن عوف الزهرى إبراهيم بن عبد الرحمن بن عوف الزهرى حميد بن عبد الرحمن بن عوف الزهرى Isma'il Hamida Ammatur Rahman Ma'n عمر بن عبد الرحمن بن عوف زيد بن عبد الرحمن بن عوف الزهرى Ammatur Rahman عروة الأكبر بن عبد الرحمن بن عوف الزهرى سالم الأصغر بن عبد الرحمن بن عوف الزهرى أبو بكر بن عبد الرحمن بن عوف الزهرى عبد الله بن عبد الرحمن بن عوف الزهرى أبو سلمة بن عبد الرحمن بن عوف عبد الرحمن بن عبد الرحمن بن عوف الزهرى مصعب بن عبد الرحمن بن عوف Suhayl Jawayriya ولادت- ~43 BH/580 CE (est.) جگہ- Makkah وفات- 32 AH/654 CE جگہ- Medianh -طبعی وفات- قیام- Makkah/Abyssinia/Medinah کنیت- Abu Muhammad", "سعد بن أبي وقاص..Sa'd ibn Abi Waqqas (Malik) b. Uhaib b. 'Abd Manaf b. Zuhrah b. Kilab b. Murrah b. Ka'b والد۔ Malik bin Uhaib bin 'Abd Manaf والدہ- Hamnah bint Sufyan bin Umayyah bin 'Abd Shams بھائی بہن- عامر بن أبي وقاص عمير بن أبي وقاص عتبة بن أبي وقاص بیویاں- bint Shihab bin 'Abdullah Maria bint Qays Umm 'Amir أم حكيم بنت قارظ بن خالد Others بچے- إسحاق بن سعد بن أبي وقاص Umm Hakam عمر بن سعد بن أبي وقاص محمد بن سعد بن أبي وقاص Umm Qasim Umm Khultum عامر بن سعد بن أبي وقاص إسماعيل بن سعد بن أبي وقاص مصعب بن سعد بن أبى وقاص الزهرى إبراهيم بن سعد بن أبى وقاص الزهرى يعقوب بن سعد بن أبى وقاص الزهرى عائشة بنت سعد بن أبي وقاص الزهرية يحيى بن سعد بن أبي وقاص الزهرى Salih عبد الله بن سعد بن أبي وقاص الزهرى 'Abdur Rahman عمير بن سعد بن أبي وقاص الزهرى عمرو بن سعد بن أبي وقاص الزهرى Others ولادت- 39 BH/584 CE جگہ- Makkah وفات- 55 AH/664 CE جگہ- (Al-'Atiq) Medina -طبعی وفات- قیام- Makkah/Medina/Kufa کنیت- Abu Ishaq", "أبو عبيدة بن الجراح..'Amir ibn 'Abdullah ibn al-Jarrah b. Hilal b. Uhaib b. Dabbah b. Al-Harith b. Fihr b. Malik والد۔ 'Abdullah ibn al-Jarrah والدہ- Umm Ghanm bint Jabir bin 'Abdul-'Uzza بھائی بہن- يزيد بن عبد الله بن الجراح بیویاں- Hind bint Jabar Warja بچے- Yazid and 'Ubaidah 'Umair ولادت- 40 BH/584 CE جگہ- Makkah وفات- 18 AH/640 CE جگہ- 'Amawas Palestine -طبعی وفات-/Plague قیام- Makkah/Medina/Syria کنیت- Abu 'Ubaidah", "سعيد بن زيد..Sa'id bin Zayd bin 'Amr b. Nufayl b. 'Abd al-Uzza b. Riyah b. 'Abdullah b. Qurt b. Razah b. 'Adi والد۔ زيد بن عمرو بن نفيل العدوي والدہ- فاطمة بنت بعجة بن أمية بھائی بہن- عاتكة بنت زيد بن عمرو بن نفيل بیویاں- فاطمة بنت الخطاب بن نفيل القرشية العدوية خيرة بنت قيس بچے- أسماء بنت سعيد بن زيد Zayd هشام بن سعيد بن زيد بن عمر بن نف 'Abdur Rahman ولادت- ~23 BH/594 CE جگہ- Makkah وفات- 50 AH/671 CE جگہ- Medinah -طبعی وفات- قیام- Makkah/Medina/Kufa کنیت- Abu-al-Aawar", "مصعب بن عمير..Mus'ab ibn 'Umair b. Hashim b. 'Abd Manaf b. 'Abd al-Dar b. Qusayy b. Kilab والد۔ 'Umair b. Hashim والدہ- Khunnas bint Malik بھائی بہن- أبو الروم بن عمير أبو عزيز بن عمير بن هاشم بیویاں- حمنة بنت جحش الأسدية بچے- زينب بنت مصعب بن عمير جگہ-Makkah وفات- 3 AH/625 CE جگہ- Medinah کیسے-شہید-(Uhud) قیام- Makkah/Abyssinia/Medinah کنیت- Abu 'Umar or Abu 'Abdullah", "أبو هريرة - عبد الرحمن بن صخر الدوسي..Abu Hurairah 'Abdullah (or `Abd al-Rahman or 'Abd Shams) ibn Sakhr Ad-Dausi والدہ- Umaima/Maymuna بھائی بہن-  بیویاں- بسرة بنت غزوان بچے- Daughter ولادت- 12 BH/603 CE جگہ- Baha Yemen وفات- 59 AH/681 CE جگہ- Medinah -طبعی وفات- قیام- Makkah/Medina/Yemen/Bahrain کنیت- Abu Hurairah", "سلمان أبو عبد الله الفارسي..Salman al-Farsi - Mabah bin Budhakshan bin Mursalan bin Bahyudhan والد۔ Budhakshan bin Mursalan بجگہ-Kazerun Iran وفات- 36 AH جگہ- al-Mada'inIraq -طبعی وفات- قیام- AsbahanJiaMedinaFarsKufa کنیت- Abu 'Abdullah", "زيد بن حارثة..Zayd ibn Harithah ibn Sharahil (b. Ka'b) b. 'Abdul-'Uzza b. Zayd b. Imru'ul-Qays al-Kalbi والد۔ حارثة بن شراحيل والدہ- Su`da bint Tha`laba of B. Ma'n بھائی بہن- مغيث زوج بريرة جبلة بن حارثة بیویاں- أم كلثوم بنت عقبة بن أبي معيط درة بنت أبي لهب بن عبد المطلب الهاشمية أم أيمن مولاة النبي صلى الله عليه وسلم زينب بنت جحش الأسدية أم المؤمنين بچے- زيد بن زيد بن حارثة رقية بنت زيد بن حارثة أسامة بن زيد بن حارثة زينب بنت زيد بن حارثة ولادت- 35 BH/588 CE جگہ- Hijaz وفات- 8 AH/629 CE جگہ- Busra Near Karak Syria کیسے-شہید-(Mu'tah) قیام- Makkah/Medina کنیت- Abu Usama", "عبد الله بن مسعود..'Abdullah ibn Mas'ud b. Ghafil b. Habib b. Shamkh b. Far b. Makhzum b. Sahilah b. Kahil b. al-Harith والد۔ Mas'ud b. Ghafil b. Habib والدہ- أم عبد الله بن مسعود بھائی بہن- عتبة بن مسعود بن غافل بیویاں- ريطة بنت عبد الله بن معاوية الثقفية زينب بنت أبي معاوية الثقفية بچے- عبد الرحمن بن عبد الله بن مسعود الهذلي أبو عبيدة بن عبد الله بن مسعود جگہ-Makkah وفات- 32 AH/ 652 CE جگہ- Medina/Kufa -طبعی وفات- قیام- Makkah/Abyssinia/Medina/kufah کنیت- Abu 'Abdur Rahman", "عبد الله بن العباس بن عبد المطلب الحبر..'Abdullah ibn al-'Abbas bin 'Abd al-Muttalib b. Hashim b. 'Abd Manaf b. Qusayy b. Kilab b. Murrah والد۔ العباس بن عبد المطلب بن هاشم والدہ- أم الفضل لبابة بنت الحارث بھائی بہن- الفضل بن العباس بن عبد المطلب عبيد الله بن العباس بن عبد المطلب قثم بن العباس بن عبد المطلب معبد بن العباس بن عبد المطلب عبد الرحمن بن العباس بن عبد المطلب أم حبيب/ حبيبة بنت العباس بن عبد المطلب بیویاں- Zar'ah bint Mishrah b. Madi-Karib بچے- علي بن عبد الله بن عباس بن عبد المطلب عباس بن عبد الله بن عباس بن عبد المطلب محمد بن عبد الله بن عباس عبيد الله بن عبد الله بن عباس Al-Fadl Lubabah Asma ولادت- 3 BH/619 CE جگہ- Makkah وفات- 68 AH/687 CE جگہ- Ta'if -طبعی وفات- قیام- Makkah/Medina کنیت- Abu al-Abbas", "عبد الله بن عمر بن الخطاب..'Abdullah ibn 'Umar bin Al-Khattab b. Nufayl b. 'Abdul-'Uzza b. Riyah b. 'Abdullah b. Qurt b. Razah والد۔ عمر بن الخطاب بن نفيل والدہ- زينب بنت مظعون بن حبيب الجمحية بھائی بہن- حفصة بنت عمر بن الخطاب أم المؤمنين عبد الرحمن الأكبر بن عمر بن الخطاب بیویاں- صفية بنت أبي عبيد بن مسعود الثقفية Umm Walad Umm Walad بچے- Abu Bakr Abu 'Ubaida واقد بن عبد الله بن عمر بن الخطاب عبد الله بن عبد الله بن عمر بن الخطاب عمر بن عبد الله بن عمر بن الخطاب Hafsa Sawda بلال بن عبد الله بن عمر بن الخطاب زيد بن عبد الله بن عمر بن الخطاب سالم بن عبد الله بن عمر بن الخطاب عبيد الله بن عبد الله بن عمر بن الخطاب حمزة بن عبد الله بن عمر بن الخطاب ولادت- 10 BH/613 CE جگہ- Makkah وفات- 74 AH/693 CE جگہ- Makkah -طبعی وفات- قیام- Makkah/Medina کنیت- Abu 'Abdur Rahman", "أنس بن مالك بن النضر..Anas bin Malik b. al-Nadr b. DamDam b. Zayd b. Haram b. Jundub b. 'Amir b. Ghanm b. 'Ady b al-Najjar والد۔ Malik ibn Nadr والدہ- أم سليم بنت ملحان بھائی بہن- البراء بن مالك بن النضر بچے-النضر بن أنس بن مالك الأنصاري عبد الله بن أنس بن مالك الأنصاري أبو بكر بن أنس بن مالك موسى بن أنس بن مالك ولادت- 10 BH/613 CE جگہ- Medinah وفات- 93 AH/712 CE جگہ- Basrah -طبعی وفات- قیام- MedinahDamascus Basrah کنیت- Abu Hamza", "حمزة بن عبد المطلب أسد الله..Hamza ibn 'Abd al-Muttalib b. Hashim b. 'Abd Manaf b. Qusayy b. Kilab b. Murrah b. Ka'b b. Lu'ayy والد۔ عبد المطلب‎ شيبة ابن هاشم‎ والدہ- هالة بنت وهب بن زهرة بھائی بہن- al-Muqawwim('Abdul Kab'ah) Hajl(Al-Mughirah/Al-Ghidaq) صفية بنت عبد المطلب بن هاشم بیویاں- سلمى بنت عميس بن معد خولة بنت قيس بن قهد بن قيس بن ثعلبة بچے- عماره/أمامة بنت حمزه بن عبدالمطلب عمارة بن حمزة بن عبد المطلب يعلى بن حمزة بن عبد المطلب فاطمة بنت حمزة بن عبد المطلب أمة الله/أم الفضل بنت حمزة بن عبد المطلب ولادت- 53 BH/ 570 CE جگہ- Makkah وفات- 3 AH/ 625 CE جگہ- Hijaz Uhud کیسے-شہید-(Uhud) قیام- Makkah/Medina کنیت- Abu 'Umara Abu Ya'la", "سعد غير منسوب أفرده البخاري وأخرجه..S'ad (no identity) Afrd'h al-Bkhary W'akhrjh بجگہ-Hijaz -طبعی وفات- قیام- Hijaz", "أبو الحسين مسلم بن الحجاج بن مسلم..Muslim ibn al-Hajjaj bin Muslim b. Ward b. Kirshan al-Qushayri al-Naisapuri والد۔ al-Hajjaj bin Muslim b. Ward بولادت- 206 AH/821 CE or 202 جگہ- Naisapur Iran وفات- 261 AH/875 CE جگہ- Naisapur Iran -طبعی وفات- قیام- IranIraq. Hijaz Syria Egypt کنیت- Abul Husayn", "عريف بن درهم أبو هريرة التميمي وقال مروا..Aryf bin Drhm Abu Hryrh -طبعی وفات- کنیت- أبو هريرة", "أنس بن مالك الكعبي القشيري..Anas bin Malik al-Kabi al-Qushayri from B. Qushayr b. Ka'b b. Rabi'a b. 'Amir b. Sa'sa' بجگہ-Hijaz -طبعی وفات- قیام- Hijaz/Basra کنیت- Abu Umayya Abu Umayma/Maya", "أمّ المؤمنين عائشة بنت أبي بكر الصديق..'Aisha bint Abi Bakr('Abdullah) b. 'Uthman b. 'Amir b. 'Amr b. Ka'b b. Sa'd b. Taym b. Murrah والد۔ أبو بكر الصديق والدہ- أم رومان زينب بنت عامر بھائی بہن- عبد الرحمن بن أبي بكر الصديق بیویاں- محمّد صلى الله عليه والسلام بچے- None ولادت- 9 BH/614 CE جگہ- Makkah وفات- 57 AH/678 CE (17 Ramadan) جگہ- Medina -طبعی وفات- قیام- Makkah/Medina کنیت- Umm 'Abdullah", "عبد الله بن عباس بن عبد المطلب ب د ع عبد الله بن عباس بن عبد المطلب بن هاشم بن عبد مناف ابو العباس القرشى الهاشمى بن عم رسول الله صلى الله عليه وسلم كنى بابنه العباس وهو اكبر ولده وامه لبابه الكبرى بنت الحارث بن حزن الهلاليه وهو بن خاله خالد بن الوليد وكان يسمى البحر لسعه علمه ويسمى حبر الامه ولد والنبى صلى الله عليه وسلم واهل بيته بالشعب من مكه فاتى به النبى صلى الله عليه وسلم فحنكه بريقه وذلك قبل الهجره بثلاث سنين وقيل غير ذلك وراى جبريل عند النبى صلى الله عليه وسلم اخبرنا ابراهيم بن محمد بن مهران الفقيه وغيره قالوا باسنادهم الى محمد بن عيسى السلمى قال حدثنا بندار ومحمود بن غيلان قالا حدثنا ابو احمد عن سفيان عن ليث عن ابى جهضم عن بن عباس انه راى جبريل مرتين ودعا له النبى صلى الله عليه وسلم مرتين قال وحدثنا محمد بن عيسى قال حدثنا محمد بن بشار حدثنا عبد الوهاب الثقفى حدثنا خالد الحذاء عن عكرمه عن بن عباس قال ضمنى رسول الله صلى الله عليه وسلم وقال اللهم علمه الحكمه اخبرنا ابو ياسر بن ابى حبه وغير واحد اجازه قالوا اخبرنا ابو القاسم اسماعيل بن احمد اخبرنا ابو الحسين بن النقور اخبرنا المخلص اخبرنا يحيى بن محمد بن صاعد حدثنا يوسف بن محمد بن سابق حدثنا ابو مالك الجنبى عن جويبر عن الضحاك عن بن عباس قال نحن اهل البيت شجره النبوه ومختلف الملائكه واهل بيت الرساله واهل بيت الرحمه ومعدن العلم اخبرنا ابو محمد بن ابى القاسم اخبرنا ابى اخبرتنا ام البهاء فاطمه بنت محمد اخبرنا ابو طاهر الثقفى اخبرنا ابو بكر محمد بن ابراهيم حدثنا محمد بن جعفر الزراد حدثنا عبيد الله بن سعد حدثنا شريح بن النعمان حدثنا بن الزناد عن ابيه عن عبيد الله بن عبد الله بن عتبه ان عمر كان اذا جاءته الاقضيه المعضله قال لابن عباس انها قد طرت لنا اقضيه وعضل فانت لها ولامثالها ثم ياخذ بقوله وما كان يدعو لذلك احدا سواه عبيد الله وعمر عمر يعنى فى حذقه واجتهاده لله وللمسلمين وقال عبيد الله بن عبد الله بن عتبه كان بن عباس قد فات الناس بخصال بعلم ما سبقه وفقه فيما احتيج اليه من رايه وحلم ونسب ونائل وما رايت احدا كان اعلم بما سبقه من حديث رسول الله صلى الله عليه وسلم منه ولا بقضاء ابى بكر وعمر وعثمان منه ولا افقه فى راى منه ولا اعلم بشعر ولا عربيه ولا بتفسير القران ولا بحساب ولا بفريضه منه ولا اثقب رايا فيما احتيج اليه منه ولقد كان يجلس يوما ولا يذكر فيه الا الفقه ويوما التاويل ويوما المغازى ويوما الشعر ويوما ايام العرب ولا رايت عالما قط جلس اليه الا خضع له وما رايت سائلا قط ساله الا وجد عنده علما وقال ليث بن ابى سليم قلت لطاوس لزمت هذا الغلام يعنى بن عباس وتركت الاكابر من اصحاب رسول الله صلى الله عليه وسلم قال انى رايت سبعين رجلا من اصحاب رسول الله صلى الله عليه وسلم اذا تدارءوا فى امر صاروا الى قول بن عباس وقال المعتمر بن سليمان عن شعيب بن درهم قال كان هذا المكان واوما الى مجرى الدموع من خديه من خدى بن عباس مثل الشراك البالى من كثره البكاء واستعمله على بن ابى طالب على البصره فبقى عليها اميرا ثم فارقها قبل ان يقتل على بن ابى طالب وعاد الى الحجاز وشهد مع على صفين وكان احد الامراء فيها وروى بن عباس عن النبى صلى الله عليه وسلم وعن عمر وعلى ومعاذ بن جبل وابى ذر روى عنه عبد الله بن عمر وانس بن مالك وابو الطفيل وابو امامه بن سهل بن حنيف واخوه كثير بن عباس وولده على بن عبد الله بن عباس ومواليه عكرمه وكريب وابو معبد نافذ وعطاء بن ابى رباح ومجاهد وابن ابى مليكه وعمرو بن دينار وعبيد بن عمير وسعيد بن المسيب والقاسم بن محمد وعبيد الله بن عبد الله بن عتبه وسليمان بن يسار وعروه بن الزبير وعلى بن الحسين وابو الزبير ومحمد بن كعب وطاوس ووهب بن منبه وابو الضحى وخلق كثير غير هؤلاء اخبرنا غير واحد باسنادهم الى ابى عيسى قال حدثنا احمد بن محمد بن موسى اخبرنا عبد الله حدثنا الليث وابن لهيعه عن قيس بن الحجاج قال الترمذى وحدثنا عبد الله بن عبد الرحمن حدثنا ابو الوليد حدثنا الليث حدثنى قيس بن الحجاج المعنى واحد عن حنش الصنعانى عن بن عباس قال كنت خلف رسول الله صلى الله عليه وسلم فقال يا غلام انى اعلمك كلمات احفظ الله يحفظك احفظ الله تجده تجاهك اذا سالت فاسال الله واذا استعنت فاستعن بالله واعلم ان الامه لو اجتمعت على ان ينفعوك بشى لم ينفعوك الا بشى كتبه الله لك وان اجتمعوا على ان يضروك لم يضروك بشى الا بشى قد كتبه الله عليك رفعت الاقلام وجفت الصحف قال محمد بن سعد اخبرنا محمد بن عمر الواقدى حدثنى الحسين بن الحسن بن عطيه بن سعد بن جناده العوفى القاضى عن ابيه عن جده قال لما وقعت الفتنه بين عبد الله بن الزبير وعبد الملك بن مروان ارتحل عبد الله بن عباس ومحمد بن الحنفيه باولادهما ونسائهما حتى نزلوا مكه فبعث عبد الله بن الزبير اليهما تبايعان فابيا وقالا انت وشانك لا نعرض لك ولا لغيرك فابى والح عليهما الحاحا شديدا فقال لهما فيما يقول لتبايعن او لاحرقنكم بالنار فبعثا ابا الطفيل الى شيعتهم بالكوفه وقالا انا لا نامن هذا الرجل فانتدب اربعه الاف فدخلوا مكه فكبروا تكبيره سمعها اهل مكه وابن الزبير فانطلق هاربا حتى دخل دار الندوه ويقال تعلق باستار الكعبه وقال انا عائذ بالبيت قال ثم ملنا الى بن عباس وابن الحنفيه واصحابهما وهم فى دور قريب من المسجد قد جمع الحطب فاحاط بهم حتى بلغ رءوس الجدر لو ان نارا تقع فيه ما رؤى منهم احد فاخرناه عن الابواب وقلنا لابن عباس ذرنا نريح الناس منه فقال لا هذا بلد حرام حرمه الله ما احله عز وجل لاحد الا للنبى صلى الله عليه وسلم ساعه فامنعونا واجيزونا قال فتحملوا وان مناديا ينادى فى الخيل غنمت سريه بعد نبيها ما غنمت هذه السريه ان السرايا تغنم الذهب والفضه وانما غنمتم دماءنا فخرجوا بهم حتى انزلوهم منى فاقاموا ما شاء الله ثم خرجوا بهم الى الطائف فمرض عبد الله بن عباس فبينا نحن عنده اذ قال فى مرضه انى اموت فى خير عصابه على وجه الارض احبهم الى الله واكرمهم عليه واقربهم الى الله زلفى فان مت فيكم فانتم هم فما لبث الا ثمانى ليال بعد هذا القول حتى توفى رضى الله عنه فصلى عليه محمد بن الحنفيه فاقبل طائر ابيض فدخل فى اكفانه فما خرج منها حتى دفن معه فلما سوى عليه التراب قال بن الحنفيه مات والله اليوم حبر هذه الامه وكان له لما توفى النبى صلى الله عليه وسلم ثلاث عشره سنه وقيل خمس عشره سنه وتوفى سنه ثمان وستين بالطائف وهو بن سبعين سنه وقيل احدى وسبعين سنه وقيل مات سنه سبعين وقيل سنه ثلاث وسبعين وهذا القول غريب وكان يصفر لحيته وقيل كان يخضب بالحناء وكان جميلا ابيض طويلا مشربا صفره جسيما وسيما صبيح الوجه فصيحا وحج بالناس لما حصر عثمان وكان قد عمى فى اخر عمره فقال فى ذلك ان ياخذ الله من عينى نورهما ففى لسانى وقلبى منهما نور قلبى ذكى وعقلى غير ذى دخل وفى فمى صارم كالسيف ماثور اخرجه الثلاثه", "عبد الله بن عمرو بن العاص..'Abdullah bin 'Amr bin Al-'Aas b. Wa'il b. Hashim b. Sa'd b. Sahm b. 'Amr b. Husays b. Ka'b b. Lu'ay والد۔ عمرو بن العاص بن وائل والدہ- ريطة بنت منبه بن الحجاج بھائی بہن-  بچے-محمد بن عبد الله بن عمرو بن العاص جگہ-Makkah وفات- 63 AH/65 AH جگہ- Egypt/Syria -طبعی وفات- قیام- Makkah/Medina/Egypt/Syria/Ta'if کنیت- Abu MuhammadAbu 'Abdur Rahman", "عبد الله بن عوف الزهري..'Abdullah bin 'Awf b. 'Abd 'Awf b. 'Abd b. al-Harith b. Zuhrah b. Kilab b. Murrah b. Ka'b والد۔ 'Awf b. 'Abd 'Awf b. 'Abd b. al-Harith والدہ- الشفاء بنت عوف بن عبد بن الحارث بھائی بہن- عبد الرحمن بن عوف الشفاء بنت عوف بن عبد عوف عاتكة بنت عوف بن عبد عوف هالة بنت عوف الزهرية بیویاں- Fatima bint Muti' of B.'Adi بچے- طلحة بن عبد الله بن عوف الزهري جگہ-Makkah وفات- جگہ- Medianh -طبعی وفات- قیام- Makkah/Medinah", "مالك بن أنس..Malik bin Anas Shykh -طبعی وفات", "سفيان الثوري..Sufyan bin Sa‘id b. Masrooq b. Habib b. Rafi' b. 'Abdullah b. Muhabba of B.Thur b. 'Abd Manat والد۔ سعيد بن مسروق الثوري والدہ- A pious woman بھائی بہن- عمر بن سعيد الثوري مبارك بن سعيد الثوري Habeeb Sister بچے-One son (died young) ولادت- 97 AH جگہ- Kufa وفات- 161 AH جگہ- Basra -طبعی وفات- قیام- Kufa/Hijaz/Basra کنیت- Abu 'Abdullah", "شعبة بن الحجاج..Shu'bah bin al-Hajjaj bin al-Warid والد۔ حجاج بن الورد الأزدي مولى عتيك بولادت- ~82 AH جگہ- وفات- 160 AH جگہ- Basra -طبعی وفات- قیام- WasitBasra کنیت- Abu Bastam", "أحمد بن حنبل..Ahmed bin Muhammad b. Hanbal b. Hilaal b. As’ad b. Idrees b. 'Abdullah b. Hayyaan b. 'Abdullah والد۔ Muhammad Ibn Hanbal والدہ- Saffiyah bint Maimoonah bint 'Abdul Malik بھائی بہن-  بیویاں- Umm Abi 'Abbash Raihanah Husn(Slave) بچے- عبد الله بن أحمد بن محمد بن حنبل Salah ولادت- 164 AH/780 CE جگہ- Basra وفات- 241 AH/855 CE جگہ- Baghdad -طبعی وفات- قیام- Baghdad/Syria/Hijaz کنیت- Abu 'Abdullah", "ابو عبد الله محمد بن إدريس الشافعي..Muhammad bin ldris b. al-'Abbas b. 'Uthman b. Shafi'ee b. As-Sa'ib b. 'Ubaid b. 'Abd Yazid b. Hashim والد۔ ldris bin al-'Abbas b. 'Uthman بولادت- 150 AH/767 CE جگہ- Ghaza وفات- 204 AH/819 CE جگہ- Egypt -طبعی وفات- قیام- Makkah/Baghdad/Egypt کنیت- Abu 'Abdullah", "أبو حنيفة‎‎..al-Nu'man bin Thabit bin Zuti al-Kufi والد۔ Thabit bin Zuta بچے-Hammad ولادت- 80 AH/699 CE جگہ- Kufa Iraq وفات- 150 AH/767 CE جگہ- Baghdad -طبعی وفات- قیام- Kufa/ Baghdad کنیت- Abu Hanifa", "الترمذي محمد بن عيسى بن سورة..Muhammad ibn Īsā ibn Surat ibn Mūsā ibn ad-Dahhāk as-Sulamī at-Tirmidhī والد۔ Īsā ibn Surat ibn Mūsā بولادت- 209 AH/824 CE جگہ- TirmidhBalkh وفات- 279 AH/892 CE جگہ- Tirmidh Balkh -طبعی وفات- قیام- Kufa Basra Hijaz کنیت- Abu 'Isa", "عمارة بن حمزة بن عبد المطلب..'Umara bin Hamza ibn 'Abd al-Muttalib b. Hashim b. 'Abd Manaf b. Qusayy b. Kilab والد۔ حمزة بن عبد المطلب أسد الله والدہ- خولة بنت قيس بن قهد بن قيس بن ثعلبة بھائی بہن- يعلى بن حمزة بن عبد المطلب فاطمة بنت حمزة بن عبد المطلب أمة الله/أم الفضل بنت حمزة بن عبد المطلب بجگہ-Medinah وفات- جگہ- Medinah -طبعی وفات- قیام- Makkah/Medina", "خالد بن الوليد بن المغيرة..Khalid ibn al-Walid b. al-Mughirah b. 'Abdullah b. 'Umar b. Makhzum b. Yaqazah b. Murrah والد۔ al-Walid bin Mughairah Makhzumi والدہ- لبابة (الصغرى) بنت الحارث بھائی بہن- ناجية/عاتكة/فاختة بنت الوليد بن المغيرة الوليد بن الوليد بن المغيرة حرملة بن الوليد بن المغيرة هشام بن الوليد بن المغيرة المخزومي عمارة بن الوليد بن المغيرة المخزومي فاطمة بنت الوليد بن المغيرة بیویاں- Kabsha bint Hudhah al-'Adhriyya أسماء بنت أنس بن مدرك الخثعمية بچے- سليمان بن خالد بن الوليد المخزومي Sara bint Khalid المهاجر بن خالد بن الوليد المخزومي عبد الرحمن بن خالد بن الوليد المخزومي عبد الله بن خالد بن الوليد المخزومي ولادت- 30 BH/592 CE جگہ- Makkah وفات- 21 AH/642 CE جگہ- Hims Syria -طبعی وفات- قیام- Makkah/Medina/Syria کنیت- Abu Sulaiman Saif Allah", "بلال بن رباح الحبشي المؤذن..Bilal ibn Ribah habshi The mu'adhdhin والد۔ Ribah والدہ- Hamamah بھائی بہن- خالد بن رباح الحبشي بجگہ-Makkah وفات- 21 AH/642 CE جگہ- Damascus Syria -طبعی وفات- قیام- Makkah/Medina/Syria کنیت- Abu 'Abdullah", "خليسة مولاة سلمان الفارسي يقال إنها..Khlys'h Mwlah Salman al-Farsy Yqal Inha بجگہ-Hijaz -طبعی وفات- قیام- Hijaz", "جابر بن عبد الله بن عمرو السلمي الأنصاري..Jabir ibn 'Abdullah ibn 'Amr ibn Haram b. Tha'labah b. Haram b. Ka'b b. Ghanm b. Ka'b b. Salimah والد۔ عبد الله بن عمرو بن حرام بن ثعلبة والدہ- أنيسة بنت غنمة بن عدي بھائی بہن- أم معاذ بنت عبد الله بن عمرو بن حرام 7 or 9 sisters بیویاں- سهيمة بنت مسعود بن أوس بچے- عبد الرحمن بن جابر بن عبد الله Umm Habib عقيل بن جابر بن عبد الله الأنصاري عبد الرحمن بن جابر بن عبد الله محمود بن جابر بن عبد الله بن عمرو ولادت- 16 BH/607 CE جگہ- Medinah وفات- ~78 AH/687 CE جگہ- Baghdad -طبعی وفات- قیام- Medinah/Baghdad/Egypt/Damascus کنیت- Abu 'AbdullahAbu Muhammad", "سعيد بن المسيب بن حزن أبو محمد القرشي..Sa'id ibn al-Musayyib bin Hazn b. Abi Wahb b. 'Amr b. 'Aidh b. 'Imran b. Mukhzum والد۔ المسيب بن حزن بن أبى وهب المخزومي والدہ- أم سعيد بنت صخر بن حكيم بھائی بہن-  بیویاں- Umm Habib bint Abi Karim from Daus Umm Walad بچے- محمد بن سعيد بن المسيب Sa'id Ilyas Umm 'Uthman Umm 'Amr Fakhta Maryum ولادت- 14 AH/637 CE جگہ- Medinah وفات- 94 AH/715 CE جگہ- Medinah -طبعی وفات- قیام- Medinah کنیت- Abu Muhammad", "الحسن البصري..al-Hasan bin Abi al-Hasan (Yasar) Client of Zayd bin Thabit والد۔ يسار والد الحسن والدہ- خيرة أم الحسن البصري بھائی بہن- سعيد بن أبي الحسن بچے-'Abdullah ولادت- 21 AH جگہ- Medina وفات- 110 AH -طبعی وفات- قیام- Medina/al-Basra کنیت- Abu Sa'id", "نافع مولى رسول الله صلى الله عليه وسلم..Nafi' Clinet of Prophet (saw) بجگہ-Makkah وفات- جگہ- Medina -طبعی وفات- قیام- Makkah/Medinah", "انس بن اوس الاوسى ب د ع انس بن اوس الانصارى الاوسى وهو بن اوس بن عتيك بن عمرو بن عبد الاعلم بن عامر بن زعوراء بن جشم بن الحارث بن الخزرج بن عمرو بن مالك بن الاوس وزعوراء هذا اخو عبد الاشهل كذا نسبه بن الكلبى وهو اخو مالك وعمير والحارث ابنى اوس شهد احدا وقتل يوم الخندق قال موسى بن عقبه عن بن شهاب رماه خالد بن الوليد بسهم فقتله ولم يشهد بدرا وقال غيره انه قتل يوم احد اخرجه الثلاثه", "انس بن الحارث ب د ع انس بن الحارث عداده فى اهل الكوفه روى حديثه اشعث بن سحيم عن ابيه عنه انه سمع النبى صلى الله عليه وسلم يقول ان ابنى هذا يقتل بارض من ارض العراق فمن ادركه فلينصره فقتل مع الحسين رضى الله عنه اخرجه الثلاثه الا ان ابا نعيم قال ذكره بعض المتاخرين يعنى بن منده فى الصحابه وهو من التابعين وقد وافق بن منده ابو عمر وابو احمد العسكرى وقالا له صحبه وقال ابو احمد يقال هو انس بن هزله والله اعلم", "انس بن حذيفه د ع انس بن حذيفه البحرانى ارسل حديثه عنه الحكم بن عتيبه روى مكحول عن انس بن حذيفه صاحب البحرين قال كتبت الى رسول الله صلى الله عليه وسلم ان الناس قد اتخذوا بعد الخمر اشربه تسكرهم كما تسكر الخمر من التمر والزبيب يصنعون ذلك فى الدباء والنقير والمزفت والحنتم فقال رسول الله صلى الله عليه وسلم ان كل شراب اسكر فهو حرام والمزفت حرام والنقير حرام والحنتم حرام فاشربوا فى القرب وشدوا الاوكيه فاتخذ الناس فى القرب ما يسكرهم فبلغ ذلك النبى صلى الله عليه وسلم فقام فى الناس فقال انه لا يفعل ذلك الا اهل النار كل مسكر حرام وكل مقير حرام وكل مخدر حرام وما اسكر كثيره فقليله حرام وما خمر القلب فهو حرام اخرجه بن منده وابو نعيم عتيبه بالتاء فوقها نقطتان واخره باء موحده", "انس بن رافع د ع انس بن رافع بن امرى القيس بن زيد بن عبد الاشهل ابو الحيسر قدم على النبى صلى الله عليه وسلم فى قتيبه من بنى عبد الاشهل فاتاهم النبى صلى الله عليه وسلم يدعوهم الى الاسلام وفيهم اياس بن معاذ وكانوا قدموا مكه يلتمسون الحلف من قريش على قومهم ذكر ذلك بن اسحاق عن حصين بن عبد الرحمن بن عمرو بن سعد بن معاذ عن محمود بن لبيد وسياتى ذكرهم فى اياس بن معاذ اخرجه بن منده وابو نعيم", "انس بن زنيم س انس بن زنيم اخو ساريه بن زنيم قال ابو موسى اورده عبدان المروزى وابن شاهين فى الصحابه وقد ذكرناه فى ترجمه اسيد بن ابى اياس روى حديثه حزام بن هشام بن خالد الكعبى عن ابيه قال لما قدم ركب خزاعه على النبى صلى الله عليه وسلم يستنصرونه فلما فرغوا من كلامهم قالوا يا رسول الله ان انس بن زنيم الديلى قد هجاك فاهدر دمه رسول الله صلى الله عليه وسلم فلما كان يوم الفتح اسلم انس واتى رسول الله صلى الله عليه وسلم يعتذر اليه مما بلغه وكلمه فيه نوفل بن معاويه الديلى وقال وانت اولى الناس بالعفو فعفا عنه اخرجه ابو موسى وهكذا سماه هشام بن الكلبى ونسبه فقال انس بن ابى اياس بن زنيم وجعله بن اخى ساريه بن زنيم وقال هو القائل يوم احد يحرض على على بن ابى طالب رضى الله عنه", "انس بن قتاده الانصارى د ع انس بن قتاده بن ربيعه بن مطرف هذا لقب واسمه خالد بن الحارث بن زيد بن عبيد بن زيد مناه بن مالك بن عوف بن عمرو بن عوف بن مالك بن الاوس الانصارى الاوسى من بنى عبيد بن زيد بن مالك ويرد ايضا فى انيس بن قتاده قال موسى بن عقبه والزهرى شهد بدرا من الانصار ثم من بنى عبيد بن زيد انس بن قتاده وقال غيرهما هو انيس بن قتاده قال ابو عمر ومن قال انس فليس بشى اخرجه بن منده وابو نعيم فى انس وفى انيس واخرج ابو عمرو انيسا وقال وقد قال بعضهم انس وهو روايه يونس بن بكير وغيره عن بن اسحاق والله اعلم", "انس بن معاذ بن انس ب د ع انس بن معاذ بن انس بن قيس بن عبيد بن زيد بن معاويه بن عمرو بن مالك بن النجار بن ثعلبه بن عمرو بن الخزرج الانصارى الخزرجى النجارى شهد بدرا مع رسول الله صلى الله عليه وسلم فى اسمه فقيل انس وقيل انيس وقال بن اسحاق اسمه انس بن معاذ وقال الواقدى انس بن معاذ ونسبه كما ذكرناه وقال شهد بدرا واحدا والخندق ومات فى خلافه عثمان هذا كلام ابى عمر وروى بن منده وابو نعيم باسنادهما عن الزهرى قال وانس بن معاذ بن انس من بنى عمرو بن مالك بن النجار لا عقب له شهد بدرا اخرجه الثلاثه", "انس بن هزله ب انس بن هزله وفد الى النبى صلى الله عليه وسلم عنه ابنه عمرو بن انس اخرجه ابو عمر مختصرا وقال ابو احمد العسكرى انس بن هزله ويقال انس بن الحارث له صحبه قتل مع الحسين بن على رضى الله عنهما وهذا انس بن الحارث قد تقدم ذكره فلا اعلم اهما واحد ام اثنان وابو احمد عالم فاضل لو لم يعلم انهما واحد لما قاله وما اقرب ان يكونا واحدا لانه قد ذكر فى انس بن الحارث انه قتل مع الحسين والله اعلم", "انسه ب د ع انسه بزياده هاء هو مولى رسول الله صلى الله عليه وسلم من مولدى السراه يكنى ابا مسروح وقيل ابا مسرح وكان ياذن على النبى صلى الله عليه وسلم اذا جلس وشهد معه بدرا قاله عروه والزهرى وابن اسحاق وتوفى فى خلافه ابى بكر الصديق وقال داود بن الحصين عن عكرمه عن بن عباس انه استشهد يوم بدر قال الواقدى ليس عندنا بثبت قال ورايت اهل العلم يثبتون انه قد شهد احدا وبقى بعد ذلك زمانا ومات بعد النبى صلى الله عليه وسلم فى خلافه ابى بكر اخرجه الثلاثه", "انيس الانصارى ب د ع انيس تصغير انس هو انيس الانصارى الشامى روى عنه شهر بن حوشب روى عباد بن راشد عن ميمون بن سياه عن شهر بن حوشب عن انيس الانصارى ان النبى صلى الله عليه وسلم قال انى لاشفع يوم القيامه لاكثر مما على ظهر الارض من حجر ومدر لم يرو عنه غير شهر اخرجه ابو عمر وابو نعيم واستدركه ابو موسى على بن منده قال ابو موسى وهو عندى انيس البياضى والله اعلم", "انيس بن جناده ب د ع انيس بن جناده الغفارى اخو ابى ذر وقد اختلف فى نسبه اختلافا كثيرا يرد عنه ذكر اخيه ابى ذر جندب ارسله اخوه ابو ذر الى النبى صلى الله عليه وسلم لما بلغه خبر ظهوره فمضى اليه وعاد الى ابى ذر فاخبره ونذكره فى خبر اسلام ابى ذر اخرجه الثلاثه", "انيس بن الضحاك ب د ع انيس بن الضحاك الاسلمى وهو الذى ارسله النبى صلى الله عليه وسلم الى الامراه الاسلميه ليرجمها ان اعترفت بالزنا اخبرنا ابو الفضل عبد الله بن احمد باسناده الى ابى داود الطيالسى حدثنا بن ابى ذئب وزمعه بن صالح عن الزهرى عن عبيد الله بن عبد الله بن عتبه عن زيد بن خالد وابى هريره قالا اختصم رجلان الى رسول الله صلى الله عليه وسلم فقال احدهما انشدك الله لما قضيت بيننا بكتاب الله وذكر قصته فقال فيه رسول الله صلى الله عليه وسلم واغد يا انيس على امراه هذا فان اعترفت يعنى بالزنا فارجمها فغدا عليها فسالها فاعترفت فرجمها وذكر هذا الحديث بن منده وابو نعيم وقال ابو عمر روى عنه عمرو بن سليم وقيل عمرو بن مسلم وروى انيس ايضا عن النبى صلى الله عليه وسلم انه قال لابى ذر البس الخشن الضيق يعد فى الشاميين اخرجه الثلاثه"];
+</script>
+<script>
+/* ============================================================================
+   RIJAL UL HADITH PRO — CORE ENGINE (Zero-Regression, Production-Ready)
+   ============================================================================ */
+(function() {
+  'use strict';
+
+  // --- Safe localStorage wrapper (Canvas/sandbox safe) ---
+  const store = {
+    get(k, fallback = null) {
+      try { const v = localStorage.getItem(k); return v === null ? fallback : v; } catch (e) { return fallback; }
+    },
+    set(k, v) {
+      try { localStorage.setItem(k, v); } catch (e) {}
+    },
+    remove(k) {
+      try { localStorage.removeItem(k); } catch (e) {}
+    },
+    getJSON(k, fallback) {
+      try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; }
+    },
+    setJSON(k, obj) {
+      try { localStorage.setItem(k, JSON.stringify(obj)); } catch (e) {}
+    }
+  };
+
+  // --- Built-in IndexedDB wrapper (no external localforage required, uses localforage if present) ---
+  const IDB = {
+    dbName: 'RijalUlHadithProDB',
+    storeName: 'datasets',
+    open() {
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) return reject(new Error('No IndexedDB'));
+        const req = indexedDB.open(this.dbName, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(this.storeName)) db.createObjectStore(this.storeName);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    },
+    async get(key) {
+      try {
+        if (window.localforage) {
+          const v = await window.localforage.getItem(key);
+          if (v) return v;
+        }
+        const db = await this.open();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(this.storeName, 'readonly');
+          const req = tx.objectStore(this.storeName).get(key);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      } catch (e) { return null; }
+    },
+    async set(key, value) {
+      try {
+        if (window.localforage) { await window.localforage.setItem(key, value); }
+        const db = await this.open();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(this.storeName, 'readwrite');
+          tx.objectStore(this.storeName).put(value, key);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) { return false; }
+    },
+    async clear() {
+      try {
+        if (window.localforage) { await window.localforage.clear(); }
+        const db = await this.open();
+        return await new Promise((resolve) => {
+          const tx = db.transaction(this.storeName, 'readwrite');
+          tx.objectStore(this.storeName).clear();
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        });
+      } catch (e) { return false; }
+    }
+  };
+
+  // --- Built-in Synonyms Fallback (merged with fatawa.js if loaded) ---
+  const BUILTIN_SYNONYMS = [
+    ['مکہ', 'مكة', 'Makkah', 'Mecca'],
+    ['مدینہ', 'المدينة', 'Medina', 'Medinah', 'Madinah'],
+    ['کوفہ', 'الكوفة', 'Kufa', 'al-Kufa'],
+    ['بصرہ', 'البصرة', 'Basra', 'al-Basra'],
+    ['دمشق', 'شام', 'Damascus', 'Sham'],
+    ['بغداد', 'Baghdad'],
+    ['مصر', 'Egypt'],
+    ['شہید', 'Martyr', 'شہادت'],
+    ['صحابہ', 'صحابی', 'Sahabi', 'Companion'],
+    ['والد', 'باپ', 'اب', 'Father'],
+    ['والدہ', 'ماں', 'ام', 'Mother'],
+    ['بیوی', 'بیویاں', 'زوجہ', 'Wife'],
+    ['بچے', 'اولاد', 'بیٹا', 'بیٹی', 'Children'],
+    ['بھائی', 'بہن', 'Siblings']
+  ];
+
+  const BUILTIN_ENG_UR = {
+    'prophet': 'محمّد|رسول اللہ',
+    'caliph': 'أبو بكر|عمر|عثمان|علي',
+    'martyr': 'شہید',
+    'makkah': 'Makkah|مكة',
+    'mecca': 'Makkah|مكة',
+    'medina': 'Medina|Medinah|المدينة',
+    'madinah': 'Medina|Medinah|المدينة',
+    'kufa': 'Kufa|الكوفة',
+    'basra': 'Basra|البصرة',
+    'damascus': 'Damascus|دمشق',
+    'baghdad': 'Baghdad|بغداد',
+    'egypt': 'Egypt|مصر',
+    'bukhari': 'البخاري|Bukhari',
+    'muslim': 'مسلم|Muslim',
+    'aisha': 'عائشة|Aisha',
+    'umar': 'عمر|Umar',
+    'uthman': 'عثمان|Uthman',
+    'ali': 'علي|Ali',
+    'abu bakr': 'أبو بكر|Abu Bakr',
+    'abu hurairah': 'أبو هريرة|Abu Hurayrah',
+    'ibn abbas': 'ابن عباس|عبد الله بن العباس',
+    'ibn umar': 'عبد الله بن عمر|Ibn Umar',
+    'mother': 'والدہ',
+    'father': 'والد',
+    'wife': 'بیویاں',
+    'children': 'بچے'
+  };
+
+  // --- Usd al-Ghabah Classical Source Sigla Legend ---
+  const USD_SIGLA = {
+    'ب': { ar: 'ابن عبد البر (الاستیعاب)', en: 'Ibn Abd al-Barr (al-Isti\'ab)' },
+    'د': { ar: 'ابن مندہ (معرفۃ الصحابہ)', en: 'Ibn Mandah' },
+    'ع': { ar: 'ابو نعیم الاصبہانی', en: 'Abu Nu\'aym al-Isfahani' },
+    'س': { ar: 'ابو موسیٰ المدینی', en: 'Abu Musa al-Madini' }
+  };
+
+  // --- Regex Guide Definitions (upgraded from help.html) ---
+  const REGEX_GUIDE = [
+    { op: '۔', title: 'کوئی بھی حروف (0 یا زیادہ)', desc: 'دو حصوں کے درمیان کتنے ہی حروف ہوں یا کوئی نہ ہو (مثلاً: فر۔ض ← فرض، فریضہ، فرائض)', sample: 'عبد۔الله' },
+    { op: '،', title: 'کم از کم ایک حرف (1+)', desc: 'درمیان میں کم از کم ایک حرف ضرور ہو (مثلاً: شر،ط ← شرائط، مشروط)', sample: 'بن،عمر' },
+    { op: '/', title: 'لفظ یا دوسرا لفظ (OR)', desc: 'دو یا زیادہ الفاظ میں سے کوئی بھی تلاش کریں (مثلاً: مکہ/مدینہ)', sample: 'Makkah/Medina' },
+    { op: '&', title: 'پورا جملہ یا دوسرا جملہ', desc: 'دو الگ الگ مکمل تلاشوں کو یکجا کریں (مثلاً: عمر&عثمان)', sample: 'أبو بكر&عمر بن الخطاب' },
+    { op: "'", title: 'ایک حرف یا کوئی نہیں (.?)', desc: 'درمیان میں زیادہ سے زیادہ ایک حرف (مثلاً: انک\'ر ← انکار، انکر)', sample: 'سع\'د' },
+    { op: '٪', title: 'مکمل لفظ (Exact Word)', desc: 'صرف مکمل لفظ تلاش کریں، کسی دوسرے لفظ کا حصہ نہ ہو', sample: 'عمر٪' }
+  ];
+
+  // --- Global Application State ---
+  const state = {
+    rawLines: [],
+    records: [],         // Parsed lightweight objects
+    filteredIds: [],     // Indices into state.records matching main query + facets
+    displayIds: [],      // Indices after secondary filter & sort
+    renderedCount: 0,
+    pageSize: 40,
+    activeTab: 'search',
+    savedSubTab: 'bookmarks',
+    lang: store.get('rijal_lang', 'ur'),
+    theme: store.get('rijal_theme', 'daylight'),
+    fontScale: parseInt(store.get('rijal_font_scale', '100'), 10) || 100,
+    scriptFont: store.get('rijal_script_font', 'amiri'),
+    dbSourceName: 'Embedded Preview',
+    isFullDb: false,
+    opts: {
+      ignoreDiacritics: true,
+      ignoreOrder: true,
+      synonyms: false,
+      engDict: false
+    },
+    facets: {
+      type: 'all',
+      era: 'all',
+      death: 'all',
+      city: 'all',
+      scope: 'all'
+    },
+    bookmarks: store.getJSON('rijal_bookmarks', []),   // array of record raw keys (first 80 chars hash/text)
+    notes: store.getJSON('rijal_notes', {}),           // map key -> string
+    compareList: store.getJSON('rijal_compare', []),   // array of up to 3 keys
+    history: [],                                       // array of search queries
+    activeDetailKey: null,
+    activeDetailIdx: -1,
+    activeHighlightTerms: [],
+    extSynonyms: [],
+    extEngUrMap: {},
+    centuryChart: null,
+    confirmResolver: null,
+    searchDebounce: null,
+    secondaryDebounce: null
+  };
+
+  // --- Utilities ---
+  function escHtml(s) {
+    if (s == null) return '';
+    return String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function stripDiacritics(str) {
+    if (!str) return '';
+    return str.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0610-\u061A\u0640\uFEFF\u200E\u200F]/g, '');
+  }
+
+  function normalizeArabicUrdu(str) {
+    if (!str) return '';
+    return stripDiacritics(str)
+      .replace(/[أإآٱ]/g, 'ا')
+      .replace(/[ىيئ]/g, 'ی')
+      .replace(/[ك]/g, 'ک')
+      .replace(/[ةۃهھ]/g, 'ہ')
+      .replace(/[ؤ]/g, 'و')
+      .toLowerCase();
+  }
+
+  function recordKey(raw) {
+    // Deterministic compact key based on header portion of line
+    const head = raw.slice(0, 90).trim();
+    let h = 2166136261;
+    for (let i = 0; i < raw.length; i++) {
+      h ^= raw.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return 'r_' + (h >>> 0).toString(36) + '_' + head.slice(0, 18);
+  }
+
+  function extractHijriYear(text) {
+    if (!text) return null;
+    const mAH = text.match(/(\d{1,4})\s*AH/i);
+    if (mAH) return parseInt(mAH[1], 10);
+    const mBH = text.match(/(\d{1,3})\s*BH/i);
+    if (mBH) return -parseInt(mBH[1], 10);
+    return null;
+  }
+
+  // --- Structured Parser for data.AM lines ---
+  const FIELD_LABELS = [
+    { key: 'father', markers: ['والد۔', 'والد-'] },
+    { key: 'mother', markers: ['والدہ-'] },
+    { key: 'siblings', markers: ['بھائی بہن-'] },
+    { key: 'spouses', markers: ['بیویاں-'] },
+    { key: 'children', markers: ['بچے-'] },
+    { key: 'birth', markers: ['ولادت-'] },
+    { key: 'death', markers: ['وفات-'] },
+    { key: 'deathPlace', markers: ['بجگہ-'] },
+    { key: 'place', markers: ['جگہ-'] },
+    { key: 'manner', markers: ['کیسے-'] },
+    { key: 'residence', markers: ['قیام-'] },
+    { key: 'kunyah', markers: ['کنیت-'] }
+  ];
+
+  const FIELD_SPLIT_REGEX = /(والد۔|والد-|والدہ-|بھائی بہن-|بیویاں-|بچے-|ولادت-|وفات-|بجگہ-|جگہ-|کیسے-|قیام-|کنیت-|-طبعی وفات-|-طبعی وفات)/g;
+
+  function parseRecord(raw, idx) {
+    const clean = raw.replace(/\uFEFF/g, '').trim();
+    const isStructured = clean.includes('..') || clean.includes('وفات-') || clean.includes('قیام-') || clean.includes('والد۔');
+    const rec = {
+      idx,
+      key: recordKey(clean),
+      raw: clean,
+      type: isStructured ? 'structured' : 'usd',
+      arName: '',
+      enName: '',
+      father: '',
+      mother: '',
+      siblings: '',
+      spouses: '',
+      children: '',
+      birth: '',
+      birthPlace: '',
+      death: '',
+      deathPlace: '',
+      deathYearAH: null,
+      birthYearAH: null,
+      manner: 'unknown', // 'martyr' | 'natural' | 'unknown'
+      residence: '',
+      cities: [],
+      kunyah: '',
+      usdSigla: [],
+      usdBody: '',
+      normAll: '',
+      normName: '',
+      normFamily: '',
+      normGeo: ''
+    };
+
+    if (isStructured) {
+      if (clean.includes('کیسے-شہید') || clean.includes('شہید-')) {
+        rec.manner = 'martyr';
+      } else if (clean.includes('طبعی وفات')) {
+        rec.manner = 'natural';
+      }
+
+      const parts = clean.split(FIELD_SPLIT_REGEX);
+      const header = (parts[0] || '').trim();
+      const ddIdx = header.indexOf('..');
+      if (ddIdx !== -1) {
+        rec.arName = header.slice(0, ddIdx).trim();
+        rec.enName = header.slice(ddIdx + 2).trim();
+      } else {
+        rec.arName = header;
+      }
+
+      let lastField = '';
+      for (let i = 1; i < parts.length; i += 2) {
+        const tag = parts[i];
+        const val = (parts[i + 1] || '').replace(/^[\s-]+|[\s-]+$/g, '').trim();
+        if (tag === '-طبعی وفات-' || tag === '-طبعی وفات') {
+          rec.manner = 'natural';
+          continue;
+        }
+        if (tag === 'والد۔' || tag === 'والد-') { rec.father = val; lastField = 'father'; }
+        else if (tag === 'والدہ-') { rec.mother = val; lastField = 'mother'; }
+        else if (tag === 'بھائی بہن-') { rec.siblings = val; lastField = 'siblings'; }
+        else if (tag === 'بیویاں-') { rec.spouses = val; lastField = 'spouses'; }
+        else if (tag === 'بچے-') { rec.children = val; lastField = 'children'; }
+        else if (tag === 'ولادت-') { rec.birth = val; rec.birthYearAH = extractHijriYear(val); lastField = 'birth'; }
+        else if (tag === 'وفات-') { rec.death = val; rec.deathYearAH = extractHijriYear(val); lastField = 'death'; }
+        else if (tag === 'بجگہ-') { rec.deathPlace = val; lastField = 'deathPlace'; }
+        else if (tag === 'جگہ-') {
+          if (lastField === 'death') rec.deathPlace = val;
+          else if (!rec.birthPlace) rec.birthPlace = val;
+          else rec.deathPlace = val;
+          lastField = 'place';
+        }
+        else if (tag === 'کیسے-') {
+          if (val.includes('شہید')) rec.manner = 'martyr';
+          lastField = 'manner';
+        }
+        else if (tag === 'قیام-') {
+          rec.residence = val;
+          rec.cities = val.split(/[\/,،]+/).map(c => c.trim()).filter(Boolean);
+          lastField = 'residence';
+        }
+        else if (tag === 'کنیت-') { rec.kunyah = val; lastField = 'kunyah'; }
+      }
+    } else {
+      // Usd al-Ghabah Arabic biography entry
+      const m = clean.match(/^([^\s]+(?:\s+[^\s]+){0,5}?)\s+((?:[بدعس]\s+){1,4})(.*)$/);
+      if (m) {
+        rec.arName = m[1].trim();
+        rec.usdSigla = m[2].trim().split(/\s+/).filter(s => USD_SIGLA[s]);
+        rec.usdBody = m[3].trim();
+      } else {
+        const words = clean.split(/\s+/);
+        rec.arName = words.slice(0, 4).join(' ');
+        rec.usdBody = clean;
+      }
+    }
+
+    // Precompute normalized search strings for ultra-fast filtering across 33,018 records
+    rec.normAll = normalizeArabicUrdu(clean);
+    rec.normName = normalizeArabicUrdu(rec.arName + ' ' + rec.enName + ' ' + rec.kunyah);
+    rec.normFamily = normalizeArabicUrdu(rec.father + ' ' + rec.mother + ' ' + rec.siblings + ' ' + rec.spouses + ' ' + rec.children);
+    rec.normGeo = normalizeArabicUrdu(rec.birth + ' ' + rec.birthPlace + ' ' + rec.death + ' ' + rec.deathPlace + ' ' + rec.residence);
+    return rec;
+  }
+
+  function loadRecordsFromLines(lines, sourceName, isFull) {
+    const cleanLines = lines.map(l => l.trim()).filter(Boolean);
+    state.rawLines = cleanLines;
+    state.records = cleanLines.map((l, i) => parseRecord(l, i));
+    state.dbSourceName = sourceName;
+    state.isFullDb = isFull;
+
+    updateDbStatusUI();
+    updateAnalyticsDashboard();
+    renderSpotlight(false);
+    updateSavedBadges();
+
+    const currentQuery = document.getElementById('txt').value.trim();
+    if (currentQuery) {
+      executeSearch(false);
+    } else {
+      showRandomNarrators();
+    }
+  }
+
+  function updateDbStatusUI() {
+    const total = state.records.length;
+    const badge = document.getElementById('dbStatusBadge');
+    badge.textContent = total.toLocaleString() + (state.isFullDb ? ' راوی' : ' Preview');
+    badge.className = 'badge text-[11px] ' + (state.isFullDb ? 'badge-emerald' : 'badge-amber');
+
+    document.getElementById('toolDbSource').textContent = state.dbSourceName;
+    document.getElementById('toolDbCount').textContent = total.toLocaleString();
+    document.getElementById('toolSynCount').textContent = (BUILTIN_SYNONYMS.length + state.extSynonyms.length).toLocaleString();
+    document.getElementById('toolDictCount').textContent = (Object.keys(BUILTIN_ENG_UR).length + Object.keys(state.extEngUrMap).length).toLocaleString();
+  }
+
+  // --- Safe Async Database Boot (Zero Infinite Reload Loop!) ---
+  async function bootDatabase() {
+    const banner = document.getElementById('loadBanner');
+    const bannerText = document.getElementById('loadBannerText');
+    const progWrap = document.getElementById('loadProgressWrap');
+    const progBar = document.getElementById('loadProgressBar');
+    const pickBtn = document.getElementById('btnPickLocalDb');
+    const dismissBtn = document.getElementById('btnDismissBanner');
+
+    // 1. Immediately render embedded preview so app is 100% interactive in <50ms
+    loadRecordsFromLines(window.EMBEDDED_SAMPLE_RECORDS || [], 'Embedded Preview (55 Narrators)', false);
+
+    // 2. Check IndexedDB cache for full data.AM
+    try {
+      const cached = await IDB.get('Data');
+      if (cached && typeof cached === 'string' && cached.length > 50000) {
+        const lines = cached.includes('--1--') ? cached.split('--1--') : cached.split(/\r?\n/);
+        loadRecordsFromLines(lines, 'Offline IndexedDB Cache (data.AM)', true);
+        banner.classList.add('hidden');
+        return;
+      }
+    } catch (e) {}
+
+    // 3. Try fetching data.AM if hosted over http(s)
+    if (location.protocol === 'http:' || location.protocol === 'https:') {
+      try {
+        banner.classList.remove('hidden');
+        progWrap.classList.remove('hidden');
+        bannerText.textContent = 'ڈیٹابیس لوڈ ہو رہا ہے (data.AM)...';
+
+        const resp = await fetch('data.AM');
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+
+        const contentLength = parseInt(resp.headers.get('Content-Length') || '0', 10);
+        let text = '';
+        if (resp.body && contentLength > 0) {
+          const reader = resp.body.getReader();
+          const decoder = new TextDecoder('utf-8');
+          let received = 0;
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            received += value.length;
+            text += decoder.decode(value, { stream: true });
+            const pct = Math.min(100, Math.round((received / contentLength) * 100));
+            progBar.style.width = pct + '%';
+            bannerText.textContent = `ڈیٹابیس لوڈ ہو رہا ہے... ${pct}% (صرف پہلی بار)`;
+          }
+          text += decoder.decode();
+        } else {
+          text = await resp.text();
+        }
+
+        if (text && text.length > 1000 && !text.trim().startsWith('<!DOCTYPE') && !text.trim().startsWith('<html')) {
+          const lines = text.includes('--1--') ? text.split('--1--') : text.split(/\r?\n/);
+          loadRecordsFromLines(lines, 'data.AM (Full Database)', true);
+          IDB.set('Data', text);
+          store.set('db', '2');
+          banner.classList.add('hidden');
+          showToast(`مکمل ڈیٹابیس لوڈ ہو گیا (${lines.length.toLocaleString()} راوی)`);
+          return;
+        }
+      } catch (err) {
+        // Graceful fallback: stay on embedded preview and offer local file picker
+      }
+    }
+
+    // Fallback banner (when opened in Canvas or file:// without HTTP server)
+    progWrap.classList.add('hidden');
+    banner.classList.remove('hidden');
+    pickBtn.classList.remove('hidden');
+    dismissBtn.classList.remove('hidden');
+    bannerText.textContent = 'پری ویو موڈ (55 منتخب راوی فعال ہیں) — مکمل 33,018 راویوں کیلئے data.AM منتخب کریں۔';
+  }
+
+  // Load companion eng_ur_db.js & fatawa.js safely if available alongside index.html
+  function loadCompanionDictionaries() {
+    if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
+    fetch('eng_ur_db.js').then(r => r.ok ? r.text() : '').then(txt => {
+      if (!txt || txt.trim().startsWith('<')) return;
+      const m = txt.match(/a\s*=\s*"([\s\S]*?)";?/);
+      if (m) {
+        const cleaned = m[1].replace(/\\\r?\n/g, '');
+        const pairs = cleaned.split('|');
+        for (const p of pairs) {
+          const idx = p.indexOf('-');
+          if (idx > 0) {
+            const engKeys = p.slice(0, idx).split('/');
+            const urVal = p.slice(idx + 1).trim();
+            for (const ek of engKeys) {
+              const k = ek.trim().toLowerCase();
+              if (k && urVal) state.extEngUrMap[k] = urVal;
+            }
+          }
+        }
+        updateDbStatusUI();
+      }
+    }).catch(() => {});
+
+    fetch('fatawa.js').then(r => r.ok ? r.text() : '').then(txt => {
+      if (!txt || txt.trim().startsWith('<')) return;
+      const matches = txt.matchAll(/\.rp\(\s*"([^"]+)"\s*\)/g);
+      for (const m of matches) {
+        const group = m[1].split('-').map(s => s.trim()).filter(Boolean);
+        if (group.length >= 2) state.extSynonyms.push(group);
+      }
+      updateDbStatusUI();
+    }).catch(() => {});
+  }
+
+  window.handleLocalDbFile = function(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    showToast('فائل پڑھی جا رہی ہے...');
+    reader.onload = async function(e) {
+      const text = e.target.result;
+      if (typeof text === 'string' && text.length > 20) {
+        const lines = text.includes('--1--') ? text.split('--1--') : text.split(/\r?\n/);
+        loadRecordsFromLines(lines, file.name + ' (Local)', lines.length > 500);
+        await IDB.set('Data', text);
+        document.getElementById('loadBanner').classList.add('hidden');
+        showToast(`${file.name} لوڈ ہو گیا (${lines.length.toLocaleString()} اندراجات)`);
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+    event.target.value = '';
+  };
+
+  window.reloadDatabaseFromNetwork = async function() {
+    await IDB.clear();
+    store.remove('db');
+    showToast('کیشے صاف کر کے دوبارہ لوڈ کیا جا رہا ہے...');
+    bootDatabase();
+  };
+
+  window.loadAlternateDb = async function(btn) {
+    const file = btn.getAttribute('data-load');
+    document.querySelectorAll('#multiDbBar .chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    try {
+      const cached = await IDB.get(file);
+      if (cached) {
+        const lines = cached.includes('--1--') ? cached.split('--1--') : cached.split(/\r?\n/);
+        loadRecordsFromLines(lines, file + ' (Cached)', true);
+        return;
+      }
+      const resp = await fetch(file);
+      if (!resp.ok) throw new Error('Not found');
+      const text = await resp.text();
+      if (text.trim().startsWith('<')) throw new Error('Invalid file');
+      const lines = text.includes('--1--') ? text.split('--1--') : text.split(/\r?\n/);
+      await IDB.set(file, text);
+      loadRecordsFromLines(lines, file, true);
+      showToast(`${file} لوڈ ہو گیا`);
+    } catch (e) {
+      showToast(`${file} اس فولڈر میں دستیاب نہیں ہے`);
+    }
+  };
+
+  // --- Safe Urdu/Arabic/English Regex Compiler (Zero Monkey-Patching, Zero O(n!) Freezes!) ---
+  function escapeRegexLiteral(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  function applySynonymsToTerm(term) {
+    const normT = normalizeArabicUrdu(term);
+    const allGroups = BUILTIN_SYNONYMS.concat(state.extSynonyms);
+    for (const grp of allGroups) {
+      for (const w of grp) {
+        if (normalizeArabicUrdu(w) === normT) {
+          return '(' + grp.map(x => escapeRegexLiteral(state.opts.ignoreDiacritics ? normalizeArabicUrdu(x) : x)).join('|') + ')';
+        }
+      }
+    }
+    return null;
+  }
+
+  function translateEnglishToUrduIfEnabled(query) {
+    if (!state.opts.engDict) return query;
+    let out = query;
+    const combined = Object.assign({}, BUILTIN_ENG_UR, state.extEngUrMap);
+    // Replace multi-word then single-word matches safely
+    const words = out.split(/\s+/);
+    const lowerFull = out.trim().toLowerCase();
+    if (combined[lowerFull]) return combined[lowerFull];
+    return words.map(w => {
+      const lw = w.toLowerCase();
+      return combined[lw] ? combined[lw] : w;
+    }).join(' ');
+  }
+
+  function compileLegacyPattern(rawFragment) {
+    // Converts legacy Maktabatullah Urdu operators safely into valid JS RegExp source
+    let s = rawFragment.trim();
+    if (!s) return null;
+
+    // Handle ٓ (insert .? between letters of marked word)
+    s = s.replace(/(\S+)ٓ/g, (_, word) => word.split('').join("'"));
+
+    // Preserve numeric range \d۔\d+ -> .{n,m}
+    const placeholders = [];
+    const ph = (regexStr) => {
+      const token = `\uE000${placeholders.length}\uE001`;
+      placeholders.push(regexStr);
+      return token;
+    };
+
+    s = s.replace(/(\d+)۔(\d+)/g, (_, a, b) => ph(`.{${a},${b}}`));
+    s = s.replace(/(\S+)٪/g, (_, w) => ph(`(?:^|\\s)${escapeRegexLiteral(state.opts.ignoreDiacritics ? normalizeArabicUrdu(w) : w)}(?:\\s|$)`));
+    s = s.replace(/(\S+)؛/g, (_, w) => ph(`(?:${escapeRegexLiteral(state.opts.ignoreDiacritics ? normalizeArabicUrdu(w) : w)})?`));
+    s = s.replace(/(.)\:(\S)/g, (_, a, b) => ph(`[${escapeRegexLiteral(a)}${escapeRegexLiteral(b)}]`));
+
+    // Split on / for word-level OR
+    const orParts = s.split('/').map(p => p.trim()).filter(Boolean);
+    const compiledOr = orParts.map(part => {
+      if (state.opts.synonyms && !/[۔،'؟؎٭\uE000]/.test(part)) {
+        const syn = applySynonymsToTerm(part);
+        if (syn) return syn;
+      }
+      // Escape regex metacharacters except our placeholders and legacy Urdu operators
+      let p = state.opts.ignoreDiacritics ? normalizeArabicUrdu(part) : part;
+      p = p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      p = p.replace(/۔/g, '.*');
+      p = p.replace(/،/g, '.+');
+      p = p.replace(/'/g, '.?');
+      p = p.replace(/؎/g, '.');
+      p = p.replace(/؟/g, '.{0,2}');
+      p = p.replace(/٭/g, '^');
+      p = p.replace(/\uE000(\d+)\uE001/g, (_, idx) => placeholders[parseInt(idx, 10)]);
+      return p;
+    });
+
+    const pattern = compiledOr.length > 1 ? `(?:${compiledOr.join('|')})` : compiledOr[0];
+    try {
+      return new RegExp(pattern, 'i');
+    } catch (e) {
+      return new RegExp(escapeRegexLiteral(state.opts.ignoreDiacritics ? normalizeArabicUrdu(rawFragment) : rawFragment), 'i');
+    }
+  }
+
+  function buildQueryMatchers(rawQuery) {
+    let q = translateEnglishToUrduIfEnabled(rawQuery.trim());
+    if (!q) return { branches: [], highlightTerms: [] };
+    q = q.replace(/\|/g, '&').replace(/^&+|&+$/g, '');
+
+    const branchStrings = q.split('&').map(b => b.trim()).filter(Boolean);
+    const highlightTerms = [];
+
+    const branches = branchStrings.map(branchStr => {
+      if (state.opts.ignoreOrder) {
+        // Order-independent O(k) AND matching (fixes O(n!) permute crash!)
+        const tokens = branchStr.split(/\s+/).filter(Boolean);
+        const regexes = [];
+        for (const t of tokens) {
+          const r = compileLegacyPattern(t);
+          if (r) {
+            regexes.push(r);
+            const cleanTerm = t.replace(/[۔،'؟؎٭٪؛&/]/g, '').trim();
+            if (cleanTerm.length >= 2) highlightTerms.push(cleanTerm);
+          }
+        }
+        return regexes;
+      } else {
+        // Ordered phrase match
+        const tokens = branchStr.split(/\s+/).filter(Boolean);
+        const combinedSrc = tokens.map(t => {
+          const r = compileLegacyPattern(t);
+          const cleanTerm = t.replace(/[۔،'؟؎٭٪؛&/]/g, '').trim();
+          if (cleanTerm.length >= 2) highlightTerms.push(cleanTerm);
+          return r ? r.source : '';
+        }).filter(Boolean).join('.*');
+        try {
+          return [new RegExp(combinedSrc, 'i')];
+        } catch (e) {
+          return [new RegExp(escapeRegexLiteral(branchStr), 'i')];
+        }
+      }
+    });
+
+    return { branches, highlightTerms: [...new Set(highlightTerms)] };
+  }
+
+  function matchesFacets(rec) {
+    const f = state.facets;
+    if (f.type !== 'all' && rec.type !== f.type) return false;
+    if (f.death !== 'all' && rec.manner !== f.death) return false;
+    if (f.era !== 'all') {
+      if (rec.deathYearAH === null) return false;
+      const [lo, hi] = f.era.split('-').map(Number);
+      if (rec.deathYearAH < lo || rec.deathYearAH > hi) return false;
+    }
+    if (f.city !== 'all') {
+      const needle = normalizeArabicUrdu(f.city);
+      if (!rec.normGeo.includes(needle)) return false;
+    }
+    return true;
+  }
+
+  function getSearchTargetText(rec) {
+    const useNorm = state.opts.ignoreDiacritics;
+    switch (state.facets.scope) {
+      case 'name': return useNorm ? rec.normName : (rec.arName + ' ' + rec.enName + ' ' + rec.kunyah);
+      case 'family': return useNorm ? rec.normFamily : (rec.father + ' ' + rec.mother + ' ' + rec.siblings + ' ' + rec.spouses + ' ' + rec.children);
+      case 'geo': return useNorm ? rec.normGeo : (rec.birth + ' ' + rec.birthPlace + ' ' + rec.death + ' ' + rec.deathPlace + ' ' + rec.residence);
+      default: return useNorm ? rec.normAll : rec.raw;
+    }
+  }
+
+  // --- Execute Main Search ---
+  window.onSearchInput = function() {
+    const val = document.getElementById('txt').value;
+    document.getElementById('btnClearSearch').classList.toggle('hidden', !val);
+    clearTimeout(state.searchDebounce);
+    state.searchDebounce = setTimeout(() => executeSearch(false), 180);
+  };
+
+  window.executeSearch = function(saveToHistory) {
+    const t0 = performance.now();
+    const rawQ = document.getElementById('txt').value.trim();
+    document.getElementById('btnClearSearch').classList.toggle('hidden', !rawQ);
+
+    const hasActiveFacet = Object.values(state.facets).some(v => v !== 'all');
+    if (!rawQ && !hasActiveFacet) {
+      state.activeHighlightTerms = [];
+      showRandomNarrators();
+      return;
+    }
+
+    if (saveToHistory && rawQ) {
+      addSearchHistory(rawQ);
+    }
+
+    const { branches, highlightTerms } = buildQueryMatchers(rawQ);
+    state.activeHighlightTerms = highlightTerms;
+
+    const matched = [];
+    const recs = state.records;
+    for (let i = 0; i < recs.length; i++) {
+      const rec = recs[i];
+      if (!matchesFacets(rec)) continue;
+      if (branches.length === 0) {
+        matched.push(i);
+        continue;
+      }
+      const target = getSearchTargetText(rec);
+      let ok = false;
+      for (let b = 0; b < branches.length; b++) {
+        const regexes = branches[b];
+        let branchOk = true;
+        for (let r = 0; r < regexes.length; r++) {
+          if (!regexes[r].test(target)) { branchOk = false; break; }
+        }
+        if (branchOk) { ok = true; break; }
+      }
+      if (ok) matched.push(i);
+    }
+
+    state.filteredIds = matched;
+    const elapsed = Math.max(1, Math.round(performance.now() - t0));
+    const timingEl = document.getElementById('searchTimingBadge');
+    timingEl.textContent = `${elapsed} ms`;
+    timingEl.classList.remove('hidden');
+
+    // Show secondary filter row whenever we have results
+    document.getElementById('secondaryFilterRow').classList.toggle('hidden', matched.length === 0);
+    document.getElementById('btnExportResults').classList.toggle('hidden', matched.length === 0);
+
+    applySecondaryFilterAndSort();
+  };
+
+  window.onSecondaryFilterInput = function() {
+    const val = document.getElementById('txtR').value;
+    document.getElementById('btnClearSecondary').classList.toggle('hidden', !val);
+    clearTimeout(state.secondaryDebounce);
+    state.secondaryDebounce = setTimeout(() => applySecondaryFilterAndSort(), 150);
+  };
+
+  window.clearSecondaryFilter = function() {
+    document.getElementById('txtR').value = '';
+    document.getElementById('btnClearSecondary').classList.add('hidden');
+    applySecondaryFilterAndSort();
+  };
+
+  function applySecondaryFilterAndSort() {
+    const secQ = document.getElementById('txtR').value.trim();
+    let ids = state.filteredIds.slice();
+
+    if (secQ) {
+      const { branches } = buildQueryMatchers(secQ);
+      ids = ids.filter(idx => {
+        const target = state.opts.ignoreDiacritics ? state.records[idx].normAll : state.records[idx].raw;
+        return branches.some(regexes => regexes.every(r => r.test(target)));
+      });
+    }
+
+    state.displayIds = ids;
+    applySortAndRender();
+  }
+
+  window.applySortAndRender = function() {
+    const sortBy = document.getElementById('sortSelect').value;
+    const recs = state.records;
+    const ids = state.displayIds;
+
+    if (sortBy === 'shortest') {
+      ids.sort((a, b) => recs[a].raw.length - recs[b].raw.length);
+    } else if (sortBy === 'death_asc') {
+      ids.sort((a, b) => (recs[a].deathYearAH ?? 9999) - (recs[b].deathYearAH ?? 9999));
+    } else if (sortBy === 'death_desc') {
+      ids.sort((a, b) => (recs[b].deathYearAH ?? -9999) - (recs[a].deathYearAH ?? -9999));
+    } else if (sortBy === 'alpha') {
+      ids.sort((a, b) => recs[a].arName.localeCompare(recs[b].arName, 'ar'));
+    }
+
+    const countEl = document.getElementById('resultCountText');
+    countEl.textContent = state.lang === 'ur'
+      ? `کل نتائج: ${ids.length.toLocaleString()}`
+      : `Total Results: ${ids.length.toLocaleString()}`;
+
+    const listEl = document.getElementById('resultsList');
+    listEl.innerHTML = '';
+    state.renderedCount = 0;
+
+    if (ids.length === 0) {
+      listEl.innerHTML = `
+        <div class="card p-8 text-center space-y-2">
+          <div class="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center" style="background: var(--surface-2); color: var(--text-subtle);">
+            <i data-lucide="search-x" class="w-6 h-6"></i>
+          </div>
+          <div class="font-ar font-bold text-lg">کوئی نتیجہ نہیں ملا</div>
+          <p class="text-xs sm:text-sm" style="color: var(--text-subtle);">No matching narrator found. Try relaxing filters or enabling "اعراب نظرانداز" / "مترادف الفاظ".</p>
+        </div>`;
+      document.getElementById('loadMoreWrap').classList.add('hidden');
+      lucide.createIcons();
+      return;
+    }
+
+    renderNextPage();
+  };
+
+  // Safe text highlighter (never corrupts HTML tags!)
+  function highlightSafe(plainText) {
+    const escaped = escHtml(plainText);
+    if (!state.activeHighlightTerms.length) return escaped;
+    let result = escaped;
+    for (const term of state.activeHighlightTerms) {
+      if (term.length < 2) continue;
+      try {
+        const rx = new RegExp(`(${escapeRegexLiteral(escHtml(term))})`, 'gi');
+        result = result.replace(rx, '<mark class="hl">$1</mark>');
+      } catch (e) {}
+    }
+    return result;
+  }
+
+  function buildNarratorCardHtml(rec) {
+    const isBookmarked = state.bookmarks.includes(rec.key);
+    const isCompared = state.compareList.includes(rec.key);
+    const hasNote = !!state.notes[rec.key];
+
+    let statusBadge = '';
+    if (rec.type === 'usd') {
+      const siglaText = rec.usdSigla.length ? ` (${rec.usdSigla.join(' ')})` : '';
+      statusBadge = `<span class="badge badge-amber">أسد الغابة${escHtml(siglaText)}</span>`;
+    } else if (rec.manner === 'martyr') {
+      statusBadge = `<span class="badge badge-red">شہید</span>`;
+    } else if (rec.manner === 'natural') {
+      statusBadge = `<span class="badge badge-emerald">طبعی وفات</span>`;
+    }
+
+    const metaPills = [];
+    if (rec.kunyah) metaPills.push(`<span class="badge badge-slate">کنیت: ${highlightSafe(rec.kunyah)}</span>`);
+    if (rec.death) metaPills.push(`<span class="badge badge-slate">وفات: ${highlightSafe(rec.death)}</span>`);
+    if (rec.residence) metaPills.push(`<span class="badge badge-slate">قیام: ${highlightSafe(rec.residence)}</span>`);
+
+    const snippet = rec.type === 'usd'
+      ? rec.usdBody.slice(0, 175) + (rec.usdBody.length > 175 ? '…' : '')
+      : [
+          rec.father ? `والد: ${rec.father}` : '',
+          rec.birth ? `ولادت: ${rec.birth}` : '',
+          rec.children ? `اولاد: ${rec.children.slice(0, 75)}${rec.children.length > 75 ? '…' : ''}` : ''
+        ].filter(Boolean).join(' • ');
+
+    return `
+      <article class="card card-interactive p-3.5 sm:p-4" onclick="openNarratorDetail(${rec.idx})">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-1.5 mb-1">
+              ${statusBadge}
+              ${hasNote ? '<span class="badge badge-amber">📝 نوٹ</span>' : ''}
+            </div>
+            <h3 class="font-ar font-bold reader-title leading-snug" style="color: var(--text);">${highlightSafe(rec.arName || 'راوی')}</h3>
+            ${rec.enName ? `<div class="text-xs sm:text-sm font-medium mt-0.5 truncate" dir="ltr" style="color: var(--text-muted); text-align: start;">${highlightSafe(rec.enName)}</div>` : ''}
+          </div>
+          <div class="flex items-center gap-1 shrink-0" onclick="event.stopPropagation()">
+            <button class="icon-btn ${isBookmarked ? 'active' : ''}" style="width:34px;height:34px;" onclick="toggleBookmarkByIdx(${rec.idx}, this)" title="Bookmark">
+              <i data-lucide="bookmark" class="w-4 h-4"></i>
+            </button>
+            <button class="icon-btn ${isCompared ? 'active' : ''}" style="width:34px;height:34px;" onclick="toggleCompareByIdx(${rec.idx}, this)" title="Add to Compare">
+              <i data-lucide="git-compare-arrows" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+        ${metaPills.length ? `<div class="flex flex-wrap gap-1.5 mt-2">${metaPills.join('')}</div>` : ''}
+        ${snippet ? `<p class="font-ar reader-text mt-2 text-sm leading-relaxed line-clamp-2" style="color: var(--text-muted);">${highlightSafe(snippet)}</p>` : ''}
+      </article>`;
+  }
+
+  window.renderNextPage = function() {
+    const listEl = document.getElementById('resultsList');
+    const end = Math.min(state.displayIds.length, state.renderedCount + state.pageSize);
+    const frag = document.createElement('div');
+    let html = '';
+    for (let i = state.renderedCount; i < end; i++) {
+      html += buildNarratorCardHtml(state.records[state.displayIds[i]]);
+    }
+    frag.innerHTML = html;
+    while (frag.firstChild) listEl.appendChild(frag.firstChild);
+    state.renderedCount = end;
+
+    const hasMore = state.renderedCount < state.displayIds.length;
+    document.getElementById('loadMoreWrap').classList.toggle('hidden', !hasMore);
+    if (hasMore) {
+      document.getElementById('btnLoadMore').textContent =
+        `مزید دکھائیں (${state.renderedCount.toLocaleString()} / ${state.displayIds.length.toLocaleString()})`;
+    }
+    lucide.createIcons();
+  };
+
+  // --- Random Discovery (fixes the original undefined & in-place sort bugs!) ---
+  window.showRandomNarrators = function() {
+    if (!state.records.length) return;
+    const total = state.records.length;
+    const pickCount = Math.min(20, total);
+    const picked = new Set();
+    // Prioritize rich records first when sampling
+    let attempts = 0;
+    while (picked.size < pickCount && attempts < pickCount * 8) {
+      attempts++;
+      const idx = Math.floor(Math.random() * total);
+      if (state.records[idx].raw.length > 70 || total <= 60) picked.add(idx);
+    }
+    while (picked.size < pickCount) {
+      picked.add(Math.floor(Math.random() * total));
+    }
+    state.filteredIds = Array.from(picked);
+    state.displayIds = state.filteredIds.slice();
+    state.activeHighlightTerms = [];
+    document.getElementById('secondaryFilterRow').classList.add('hidden');
+    document.getElementById('searchTimingBadge').classList.add('hidden');
+    document.getElementById('btnExportResults').classList.add('hidden');
+
+    const countEl = document.getElementById('resultCountText');
+    countEl.textContent = state.lang === 'ur'
+      ? `منتخب راوی (${pickCount} از ${total.toLocaleString()})`
+      : `Featured Sample (${pickCount} of ${total.toLocaleString()})`;
+
+    const listEl = document.getElementById('resultsList');
+    listEl.innerHTML = '';
+    state.renderedCount = 0;
+    renderNextPage();
+  };
+
+  // --- Narrator Detail Sheet (Rich Genealogy & Action Hub) ---
+  function renderClickableNames(text) {
+    if (!text || text.toLowerCase() === 'none') return `<span style="color:var(--text-subtle);">—</span>`;
+    // Split on Arabic/English name separators heuristically while keeping full names intact
+    const chunks = text.split(/(?:\s{2,}|,|،|\/|\s+(?=أمّ|أم |أبو |عبد |محمد |أحمد |عمر |علي |عثمان |فاطمة |عائشة |زينب |خديجة |حفصة |أسماء |سعيد |زيد |خالد |إبراهيم ))/).map(s => s.trim()).filter(Boolean);
+    if (chunks.length <= 1) {
+      return `<button class="family-pill font-ar" onclick="jumpToName('${escHtml(text).replace(/'/g, "\\'")}')"><i data-lucide="user-search" class="w-3.5 h-3.5" style="color:var(--primary);"></i> ${escHtml(text)}</button>`;
+    }
+    return `<div class="flex flex-wrap gap-1.5">${chunks.map(c =>
+      `<button class="family-pill font-ar" onclick="jumpToName('${escHtml(c).replace(/'/g, "\\'")}')">${escHtml(c)}</button>`
+    ).join('')}</div>`;
+  }
+
+  window.jumpToName = function(name) {
+    closeSheet('detailSheet');
+    switchTab('search');
+    // Take first 3 meaningful words for best recall
+    const clean = name.replace(/\(.*?\)/g, '').trim().split(/\s+/).slice(0, 3).join(' ');
+    document.getElementById('txt').value = clean;
+    resetAllFacets(false);
+    executeSearch(true);
+    showToast(`تلاش: ${clean}`);
+  };
+
+  window.jumpToCity = function(city) {
+    closeSheet('detailSheet');
+    switchTab('search');
+    document.getElementById('txt').value = '';
+    resetAllFacets(false);
+    state.facets.city = city;
+    syncFacetChipsUI();
+    executeSearch(false);
+    showToast(`شہر: ${city}`);
+  };
+
+  window.openNarratorDetail = function(idx) {
+    const rec = state.records[idx];
+    if (!rec) return;
+    state.activeDetailIdx = idx;
+    state.activeDetailKey = rec.key;
+
+    const isBm = state.bookmarks.includes(rec.key);
+    const isCmp = state.compareList.includes(rec.key);
+    document.getElementById('detailBtnBookmark').classList.toggle('active', isBm);
+    document.getElementById('detailBtnCompare').classList.toggle('active', isCmp);
+
+    const typeBadge = document.getElementById('detailTypeBadge');
+    if (rec.type === 'usd') {
+      typeBadge.textContent = 'أسد الغابة (Usd al-Ghabah)';
+      typeBadge.className = 'badge badge-amber';
+    } else if (rec.manner === 'martyr') {
+      typeBadge.textContent = 'شہید (Martyr)';
+      typeBadge.className = 'badge badge-red';
+    } else {
+      typeBadge.textContent = 'راوی حدیث (Narrator Profile)';
+      typeBadge.className = 'badge badge-emerald';
+    }
+
+    const eraBadge = document.getElementById('detailEraBadge');
+    if (rec.deathYearAH !== null) {
+      const century = Math.max(1, Math.ceil(rec.deathYearAH / 100));
+      eraBadge.textContent = `وفات ${rec.deathYearAH} AH (صدی ${century})`;
+      eraBadge.classList.remove('hidden');
+    } else {
+      eraBadge.classList.add('hidden');
+    }
+
+    const noteVal = state.notes[rec.key] || '';
+    let bodyHtml = `
+      <div class="p-4 rounded-2xl space-y-1.5" style="background: var(--surface-2);">
+        <h2 class="font-ar font-bold text-2xl leading-snug" style="color: var(--text);">${escHtml(rec.arName)}</h2>
+        ${rec.enName ? `<div class="text-sm font-medium" dir="ltr" style="color: var(--text-muted); text-align: start;">${escHtml(rec.enName)}</div>` : ''}
+        ${rec.kunyah ? `<div class="pt-1"><span class="badge badge-emerald">کنیت (Kunyah): ${escHtml(rec.kunyah)}</span></div>` : ''}
+      </div>
+    `;
+
+    if (rec.type === 'structured') {
+      // Chronology & Geography Strip
+      const chronoItems = [
+        { label: 'ولادت (Birth)', val: [rec.birth, rec.birthPlace].filter(Boolean).join(' — '), icon: 'sunrise' },
+        { label: 'وفات (Death)', val: [rec.death, rec.deathPlace].filter(Boolean).join(' — '), icon: 'sunset' }
+      ].filter(x => x.val);
+
+      if (chronoItems.length || rec.cities.length) {
+        bodyHtml += `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">`;
+        for (const c of chronoItems) {
+          bodyHtml += `
+            <div class="card p-3">
+              <div class="text-[11px] font-bold flex items-center gap-1.5 mb-1" style="color: var(--text-subtle);">
+                <i data-lucide="${c.icon}" class="w-3.5 h-3.5" style="color: var(--primary);"></i> ${c.label}
+              </div>
+              <div class="text-sm font-semibold" dir="auto">${escHtml(c.val)}</div>
+            </div>`;
+        }
+        if (rec.cities.length) {
+          bodyHtml += `
+            <div class="card p-3 sm:col-span-2">
+              <div class="text-[11px] font-bold flex items-center gap-1.5 mb-1.5" style="color: var(--text-subtle);">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5" style="color: var(--accent);"></i> قیام و علمی مراکز (Cities of Residence — tap to filter)
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${rec.cities.map(ct => `<button class="family-pill text-xs font-semibold" onclick="jumpToCity('${escHtml(ct).replace(/'/g, "\\'")}')">${escHtml(ct)}</button>`).join('')}
+              </div>
+            </div>`;
+        }
+        bodyHtml += `</div>`;
+      }
+
+      // Interactive Family & Genealogy Tree
+      const famFields = [
+        { label: 'والد (Father)', val: rec.father },
+        { label: 'والدہ (Mother)', val: rec.mother },
+        { label: 'بھائی بہن (Siblings)', val: rec.siblings },
+        { label: 'ازواج (Spouses)', val: rec.spouses },
+        { label: 'اولاد (Children)', val: rec.children }
+      ].filter(x => x.val && x.val.toLowerCase() !== 'none');
+
+      if (famFields.length) {
+        bodyHtml += `
+          <div class="card p-3.5 space-y-3">
+            <div class="text-xs font-bold flex items-center gap-1.5" style="color: var(--primary);">
+              <i data-lucide="users" class="w-4 h-4"></i> خاندان و نسب (Interactive Family Tree — کسی بھی نام پر کلک کریں)
+            </div>
+            ${famFields.map(f => `
+              <div>
+                <div class="text-[11px] font-bold mb-1" style="color: var(--text-subtle);">${f.label}</div>
+                ${renderClickableNames(f.val)}
+              </div>`).join('')}
+          </div>`;
+      }
+    } else {
+      // Usd al-Ghabah Classical Biography View
+      if (rec.usdSigla.length) {
+        bodyHtml += `
+          <div class="card p-3 space-y-1.5">
+            <div class="text-xs font-bold" style="color: var(--accent);">رموزِ مصادر (Classical Source Sigla)</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${rec.usdSigla.map(s => `<span class="badge badge-amber">${escHtml(s)} = ${escHtml(USD_SIGLA[s].ar)}</span>`).join('')}
+            </div>
+          </div>`;
+      }
+      bodyHtml += `
+        <div class="card p-4">
+          <div class="font-ar reader-text leading-loose" style="color: var(--text);">${escHtml(rec.usdBody || rec.raw)}</div>
+        </div>`;
+    }
+
+    // Personal Research Note Box
+    bodyHtml += `
+      <div class="card p-3.5 space-y-2">
+        <div class="flex items-center justify-between">
+          <label for="detailNoteInput" class="text-xs font-bold flex items-center gap-1.5" style="color: var(--text-subtle);">
+            <i data-lucide="notebook-pen" class="w-4 h-4" style="color: var(--primary);"></i> ذاتی تحقیقی نوٹ (Personal Research Note)
+          </label>
+          <span id="noteSavedIndicator" class="text-[11px] font-semibold hidden" style="color: var(--primary);">✓ Saved</span>
+        </div>
+        <textarea id="detailNoteInput" rows="2" dir="auto"
+          class="w-full p-2.5 rounded-xl border text-sm outline-none"
+          style="background: var(--surface-2); border-color: var(--border); color: var(--text);"
+          placeholder="اس راوی کے بارے میں اپنا نوٹ، حوالہ یا جرح و تعدیل لکھیں..."
+          oninput="saveDetailNote()">${escHtml(noteVal)}</textarea>
+      </div>
+
+      <details class="card p-3 text-xs">
+        <summary class="cursor-pointer font-bold select-none" style="color: var(--text-subtle);">اصل ریکارڈ دیکھیں (View Raw data.AM Entry)</summary>
+        <pre class="mt-2 p-2.5 rounded-xl whitespace-pre-wrap break-words font-ar text-xs" style="background: var(--surface-2); color: var(--text-muted);">${escHtml(rec.raw)}</pre>
+      </details>
+    `;
+
+    document.getElementById('detailBody').innerHTML = bodyHtml;
+    openSheet('detailSheet');
+    lucide.createIcons();
+  };
+
+  window.saveDetailNote = function() {
+    if (!state.activeDetailKey) return;
+    const val = document.getElementById('detailNoteInput').value.trim();
+    if (val) state.notes[state.activeDetailKey] = val;
+    else delete state.notes[state.activeDetailKey];
+    store.setJSON('rijal_notes', state.notes);
+    const ind = document.getElementById('noteSavedIndicator');
+    ind.classList.remove('hidden');
+    clearTimeout(window._noteIndTimer);
+    window._noteIndTimer = setTimeout(() => ind.classList.add('hidden'), 1200);
+  };
+
+  window.copyDetailCitation = function() {
+    const rec = state.records[state.activeDetailIdx];
+    if (!rec) return;
+    const citation = [
+      rec.arName,
+      rec.enName ? `(${rec.enName})` : '',
+      rec.kunyah ? `کنیت: ${rec.kunyah}` : '',
+      rec.death ? `وفات: ${rec.death}` : '',
+      rec.residence ? `قیام: ${rec.residence}` : '',
+      '— Rijal ul Hadith Database'
+    ].filter(Boolean).join('\n');
+    copyToClipboard(citation);
+    showToast('حوالہ کاپی ہو گیا (Citation Copied)');
+  };
+
+  window.shareDetailNarrator = function() {
+    const rec = state.records[state.activeDetailIdx];
+    if (!rec) return;
+    const text = `${rec.arName}\n${rec.enName || ''}\n${rec.death ? 'وفات: ' + rec.death : ''} ${rec.residence ? '| قیام: ' + rec.residence : ''}`.trim();
+    if (navigator.share) {
+      navigator.share({ title: rec.arName, text }).catch(() => {});
+    } else {
+      copyToClipboard(text);
+      showToast('شیئر کیلئے ٹیکسٹ کاپی ہو گیا');
+    }
+  };
+
+  function copyToClipboard(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  }
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  // --- Bookmarks & Compare ---
+  window.toggleBookmarkByIdx = function(idx, btnEl) {
+    const rec = state.records[idx];
+    if (!rec) return;
+    const pos = state.bookmarks.indexOf(rec.key);
+    if (pos === -1) {
+      state.bookmarks.unshift(rec.key);
+      showToast('محفوظ فہرست میں شامل ہو گیا');
+    } else {
+      state.bookmarks.splice(pos, 1);
+      showToast('محفوظ فہرست سے ہٹا دیا گیا');
+    }
+    store.setJSON('rijal_bookmarks', state.bookmarks);
+    if (btnEl) btnEl.classList.toggle('active', pos === -1);
+    updateSavedBadges();
+    if (state.activeTab === 'saved') renderSavedTab();
+  };
+
+  window.toggleDetailBookmark = function() {
+    if (state.activeDetailIdx >= 0) {
+      toggleBookmarkByIdx(state.activeDetailIdx, document.getElementById('detailBtnBookmark'));
+    }
+  };
+
+  window.toggleCompareByIdx = function(idx, btnEl) {
+    const rec = state.records[idx];
+    if (!rec) return;
+    const pos = state.compareList.indexOf(rec.key);
+    if (pos === -1) {
+      if (state.compareList.length >= 3) {
+        showToast('زیادہ سے زیادہ 3 راوی موازنے میں شامل کیے جا سکتے ہیں');
+        return;
+      }
+      state.compareList.push(rec.key);
+      showToast('موازنہ فہرست میں شامل ہو گیا');
+    } else {
+      state.compareList.splice(pos, 1);
+      showToast('موازنہ فہرست سے ہٹا دیا گیا');
+    }
+    store.setJSON('rijal_compare', state.compareList);
+    if (btnEl) btnEl.classList.toggle('active', pos === -1);
+    updateSavedBadges();
+    if (state.activeTab === 'compare') renderCompareTab();
+  };
+
+  window.toggleDetailCompare = function() {
+    if (state.activeDetailIdx >= 0) {
+      toggleCompareByIdx(state.activeDetailIdx, document.getElementById('detailBtnCompare'));
+    }
+  };
+
+  function updateSavedBadges() {
+    const bLen = state.bookmarks.length;
+    const cLen = state.compareList.length;
+    const setB = (id, n) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = n;
+      el.classList.toggle('hidden', n === 0);
+    };
+    setB('railSavedCount', bLen);
+    setB('mobileSavedBadge', bLen);
+    setB('railCompareCount', cLen);
+    setB('mobileCompareBadge', cLen);
+  }
+
+  // --- Compare & Isnad Mu'asarah Analyzer ---
+  window.loadDemoComparison = function() {
+    const candidates = state.records.filter(r => r.deathYearAH !== null && r.cities.length > 0).slice(0, 3);
+    if (candidates.length < 2) { showToast('موازنے کیلئے کافی ریکارڈز نہیں'); return; }
+    state.compareList = candidates.map(c => c.key);
+    store.setJSON('rijal_compare', state.compareList);
+    updateSavedBadges();
+    renderCompareTab();
+  };
+
+  window.clearCompare = function() {
+    state.compareList = [];
+    store.setJSON('rijal_compare', []);
+    updateSavedBadges();
+    renderCompareTab();
+  };
+
+  function findRecByKey(key) {
+    return state.records.find(r => r.key === key) || null;
+  }
+
+  function renderCompareTab() {
+    const grid = document.getElementById('compareGrid');
+    const muCard = document.getElementById('muasarahCard');
+    const recs = state.compareList.map(findRecByKey).filter(Boolean);
+
+    if (recs.length === 0) {
+      muCard.classList.add('hidden');
+      grid.innerHTML = `
+        <div class="card p-8 text-center md:col-span-3 space-y-2">
+          <i data-lucide="git-compare-arrows" class="w-10 h-10 mx-auto" style="color: var(--text-subtle);"></i>
+          <div class="font-ar font-bold text-lg">موازنہ فہرست خالی ہے</div>
+          <p class="text-xs sm:text-sm" style="color: var(--text-subtle);">تلاش کے نتائج میں کسی بھی راوی کے موازنہ (Compare) آئیکن پر کلک کریں، یا اوپر "مثال دیکھیں" دبائیں۔</p>
+        </div>`;
+      lucide.createIcons();
+      return;
+    }
+
+    // Compute Pairwise Chronological Overlap (Mu'asarah) & Shared Cities
+    if (recs.length >= 2) {
+      let analysisRows = '';
+      for (let i = 0; i < recs.length; i++) {
+        for (let j = i + 1; j < recs.length; j++) {
+          const a = recs[i], b = recs[j];
+          const sharedCities = a.cities.filter(c => b.cities.some(c2 => normalizeArabicUrdu(c2) === normalizeArabicUrdu(c)));
+          let chronoVerdict = 'تاریخی ڈیٹا نامکمل (Dates unavailable)';
+          let badgeClass = 'badge-slate';
+          if (a.deathYearAH !== null && b.deathYearAH !== null) {
+            const aStart = a.birthYearAH !== null ? a.birthYearAH : (a.deathYearAH - 65);
+            const bStart = b.birthYearAH !== null ? b.birthYearAH : (b.deathYearAH - 65);
+            const overlapStart = Math.max(aStart, bStart);
+            const overlapEnd = Math.min(a.deathYearAH, b.deathYearAH);
+            if (overlapEnd >= overlapStart) {
+              const yrs = overlapEnd - overlapStart;
+              chronoVerdict = `معاصرت ممکن (Contemporary Overlap: ~${yrs} yrs)`;
+              badgeClass = 'badge-emerald';
+            } else {
+              const gap = overlapStart - overlapEnd;
+              chronoVerdict = `عدم معاصرت (Gap: ~${gap} yrs between lifespans)`;
+              badgeClass = 'badge-red';
+            }
+          }
+          analysisRows += `
+            <div class="p-3 rounded-xl flex flex-wrap items-center justify-between gap-2" style="background: var(--surface-2);">
+              <div class="font-ar font-bold text-sm">${escHtml(a.arName)} <span style="color:var(--text-subtle);">↔</span> ${escHtml(b.arName)}</div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="badge ${badgeClass}">${chronoVerdict}</span>
+                ${sharedCities.length ? `<span class="badge badge-amber">مشترکہ شہر: ${escHtml(sharedCities.join(', '))}</span>` : ''}
+              </div>
+            </div>`;
+        }
+      }
+      muCard.innerHTML = `
+        <div class="text-xs font-bold mb-2 flex items-center gap-1.5" style="color: var(--primary);">
+          <i data-lucide="shield-check" class="w-4 h-4"></i> تجزیۂ معاصرت و امکانِ لقاء (Chronological &amp; City Overlap)
+        </div>
+        <div class="space-y-2">${analysisRows}</div>`;
+      muCard.classList.remove('hidden');
+    } else {
+      muCard.classList.add('hidden');
+    }
+
+    grid.innerHTML = recs.map(r => `
+      <div class="card p-4 space-y-2.5 flex flex-col">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h3 class="font-ar font-bold text-lg cursor-pointer hover:underline" style="color: var(--primary);" onclick="openNarratorDetail(${r.idx})">${escHtml(r.arName)}</h3>
+            <div class="text-xs" style="color: var(--text-subtle);">${escHtml(r.enName || '')}</div>
+          </div>
+          <button class="icon-btn" style="width:30px;height:30px;" onclick="toggleCompareByIdx(${r.idx})" title="Remove">✕</button>
+        </div>
+        <div class="space-y-1.5 text-xs border-t pt-2.5" style="border-color: var(--border);">
+          <div><strong>کنیت:</strong> ${escHtml(r.kunyah || '—')}</div>
+          <div><strong>ولادت:</strong> ${escHtml(r.birth || '—')}</div>
+          <div><strong>وفات:</strong> ${escHtml(r.death || '—')}</div>
+          <div><strong>قیام:</strong> ${escHtml(r.residence || '—')}</div>
+          <div><strong>والد:</strong> ${escHtml(r.father || '—')}</div>
+          <div><strong>نوعیت وفات:</strong> ${r.manner === 'martyr' ? 'شہید' : r.manner === 'natural' ? 'طبعی وفات' : '—'}</div>
+        </div>
+      </div>`).join('');
+    lucide.createIcons();
+  }
+
+  // --- Search History (Fixes exact match bug + first-item delete bug + XSS!) ---
+  function loadSearchHistory() {
+    const legacy = store.get('searchT', '');
+    const modern = store.getJSON('rijal_history', null);
+    if (Array.isArray(modern)) {
+      state.history = modern;
+    } else if (legacy) {
+      state.history = legacy.split('|').map(s => s.trim()).filter(Boolean);
+    } else {
+      state.history = ['أبو بكر الصديق', 'عمر بن الخطاب', 'Makkah', 'کیسے-شہید'];
+    }
+    renderRecentHistoryStrip();
+  }
+
+  function addSearchHistory(q) {
+    const clean = q.trim();
+    if (!clean) return;
+    state.history = [clean, ...state.history.filter(x => x !== clean)].slice(0, 25);
+    store.setJSON('rijal_history', state.history);
+    renderRecentHistoryStrip();
+  }
+
+  window.removeHistoryItem = function(idx) {
+    state.history.splice(idx, 1);
+    store.setJSON('rijal_history', state.history);
+    renderRecentHistoryStrip();
+    if (state.activeTab === 'saved' && state.savedSubTab === 'history') renderSavedTab();
+  };
+
+  window.clearAllHistory = function() {
+    openConfirm('تلاش کی تاریخ صاف کریں؟', 'کیا آپ واقعی تمام حالیہ تلاشیں حذف کرنا چاہتے ہیں؟', () => {
+      state.history = [];
+      store.setJSON('rijal_history', []);
+      store.remove('searchT');
+      renderRecentHistoryStrip();
+      renderSavedTab();
+      showToast('تلاش کی تاریخ صاف ہو گئی');
+    });
+  };
+
+  function renderRecentHistoryStrip() {
+    const strip = document.getElementById('recentHistoryStrip');
+    const container = document.getElementById('recentHistoryChips');
+    if (!state.history.length) {
+      strip.classList.add('hidden');
+      return;
+    }
+    strip.classList.remove('hidden');
+    container.innerHTML = state.history.slice(0, 8).map((q, i) => `
+      <span class="chip chip-soft text-xs py-1 px-2.5" onclick="runHistoryQuery(${i})">
+        <span class="font-ar">${escHtml(q)}</span>
+      </span>`).join('');
+  }
+
+  window.runHistoryQuery = function(idx) {
+    const q = state.history[idx];
+    if (!q) return;
+    switchTab('search');
+    document.getElementById('txt').value = q;
+    executeSearch(false);
+  };
+
+  // --- Saved Tab Renderer ---
+  window.switchSavedSubTab = function(sub) {
+    state.savedSubTab = sub;
+    ['bookmarks', 'notes', 'history'].forEach(k => {
+      const btn = document.getElementById('subTab' + k.charAt(0).toUpperCase() + k.slice(1));
+      if (btn) btn.classList.toggle('active', k === sub);
+    });
+    renderSavedTab();
+  };
+
+  function renderSavedTab() {
+    const area = document.getElementById('savedContentArea');
+    if (state.savedSubTab === 'bookmarks') {
+      const recs = state.bookmarks.map(findRecByKey).filter(Boolean);
+      if (!recs.length) {
+        area.innerHTML = `<div class="card p-8 text-center text-sm" style="color:var(--text-subtle);">ابھی کوئی راوی محفوظ نہیں کیا گیا۔ کسی بھی راوی کارڈ پر بک مارک آئیکن دبائیں۔</div>`;
+        return;
+      }
+      area.innerHTML = recs.map(buildNarratorCardHtml).join('');
+      lucide.createIcons();
+    } else if (state.savedSubTab === 'notes') {
+      const entries = Object.entries(state.notes);
+      if (!entries.length) {
+        area.innerHTML = `<div class="card p-8 text-center text-sm" style="color:var(--text-subtle);">کوئی تحقیقی نوٹ موجود نہیں۔ کسی بھی راوی کی تفصیل کھول کر اپنا نوٹ لکھیں۔</div>`;
+        return;
+      }
+      area.innerHTML = entries.map(([key, note]) => {
+        const rec = findRecByKey(key);
+        const title = rec ? rec.arName : key;
+        const clickAttr = rec ? `onclick="openNarratorDetail(${rec.idx})"` : '';
+        return `
+          <div class="card card-interactive p-3.5 space-y-1.5" ${clickAttr}>
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-ar font-bold text-base" style="color: var(--primary);">${escHtml(title)}</div>
+              <button class="text-xs px-2 py-1 rounded-lg cursor-pointer" style="color:var(--danger); background:var(--danger-soft);" onclick="event.stopPropagation(); deleteNote('${escHtml(key).replace(/'/g, "\\'")}')">حذف</button>
+            </div>
+            <p class="text-sm whitespace-pre-wrap" dir="auto" style="color: var(--text);">${escHtml(note)}</p>
+          </div>`;
+      }).join('');
+    } else {
+      if (!state.history.length) {
+        area.innerHTML = `<div class="card p-8 text-center text-sm" style="color:var(--text-subtle);">تلاش کی تاریخ خالی ہے۔</div>`;
+        return;
+      }
+      area.innerHTML = `
+        <div class="flex justify-end">
+          <button class="chip chip-soft text-xs" style="color: var(--danger);" onclick="clearAllHistory()">تمام تاریخ حذف کریں</button>
+        </div>
+        <div class="card divide-y" style="border-color: var(--border);">
+          ${state.history.map((q, i) => `
+            <div class="p-3 flex items-center justify-between gap-2 hover:bg-black/5 cursor-pointer" onclick="runHistoryQuery(${i})">
+              <span class="font-ar text-sm font-semibold">${escHtml(q)}</span>
+              <button class="p-1.5 rounded-lg text-xs cursor-pointer" style="color: var(--text-subtle);" onclick="event.stopPropagation(); removeHistoryItem(${i})">✕</button>
+            </div>`).join('')}
+        </div>`;
+    }
+  }
+
+  window.deleteNote = function(key) {
+    delete state.notes[key];
+    store.setJSON('rijal_notes', state.notes);
+    renderSavedTab();
+    showToast('نوٹ حذف ہو گیا');
+  };
+
+  // --- Analytics & Explore Tab ---
+  function updateAnalyticsDashboard() {
+    const recs = state.records;
+    let structured = 0, usd = 0, martyrs = 0;
+    const centuries = { '1st AH': 0, '2nd AH': 0, '3rd AH': 0, '4th+ AH': 0 };
+    const cityCounts = {};
+
+    for (const r of recs) {
+      if (r.type === 'structured') structured++;
+      else usd++;
+      if (r.manner === 'martyr') martyrs++;
+      if (r.deathYearAH !== null && r.deathYearAH > 0) {
+        if (r.deathYearAH <= 100) centuries['1st AH']++;
+        else if (r.deathYearAH <= 200) centuries['2nd AH']++;
+        else if (r.deathYearAH <= 300) centuries['3rd AH']++;
+        else centuries['4th+ AH']++;
+      }
+      for (const c of r.cities) {
+        const cleanC = c.replace(/^al-/i, '').trim();
+        if (cleanC.length >= 3 && cleanC.length <= 24) {
+          cityCounts[cleanC] = (cityCounts[cleanC] || 0) + 1;
+        }
+      }
+    }
+
+    document.getElementById('kpiTotal').textContent = recs.length.toLocaleString();
+    document.getElementById('kpiStructured').textContent = structured.toLocaleString();
+    document.getElementById('kpiUsd').textContent = usd.toLocaleString();
+    document.getElementById('kpiMartyrs').textContent = martyrs.toLocaleString();
+
+    // Top Cities pills
+    const topCities = Object.entries(cityCounts).sort((a, b) => b[1] - a[1]).slice(0, 14);
+    document.getElementById('topCitiesList').innerHTML = topCities.map(([ct, cnt]) => `
+      <button class="chip chip-soft" onclick="jumpToCity('${escHtml(ct).replace(/'/g, "\\'")}')">
+        <span>${escHtml(ct)}</span>
+        <span class="badge badge-emerald">${cnt.toLocaleString()}</span>
+      </button>`).join('');
+
+    // Century Bar Chart
+    const ctx = document.getElementById('centuryChart');
+    if (ctx && window.Chart) {
+      if (state.centuryChart) state.centuryChart.destroy();
+      state.centuryChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: Object.keys(centuries),
+          datasets: [{
+            label: 'Narrators',
+            data: Object.values(centuries),
+            backgroundColor: ['#047857', '#0d9488', '#d97706', '#64748b'],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, grid: { color: 'rgba(148,163,184,0.18)' } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+    }
+  }
+
+  window.renderSpotlight = function(forceRandom) {
+    const rich = state.records.filter(r => r.type === 'structured' && r.father && r.death);
+    if (!rich.length) return;
+    const pick = forceRandom
+      ? rich[Math.floor(Math.random() * rich.length)]
+      : rich[new Date().getDate() % rich.length];
+
+    document.getElementById('spotlightBody').innerHTML = `
+      <div class="cursor-pointer space-y-1.5" onclick="openNarratorDetail(${pick.idx})">
+        <div class="font-ar font-bold text-xl" style="color: var(--text);">${escHtml(pick.arName)}</div>
+        <div class="text-xs sm:text-sm" style="color: var(--text-muted);">${escHtml(pick.enName)}</div>
+        <div class="flex flex-wrap gap-1.5 pt-1">
+          ${pick.kunyah ? `<span class="badge badge-emerald">کنیت: ${escHtml(pick.kunyah)}</span>` : ''}
+          ${pick.death ? `<span class="badge badge-slate">وفات: ${escHtml(pick.death)}</span>` : ''}
+          ${pick.residence ? `<span class="badge badge-slate">قیام: ${escHtml(pick.residence)}</span>` : ''}
+        </div>
+      </div>`;
+  };
+
+  window.runQuickCollection = function(kind, param) {
+    switchTab('search');
+    resetAllFacets(false);
+    const input = document.getElementById('txt');
+    if (kind === 'khulafa') {
+      input.value = 'أبو بكر الصديق&عمر بن الخطاب&عثمان بن عفان&علي بن أبي طالب&طلحة بن عبيد الله&الزبير بن العوام&سعيد بن زيد';
+    } else if (kind === 'mothers') {
+      input.value = 'أمّ المؤمنين/عائشة بنت أبي بكر/خديجة بنت خويلد/حفصة بنت عمر/أم سلمة';
+    } else if (kind === 'martyrs') {
+      input.value = '';
+      state.facets.death = 'martyr';
+    } else if (kind === 'women') {
+      input.value = 'بنت/أم ';
+    } else if (kind === 'usd') {
+      input.value = '';
+      state.facets.type = 'usd';
+    } else if (kind === 'city') {
+      input.value = '';
+      state.facets.city = param;
+    }
+    syncFacetChipsUI();
+    executeSearch(false);
+  };
+
+  // --- Facets & Options UI Controls ---
+  window.toggleSearchOpt = function(key) {
+    state.opts[key] = !state.opts[key];
+    const map = {
+      ignoreDiacritics: 'optIgnoreDiacritics',
+      ignoreOrder: 'optIgnoreOrder',
+      synonyms: 'optSynonyms',
+      engDict: 'optEngDict'
+    };
+    document.getElementById(map[key]).classList.toggle('active', state.opts[key]);
+    if (document.getElementById('txt').value.trim()) executeSearch(false);
+  };
+
+  window.insertOperator = function(op) {
+    const el = document.getElementById('txt');
+    const start = el.selectionStart || el.value.length;
+    const end = el.selectionEnd || el.value.length;
+    el.value = el.value.slice(0, start) + op + el.value.slice(end);
+    el.focus();
+    el.setSelectionRange(start + op.length, start + op.length);
+    onSearchInput();
+  };
+
+  window.clearSearch = function() {
+    document.getElementById('txt').value = '';
+    document.getElementById('txtR').value = '';
+    document.getElementById('btnClearSearch').classList.add('hidden');
+    document.getElementById('btnClearSecondary').classList.add('hidden');
+    executeSearch(false);
+    document.getElementById('txt').focus();
+  };
+
+  window.setFacet = function(key, val) {
+    state.facets[key] = val;
+    syncFacetChipsUI();
+  };
+
+  window.resetAllFacets = function(triggerSearch = true) {
+    state.facets = { type: 'all', era: 'all', death: 'all', city: 'all', scope: 'all' };
+    syncFacetChipsUI();
+    if (triggerSearch) executeSearch(false);
+  };
+
+  function syncFacetChipsUI() {
+    const groups = { type: 'fltTypeGroup', era: 'fltEraGroup', death: 'fltDeathGroup', city: 'fltCityGroup', scope: 'fltScopeGroup' };
+    let activeCount = 0;
+    const pills = [];
+    for (const [k, id] of Object.entries(groups)) {
+      const val = state.facets[k];
+      if (val !== 'all') {
+        activeCount++;
+        pills.push(`<button class="chip active text-xs py-1" onclick="setFacet('${k}','all');executeSearch(false);">${escHtml(k)}: ${escHtml(val)} ✕</button>`);
+      }
+      const container = document.getElementById(id);
+      if (container) {
+        container.querySelectorAll('.chip').forEach(c => {
+          c.classList.toggle('active', c.getAttribute('data-val') === val);
+        });
+      }
+    }
+    const dot = document.getElementById('activeFilterDot');
+    dot.textContent = activeCount;
+    dot.classList.toggle('hidden', activeCount === 0);
+
+    const bar = document.getElementById('activeFiltersBar');
+    bar.innerHTML = pills.join('');
+    bar.classList.toggle('hidden', pills.length === 0);
+  }
+
+  // --- Export / Import ---
+  window.exportCurrentResults = function() {
+    const ids = state.displayIds.slice(0, 500);
+    if (!ids.length) return;
+    const lines = ids.map(i => state.records[i].raw).join('\n\n');
+    downloadTextFile('rijal-search-results.txt', lines, 'text/plain;charset=utf-8');
+    showToast(`${ids.length} نتائج ایکسپورٹ ہو گئے`);
+  };
+
+  window.exportResearchBackup = function() {
+    const payload = {
+      app: 'RijalUlHadithPro',
+      exportedAt: new Date().toISOString(),
+      bookmarks: state.bookmarks,
+      notes: state.notes,
+      history: state.history
+    };
+    downloadTextFile('rijal-research-backup.json', JSON.stringify(payload, null, 2), 'application/json');
+    showToast('بیک اپ محفوظ ہو گیا (Backup Downloaded)');
+  };
+
+  window.importResearchBackup = function(ev) {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const data = JSON.parse(e.target.result);
+        if (Array.isArray(data.bookmarks)) state.bookmarks = [...new Set([...data.bookmarks, ...state.bookmarks])];
+        if (data.notes && typeof data.notes === 'object') state.notes = Object.assign({}, state.notes, data.notes);
+        if (Array.isArray(data.history)) state.history = [...new Set([...data.history, ...state.history])].slice(0, 30);
+        store.setJSON('rijal_bookmarks', state.bookmarks);
+        store.setJSON('rijal_notes', state.notes);
+        store.setJSON('rijal_history', state.history);
+        updateSavedBadges();
+        renderRecentHistoryStrip();
+        renderSavedTab();
+        showToast('بیک اپ کامیابی سے بحال ہو گیا');
+      } catch (err) {
+        showToast('فائل درست JSON نہیں ہے');
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+    ev.target.value = '';
+  };
+
+  function downloadTextFile(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  // --- Navigation, Sheets, Themes, Typography, Language ---
+  window.switchTab = function(tab) {
+    state.activeTab = tab;
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === 'tab-' + tab));
+    document.querySelectorAll('.nav-tab, .rail-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === tab));
+    if (tab === 'compare') renderCompareTab();
+    if (tab === 'saved') renderSavedTab();
+    if (tab === 'explore' && state.centuryChart) state.centuryChart.resize();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
+  window.openSheet = function(id) { document.getElementById(id).classList.add('open'); };
+  window.closeSheet = function(id) { document.getElementById(id).classList.remove('open'); };
+  window.openFilterSheet = function() { openSheet('filterSheet'); };
+  window.openHelpModal = function() { switchTab('tools'); setTimeout(() => document.getElementById('regexGuideCards').scrollIntoView({ behavior: 'smooth' }), 80); };
+
+  window.setTheme = function(t) {
+    state.theme = t;
+    document.documentElement.setAttribute('data-theme', t);
+    store.set('rijal_theme', t);
+    const map = { daylight: 'themeBtnDaylight', compact: 'themeBtnCompact', soft: 'themeBtnSoft', night: 'themeBtnNight' };
+    Object.entries(map).forEach(([k, id]) => {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('active', k === t);
+    });
+  };
+
+  window.setFontScale = function(val) {
+    const n = parseInt(val, 10) || 100;
+    state.fontScale = n;
+    document.documentElement.style.setProperty('--reader-scale', (n / 100).toFixed(2));
+    document.getElementById('fontScaleVal').textContent = n + '%';
+    document.getElementById('fontScaleRange').value = n;
+    store.set('rijal_font_scale', String(n));
+  };
+
+  window.setScriptFont = function(val) {
+    state.scriptFont = val;
+    const map = {
+      amiri: "'Amiri', 'Noto Nastaliq Urdu', Georgia, serif",
+      nastaliq: "'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Amiri', serif",
+      system: "'Inter', system-ui, -apple-system, sans-serif"
+    };
+    document.documentElement.style.setProperty('--font-ar', map[val] || map.amiri);
+    document.getElementById('fontFamilySelect').value = val;
+    store.set('rijal_script_font', val);
+  };
+
+  const I18N = {
+    ur: {
+      nav_search: 'تلاش', nav_explore: 'دریافت', nav_compare: 'موازنہ', nav_saved: 'محفوظ', nav_tools: 'ٹولز',
+      btn_search: 'تلاش', opt_diacritics: 'اعراب نظرانداز', opt_order: 'ترتیب آزاد', opt_synonyms: 'مترادف الفاظ',
+      opt_engdict: 'انگریزی→اردو', recent_label: 'حالیہ:', btn_random: 'منتخب راوی', btn_export: 'ایکسپورٹ',
+      kpi_total: 'کل اندراجات', kpi_structured: 'منظم راوی پروفائلز', kpi_usd: 'أسد الغابة (صحابہ)', kpi_martyrs: 'شہداء کرام',
+      spotlight_title: 'راویِ خصوصی', btn_another: 'اگلا راوی', collections_title: 'موضوعاتی مجموعے (Quick Collections)',
+      chart_centuries: 'صدیوں کے مطابق تقسیم (Death Century AH)', top_cities: 'اہم علمی مراکز (Top Centers)',
+      compare_title: 'راویوں کا موازنہ اور معاصرت', btn_demo_compare: 'مثال دیکھیں', btn_clear: 'صاف کریں',
+      sub_bookmarks: 'محفوظ راوی', sub_notes: 'تحقیقی نوٹس', sub_history: 'تلاش کی تاریخ',
+      tools_db_title: 'ڈیٹابیس اور آف لائن کیشے', tools_read_title: 'خط اور مطالعہ کی ترتیبات',
+      tools_regex_title: 'ایڈوانس ریگولر ایکسپریشن (Regex Guide)', filter_title: 'ایڈوانس فلٹرز'
+    },
+    en: {
+      nav_search: 'Search', nav_explore: 'Explore', nav_compare: 'Compare', nav_saved: 'Saved', nav_tools: 'Tools',
+      btn_search: 'Search', opt_diacritics: 'Ignore Harakat', opt_order: 'Any Order', opt_synonyms: 'Synonyms',
+      opt_engdict: 'Eng→Urdu', recent_label: 'Recent:', btn_random: 'Discover', btn_export: 'Export',
+      kpi_total: 'Total Entries', kpi_structured: 'Structured Profiles', kpi_usd: 'Usd al-Ghabah', kpi_martyrs: 'Martyrs (Shuhada)',
+      spotlight_title: 'Narrator Spotlight', btn_another: 'Next Narrator', collections_title: 'Quick Collections',
+      chart_centuries: 'Distribution by Death Century (AH)', top_cities: 'Top Centers of Hadith',
+      compare_title: 'Narrator & Isnad Mu\'asarah Comparator', btn_demo_compare: 'Load Example', btn_clear: 'Clear',
+      sub_bookmarks: 'Bookmarks', sub_notes: 'Research Notes', sub_history: 'Search History',
+      tools_db_title: 'Database & Offline Cache', tools_read_title: 'Typography & Reading',
+      tools_regex_title: 'Advanced Urdu Regex Guide', filter_title: 'Advanced Filters'
+    }
+  };
+
+  function applyLanguage() {
+    const dict = I18N[state.lang] || I18N.ur;
+    document.documentElement.dir = state.lang === 'ur' ? 'rtl' : 'ltr';
+    document.documentElement.lang = state.lang;
+    document.getElementById('langBadge').textContent = state.lang === 'ur' ? 'EN' : 'اردو';
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const k = el.getAttribute('data-i18n');
+      if (dict[k]) el.textContent = dict[k];
+    });
+  }
+
+  window.toggleLanguage = function() {
+    state.lang = state.lang === 'ur' ? 'en' : 'ur';
+    store.set('rijal_lang', state.lang);
+    applyLanguage();
+  };
+
+  window.toggleFullscreen = function() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  };
+
+  window.confirmClearDbCache = function() {
+    openConfirm('آف لائن کیشے صاف کریں؟', 'اس سے IndexedDB میں محفوظ ڈیٹا صاف ہو جائے گا اور دوبارہ لوڈ کرنا ہوگا۔', async () => {
+      await IDB.clear();
+      store.remove('db');
+      showToast('آف لائن کیشے صاف ہو گیا');
+      bootDatabase();
+    });
+  };
+
+  function openConfirm(title, message, onOk) {
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmMessage').textContent = message;
+    state.confirmResolver = onOk;
+    openSheet('confirmModal');
+  }
+
+  window.closeConfirm = function(confirmed) {
+    closeSheet('confirmModal');
+    if (confirmed && typeof state.confirmResolver === 'function') {
+      state.confirmResolver();
+    }
+    state.confirmResolver = null;
+  };
+
+  function showToast(msg) {
+    const wrap = document.getElementById('toastWrap');
+    const div = document.createElement('div');
+    div.className = 'toast-item';
+    div.textContent = msg;
+    wrap.appendChild(div);
+    setTimeout(() => {
+      div.style.opacity = '0';
+      div.style.transition = 'opacity 0.2s';
+      setTimeout(() => div.remove(), 220);
+    }, 2400);
+  }
+
+  function renderRegexGuideCards() {
+    const el = document.getElementById('regexGuideCards');
+    el.innerHTML = REGEX_GUIDE.map(g => `
+      <div class="p-3 rounded-xl border space-y-1.5" style="background: var(--surface-2); border-color: var(--border);">
+        <div class="flex items-center justify-between">
+          <span class="font-mono font-bold text-lg px-2.5 py-0.5 rounded-lg text-white" style="background: var(--primary);">${escHtml(g.op)}</span>
+          <button class="chip text-xs py-1" onclick="tryRegexSample('${escHtml(g.sample).replace(/'/g, "\\'")}')">آزمائیں (Try)</button>
+        </div>
+        <div class="font-bold text-xs sm:text-sm">${escHtml(g.title)}</div>
+        <p class="text-xs leading-relaxed" style="color: var(--text-muted);">${escHtml(g.desc)}</p>
+      </div>`).join('');
+  }
+
+  window.tryRegexSample = function(sample) {
+    switchTab('search');
+    document.getElementById('txt').value = sample;
+    executeSearch(true);
+  };
+
+  // --- Infinite Scroll via IntersectionObserver (replaces broken Firefox-only window.scrollMaxY) ---
+  function setupInfiniteScroll() {
+    if (!('IntersectionObserver' in window)) return;
+    const sentinel = document.getElementById('loadMoreWrap');
+    const io = new IntersectionObserver(entries => {
+      if (entries[0].isIntersecting && state.renderedCount < state.displayIds.length) {
+        renderNextPage();
+      }
+    }, { rootMargin: '220px' });
+    io.observe(sentinel);
+  }
+
+  // --- Keyboard Shortcuts ---
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      closeSheet('detailSheet');
+      closeSheet('filterSheet');
+      closeConfirm(false);
+    }
+    if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+      e.preventDefault();
+      switchTab('search');
+      document.getElementById('txt').focus();
+    }
+  });
+
+  // --- Register PWA Service Worker when hosted over http(s) ---
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+
+  // --- Initialize App ---
+  function init() {
+    if (location.href.includes('Select')) {
+      document.getElementById('multiDbBar').classList.remove('hidden');
+    }
+    setTheme(state.theme);
+    setFontScale(state.fontScale);
+    setScriptFont(state.scriptFont);
+    applyLanguage();
+    renderRegexGuideCards();
+    loadSearchHistory();
+    setupInfiniteScroll();
+    lucide.createIcons();
+    bootDatabase();
+    loadCompanionDictionaries();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>

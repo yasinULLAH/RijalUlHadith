@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ویڈیو پلیئر — Rijal ul Hadith</title>
+<style>
+  body { margin: 0; background: #0b1120; color: #f8fafc; font-family: system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 16px; }
+  .box { width: 100%; max-width: 860px; text-align: center; }
+  a.btn { display: inline-block; margin-top: 16px; padding: 12px 24px; background: #047857; color: #fff; border-radius: 12px; text-decoration: none; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h2 id="vidTitle">ویڈیو</h2>
+  <p id="vidStatus">ویڈیو لنک لوڈ ہو رہا ہے...</p>
+  <a id="ytLink" class="btn" target="_blank" rel="noopener noreferrer" href="#">YouTube پر دیکھیں</a>
+</div>
+<script>
+(function(){
+  const params = new URLSearchParams(window.location.search);
+  const title = params.get('video') || 'ویڈیو';
+  const yt = params.get('ytube') || '';
+  document.getElementById('vidTitle').textContent = title;
+  const link = document.getElementById('ytLink');
+  if (/^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//i.test(yt)) {
+    link.href = yt;
+    document.getElementById('vidStatus').textContent = 'نیچے بٹن دبا کر ویڈیو چلائیں:';
+  } else {
+    link.style.display = 'none';
+    document.getElementById('vidStatus').textContent = 'کوئی درست ویڈیو لنک فراہم نہیں کیا گیا۔';
+  }
+})();
+</script>
+</body>
+</html>

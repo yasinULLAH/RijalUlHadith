@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>رجال الحدیث — رہنمائی و Regex گائیڈ</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; background: #f6f8f7; color: #0f172a; margin: 0; padding: 16px; line-height: 1.7; }
+  .wrap { max-width: 820px; margin: 0 auto; background: #fff; border: 1px solid #dce5e0; border-radius: 16px; padding: 20px; }
+  h1 { color: #047857; margin-top: 0; font-size: 1.4rem; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.95rem; }
+  th, td { border: 1px solid #dce5e0; padding: 10px 12px; text-align: right; }
+  th { background: #eef4f1; color: #065f46; }
+  .op { font-family: monospace; font-weight: 700; font-size: 1.2rem; text-align: center; color: #047857; }
+  a.btn { display: inline-block; margin-top: 14px; padding: 10px 18px; background: #047857; color: #fff; text-decoration: none; border-radius: 10px; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>رجال الحدیث — تلاش اور ریگولر ایکسپریشن (Regex) گائیڈ</h1>
+  <p>اس ایپ میں اردو، عربی اور انگریزی تینوں زبانوں میں جدید تلاش کی سہولت موجود ہے۔ درج ذیل علامات استعمال کر کے دقیق تحقیق کی جا سکتی ہے:</p>
+  <table>
+    <thead><tr><th>علامت</th><th>مطلب</th><th>مثال</th></tr></thead>
+    <tbody>
+      <tr><td class="op">۔</td><td>درمیان میں کتنے ہی حروف یا کوئی نہیں (.*)</td><td>فر۔ض ← فرض، فریضہ، فرائض</td></tr>
+      <tr><td class="op">،</td><td>درمیان میں کم از کم ایک حرف (.+)</td><td>شر،ط ← شرائط، مشروط</td></tr>
+      <tr><td class="op">/</td><td>دو یا زیادہ الفاظ کے درمیان "یا" (OR)</td><td>Makkah/Medina</td></tr>
+      <tr><td class="op">&amp;</td><td>دو الگ مکمل تلاشوں کو یکجا کرنا</td><td>أبو بكر&amp;عمر بن الخطاب</td></tr>
+      <tr><td class="op">'</td><td>زیادہ سے زیادہ ایک حرف (.?)</td><td>انک'ر ← انکار، انکر</td></tr>
+      <tr><td class="op">٪</td><td>صرف مکمل لفظ (Exact Word)</td><td>عمر٪</td></tr>
+    </tbody>
+  </table>
+  <a class="btn" href="index.html">ایپ پر واپس جائیں (Back to App)</a>
+</div>
+</body>
+</html>
