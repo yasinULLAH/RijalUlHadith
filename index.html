@@ -6,7 +6,24 @@
 <meta name="theme-color" content="#047857">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="description" content="Rijal ul Hadith (رجال الحدیث) — Advanced Mobile-First Hadith Narrator & Sahabah Encyclopedia with Urdu/Arabic/English Regex Search, Genealogy Explorer, and Isnad Mu'asarah Comparator.">
+<meta name="description" content="Rijal ul Hadith (رجال الحدیث) — Advanced Mobile-First Hadith Narrator & Sahabah Encyclopedia with Urdu/Arabic/English Regex Search, Genealogy Explorer, and Isnad Mu'asarah Comparator. 33,000+ narrator records, offline PWA, 4 themes.">
+<meta name="keywords" content="Rijal ul Hadith, رجال الحدیث, Asma al-Rijal, Hadith Narrators, Sahabah Encyclopedia, صحابہ کرام, Hadith Research, Isnad, Mu'asarah, Urdu Regex Search, Islamic Library, PWA, Offline Hadith App">
+<meta name="author" content="Yasin Ullah — Bannu Software Solutions">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="light dark">
+<!-- Open Graph / Social -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="رجال الحدیث — Rijal ul Hadith Pro">
+<meta property="og:description" content="Complete offline Hadith narrator & Sahabah encyclopedia — 33,000+ records, multilingual Urdu/Arabic/English search, genealogy explorer, and Mu'asarah comparator.">
+<meta property="og:image" content="icon.png">
+<meta property="og:locale" content="ur_PK">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:site_name" content="Rijal ul Hadith Pro">
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="رجال الحدیث — Rijal ul Hadith Pro">
+<meta name="twitter:description" content="Offline Hadith narrator & Sahabah encyclopedia — 33,000+ records, multilingual search, genealogy explorer, and Mu'asarah comparator.">
+<meta name="twitter:image" content="icon.png">
 <title>رجال الحدیث — Rijal ul Hadith Pro</title>
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -629,7 +646,7 @@
               <button id="btnClearSecondary" class="hidden p-1 text-xs cursor-pointer" style="color: var(--text-subtle);" onclick="clearSecondaryFilter()">✕</button>
             </div>
             <select id="sortSelect" onchange="applySortAndRender()" class="px-3 py-2 rounded-xl text-xs font-semibold border cursor-pointer outline-none" style="background: var(--surface-2); border-color: var(--border); color: var(--text);">
-              <option value="relevance">ترتیب: مطابقت (Relevance)</option>
+              <option value="relevance">ترتیب: اصل نام پہلے (Main Name First)</option>
               <option value="shortest">مختصر پہلے (Shortest)</option>
               <option value="death_asc">وفات: قدیم سے جدید (AH ↑)</option>
               <option value="death_desc">وفات: جدید سے قدیم (AH ↓)</option>
@@ -1199,6 +1216,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     rawLines: [],
     records: [],         // Parsed lightweight objects
     filteredIds: [],     // Indices into state.records matching main query + facets
+    relevanceScores: new Map(), // Main-name priority relevance scores
     displayIds: [],      // Indices after secondary filter & sort
     renderedCount: 0,
     pageSize: 40,
@@ -1402,6 +1420,9 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
 
     // Precompute normalized search strings for ultra-fast filtering across 33,018 records
     rec.normAll = normalizeArabicUrdu(clean);
+    rec.normArName = normalizeArabicUrdu(rec.arName);
+    rec.normEnName = normalizeArabicUrdu(rec.enName);
+    rec.normKunyah = normalizeArabicUrdu(rec.kunyah);
     rec.normName = normalizeArabicUrdu(rec.arName + ' ' + rec.enName + ' ' + rec.kunyah);
     rec.normFamily = normalizeArabicUrdu(rec.father + ' ' + rec.mother + ' ' + rec.siblings + ' ' + rec.spouses + ' ' + rec.children);
     rec.normGeo = normalizeArabicUrdu(rec.birth + ' ' + rec.birthPlace + ' ' + rec.death + ' ' + rec.deathPlace + ' ' + rec.residence);
@@ -1776,6 +1797,52 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     const { branches, highlightTerms } = buildQueryMatchers(rawQ);
     state.activeHighlightTerms = highlightTerms;
 
+    function branchMatchesText(brs, str) {
+      if (!str) return false;
+      for (let b = 0; b < brs.length; b++) {
+        const rxs = brs[b];
+        let okB = true;
+        for (let r = 0; r < rxs.length; r++) {
+          if (!rxs[r].test(str)) { okB = false; break; }
+        }
+        if (okB) return true;
+      }
+      return false;
+    }
+
+    function scoreRecordMatch(rec, brs, normQ) {
+      if (brs.length === 0) return 0;
+      const useNorm = state.opts.ignoreDiacritics;
+      const arMain = useNorm ? rec.normArName : rec.arName;
+      const enMain = useNorm ? rec.normEnName : rec.enName;
+      const kunyah = useNorm ? rec.normKunyah : rec.kunyah;
+
+      // Tier 1: Exact match on main Arabic or English name
+      if (normQ && (rec.normArName === normQ || rec.normEnName === normQ)) return 1000;
+      // Tier 2: Main Arabic or English name starts with query
+      if (normQ && (rec.normArName.startsWith(normQ) || rec.normEnName.startsWith(normQ))) return 850;
+      // Tier 3: Full query matches inside main Arabic or English name
+      if (branchMatchesText(brs, arMain) || branchMatchesText(brs, enMain)) return 700;
+      // Tier 4: Full query matches combined main name (Arabic + English)
+      if (branchMatchesText(brs, (arMain + ' ' + enMain).trim())) return 550;
+      // Tier 5: Full query matches Kunyah
+      if (kunyah && branchMatchesText(brs, kunyah)) return 450;
+      // Tier 6: Partial token match inside main Arabic or English name
+      for (let b = 0; b < brs.length; b++) {
+        for (let r = 0; r < brs[b].length; r++) {
+          if ((arMain && brs[b][r].test(arMain)) || (enMain && brs[b][r].test(enMain))) return 320;
+        }
+      }
+      // Tier 7: Match in Family / Lineage
+      const fam = useNorm ? rec.normFamily : (rec.father + ' ' + rec.mother + ' ' + rec.siblings + ' ' + rec.spouses + ' ' + rec.children);
+      if (fam && branchMatchesText(brs, fam)) return 200;
+      // Tier 8: Match in rest of entry (cities, dates, biography body)
+      return 100;
+    }
+
+    const normRawQ = normalizeArabicUrdu(rawQ);
+    state.relevanceScores.clear();
+
     const matched = [];
     const recs = state.records;
     for (let i = 0; i < recs.length; i++) {
@@ -1786,16 +1853,10 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
         continue;
       }
       const target = getSearchTargetText(rec);
-      let ok = false;
-      for (let b = 0; b < branches.length; b++) {
-        const regexes = branches[b];
-        let branchOk = true;
-        for (let r = 0; r < regexes.length; r++) {
-          if (!regexes[r].test(target)) { branchOk = false; break; }
-        }
-        if (branchOk) { ok = true; break; }
+      if (branchMatchesText(branches, target)) {
+        matched.push(i);
+        state.relevanceScores.set(i, scoreRecordMatch(rec, branches, normRawQ));
       }
-      if (ok) matched.push(i);
     }
 
     state.filteredIds = matched;
@@ -1845,7 +1906,17 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     const recs = state.records;
     const ids = state.displayIds;
 
-    if (sortBy === 'shortest') {
+    if (sortBy === 'relevance' && state.relevanceScores.size > 0) {
+      ids.sort((a, b) => {
+        const sa = state.relevanceScores.get(a) || 0;
+        const sb = state.relevanceScores.get(b) || 0;
+        if (sb !== sa) return sb - sa;
+        const la = (recs[a].arName || '').length;
+        const lb = (recs[b].arName || '').length;
+        if (la !== lb) return la - lb;
+        return a - b;
+      });
+    } else if (sortBy === 'shortest') {
       ids.sort((a, b) => recs[a].raw.length - recs[b].raw.length);
     } else if (sortBy === 'death_asc') {
       ids.sort((a, b) => (recs[a].deathYearAH ?? 9999) - (recs[b].deathYearAH ?? 9999));
