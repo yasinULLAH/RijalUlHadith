@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rijal-ul-hadith-v3';
+const CACHE_NAME = 'rijal-ul-hadith-v4';
 const ASSETS = ['./', './index.html', './help.html', './vid.html', './icon.png', './manifest.webmanifest'];
 
 self.addEventListener('install', e => {

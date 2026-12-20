@@ -529,6 +529,271 @@
     transition: border-color 0.15s, background 0.15s;
   }
   .family-pill:hover { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-text); }
+
+  /* ============================================================
+     Desktop Shell & Polish (mobile styles remain untouched)
+     ============================================================ */
+  .topbar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .theme-group { display: inline-flex; align-items: center; gap: 2px; }
+  .rail-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    margin-bottom: 4px;
+  }
+  .rail-logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: #fff;
+    font-size: 1.35rem;
+    line-height: 1;
+    background: linear-gradient(135deg, #047857, #0d9488);
+    box-shadow: var(--shadow-sm);
+    flex-shrink: 0;
+  }
+  .rail-brand-text { display: none; }
+  .rail-section-label { display: none; }
+  .rail-icon { width: 20px; height: 20px; }
+  .rail-label { line-height: 1.25; }
+  .rail-count {
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .rail-count.hidden { display: none !important; }
+  #railCompareCount { background: #059669; }
+  #railSavedCount { background: #d97706; }
+  .rail-footer {
+    margin-top: auto;
+    padding-top: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+  }
+  .rail-status { display: none; }
+  .rail-help {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .rail-help:hover { border-color: var(--primary); color: var(--primary); background: var(--surface); }
+  .rail-help .rail-label { display: none; }
+
+  :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+  /* Tablet / small desktop refinement */
+  @media (min-width: 768px) {
+    .top-bar { padding: 10px 20px; }
+    .tab-view { padding: 20px 20px 40px !important; }
+    #resultsList { gap: 14px; }
+  }
+
+  /* Full desktop layout */
+  @media (min-width: 1024px) {
+    body {
+      background:
+        radial-gradient(1100px 460px at 88% -12%, rgba(4, 120, 87, 0.09), transparent 62%),
+        var(--bg);
+      background-attachment: fixed;
+    }
+    .side-rail {
+      width: 252px;
+      padding: 20px 14px 16px;
+      gap: 4px;
+      align-items: stretch;
+      background: var(--surface);
+      border-inline-end: 1px solid var(--border);
+      scrollbar-width: thin;
+    }
+    .rail-brand {
+      justify-content: flex-start;
+      gap: 12px;
+      padding: 4px 6px 14px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .rail-logo { width: 42px; height: 42px; border-radius: 13px; }
+    .rail-brand-text { display: flex; flex-direction: column; min-width: 0; }
+    .rail-brand-text strong { font-size: 1.08rem; line-height: 1.4; color: var(--text); }
+    .rail-brand-text span { font-size: 10.5px; line-height: 1.4; color: var(--text-subtle); letter-spacing: 0.01em; }
+    .rail-section-label {
+      display: block;
+      padding: 6px 10px 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-subtle);
+    }
+    .rail-btn {
+      width: 100%;
+      flex-direction: row;
+      justify-content: flex-start;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: start;
+    }
+    .rail-btn .rail-label { flex: 1; min-width: 0; }
+    .rail-btn .rail-count { margin-inline-start: auto; }
+    .rail-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary-text);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 25%, transparent);
+    }
+    .rail-btn.active .rail-icon { color: var(--primary); }
+
+    .rail-footer { align-items: stretch; gap: 10px; }
+    .rail-status {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 11px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .rail-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+      flex-shrink: 0;
+    }
+    .rail-status div { display: flex; flex-direction: column; min-width: 0; }
+    .rail-status strong { font-size: 11.5px; color: var(--text); line-height: 1.5; }
+    .rail-status span { font-size: 10px; color: var(--text-subtle); line-height: 1.4; }
+    .rail-help {
+      width: 100%;
+      height: auto;
+      justify-content: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: start;
+      border-radius: 12px;
+    }
+    .rail-help .rail-label { display: inline; }
+
+    .top-bar {
+      padding: 11px 32px;
+      background: color-mix(in srgb, var(--surface) 86%, transparent);
+      backdrop-filter: blur(14px) saturate(1.25);
+      box-shadow: none;
+    }
+    .topbar-inner { max-width: 1280px; margin-inline: auto; gap: 16px; }
+    .top-bar h1 { font-size: 1.12rem; }
+    .top-bar p { font-size: 11.5px; }
+    .topbar-tools {
+      gap: 6px;
+      padding: 4px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .topbar-tools .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border-color: transparent;
+      background: transparent;
+      color: var(--text-muted);
+    }
+    .topbar-tools .icon-btn:hover { background: var(--surface); border-color: var(--border); color: var(--text); }
+    .topbar-tools .icon-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .theme-group { gap: 2px; }
+
+    .tab-view { padding: 26px 32px 48px !important; }
+    .main-wrap { gap: 0; }
+    #searchPanel {
+      padding: 18px;
+      border-radius: calc(var(--radius) + 2px);
+      box-shadow: var(--shadow-md);
+      border-color: color-mix(in srgb, var(--border) 80%, var(--primary));
+    }
+    #searchPanel .search-box { padding: 5px 14px; border-radius: 14px; }
+    #searchPanel .search-input { font-size: 15px; padding: 9px 6px; }
+    #searchPanel .search-box > button[onclick="executeSearch(true)"] { padding: 10px 24px; border-radius: 11px; font-size: 13px; }
+    #btnOpenFilters { width: 48px !important; height: 48px !important; border-radius: 14px; }
+    #recentHistoryStrip { flex-wrap: wrap; overflow: visible; row-gap: 6px; }
+    #recentHistoryChips { flex-wrap: wrap; }
+    #recentHistoryStrip .chip { background: var(--surface-2); border-color: transparent; }
+    #recentHistoryStrip .chip:hover { border-color: var(--primary); }
+
+    #resultsList { gap: 16px; }
+    #resultsList > article {
+      min-height: 172px;
+      padding: 18px;
+      border-radius: calc(var(--radius) + 1px);
+      display: flex;
+      flex-direction: column;
+    }
+    #resultsList > article .reader-title { font-size: calc(1.2rem * var(--reader-scale)); line-height: 1.55; }
+    #resultsList > article:hover { transform: translateY(-2px); }
+    #resultsList > article .icon-btn {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-subtle);
+    }
+    #resultsList > article:hover .icon-btn { background: var(--surface-2); border-color: var(--border); }
+    #resultsList > article .icon-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .card { border-radius: calc(var(--radius) + 1px); }
+    #tab-explore .card, #tab-compare .card, #tab-tools .card { box-shadow: var(--shadow-sm); }
+    .sheet-panel { max-width: 880px; }
+    .sheet-backdrop { padding: 32px; }
+
+    /* Subtle scrollbars on desktop */
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: color-mix(in srgb, var(--text-subtle) 35%, transparent);
+      border-radius: 999px;
+      border: 3px solid transparent;
+      background-clip: content-box;
+    }
+    ::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--text-subtle) 55%, transparent); background-clip: content-box; }
+  }
+
+  /* Wide desktop: three-column results for better space usage */
+  @media (min-width: 1400px) {
+    #resultsList { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
 </style>
 </head>
 <body>
@@ -536,32 +801,47 @@
 <div class="app-shell">
   <!-- Desktop Left Navigation Rail -->
   <aside class="side-rail" aria-label="Main Navigation">
-    <div class="w-11 h-11 rounded-2xl flex items-center justify-center font-ar font-bold text-white text-xl mb-2 shadow-sm" style="background: linear-gradient(135deg, #047857, #0d9488);" title="رجال الحدیث">ر</div>
+    <div class="rail-brand">
+      <div class="rail-logo font-ar" title="رجال الحدیث">ر</div>
+      <div class="rail-brand-text">
+        <strong class="font-ar">رجال الحدیث</strong>
+        <span>Rijal al-Hadith Studio</span>
+      </div>
+    </div>
+    <span class="rail-section-label">مینو</span>
     <button class="rail-btn active" data-tab="search" onclick="switchTab('search')" title="تلاش / Search">
-      <i data-lucide="search" class="w-5 h-5"></i>
-      <span data-i18n="nav_search">تلاش</span>
+      <i data-lucide="search" class="rail-icon"></i>
+      <span class="rail-label" data-i18n="nav_search">تلاش</span>
     </button>
     <button class="rail-btn" data-tab="explore" onclick="switchTab('explore')" title="دریافت / Explore">
-      <i data-lucide="compass" class="w-5 h-5"></i>
-      <span data-i18n="nav_explore">دریافت</span>
+      <i data-lucide="compass" class="rail-icon"></i>
+      <span class="rail-label" data-i18n="nav_explore">دریافت</span>
     </button>
     <button class="rail-btn" data-tab="compare" onclick="switchTab('compare')" title="موازنہ / Compare">
-      <i data-lucide="git-compare-arrows" class="w-5 h-5"></i>
-      <span data-i18n="nav_compare">موازنہ</span>
-      <span id="railCompareCount" class="hidden text-[10px] font-bold px-1.5 rounded-full bg-emerald-600 text-white">0</span>
+      <i data-lucide="git-compare-arrows" class="rail-icon"></i>
+      <span class="rail-label" data-i18n="nav_compare">موازنہ</span>
+      <span id="railCompareCount" class="rail-count hidden">0</span>
     </button>
     <button class="rail-btn" data-tab="saved" onclick="switchTab('saved')" title="محفوظ / Saved">
-      <i data-lucide="bookmark" class="w-5 h-5"></i>
-      <span data-i18n="nav_saved">محفوظ</span>
-      <span id="railSavedCount" class="hidden text-[10px] font-bold px-1.5 rounded-full bg-amber-600 text-white">0</span>
+      <i data-lucide="bookmark" class="rail-icon"></i>
+      <span class="rail-label" data-i18n="nav_saved">محفوظ</span>
+      <span id="railSavedCount" class="rail-count hidden">0</span>
     </button>
     <button class="rail-btn" data-tab="tools" onclick="switchTab('tools')" title="ٹولز / Tools">
-      <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
-      <span data-i18n="nav_tools">ٹولز</span>
+      <i data-lucide="sliders-horizontal" class="rail-icon"></i>
+      <span class="rail-label" data-i18n="nav_tools">ٹولز</span>
     </button>
-    <div class="mt-auto flex flex-col gap-2">
-      <button class="icon-btn" onclick="openHelpModal()" title="Regex Help / رہنمائی">
-        <i data-lucide="help-circle" class="w-4 h-4"></i>
+    <div class="rail-footer">
+      <div class="rail-status">
+        <span class="rail-status-dot"></span>
+        <div>
+          <strong>آف لائن تیار</strong>
+          <span>Offline IndexedDB Cache</span>
+        </div>
+      </div>
+      <button class="rail-help" onclick="openHelpModal()" title="Regex Help / رہنمائی">
+        <i data-lucide="help-circle" class="rail-icon"></i>
+        <span class="rail-label">رہنمائی و Regex گائیڈ</span>
       </button>
     </div>
   </aside>
@@ -570,6 +850,7 @@
   <div class="main-wrap">
     <!-- Sticky Top Header -->
     <header class="top-bar">
+      <div class="topbar-inner">
       <div class="flex items-center gap-2 min-w-0 flex-1">
         <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center font-ar font-bold text-white text-base sm:text-lg shrink-0 md:hidden" style="background: linear-gradient(135deg, #047857, #0d9488);">ر</div>
         <div class="min-w-0">
@@ -582,31 +863,34 @@
       </div>
 
       <!-- Compact Icon-Only Theme + Utility Controls (visible on both mobile & desktop) -->
-      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+      <div class="topbar-tools flex items-center gap-1 sm:gap-1.5 shrink-0">
         <button class="icon-btn" id="btnLangToggle" onclick="toggleLanguage()" title="Switch Urdu / English UI">
           <span class="text-xs font-bold" id="langBadge">EN</span>
         </button>
-        <button class="icon-btn" id="themeBtnDaylight" onclick="setTheme('daylight')" title="Emerald Daylight Theme">
-          <i data-lucide="sun" class="w-4 h-4"></i>
-        </button>
-        <button class="icon-btn" id="themeBtnCompact" onclick="setTheme('compact')" title="Flat Compact Research Theme">
-          <i data-lucide="layout-list" class="w-4 h-4"></i>
-        </button>
-        <button class="icon-btn" id="themeBtnSoft" onclick="setTheme('soft')" title="Soft Neumorphism Theme">
-          <i data-lucide="sparkles" class="w-4 h-4"></i>
-        </button>
-        <button class="icon-btn" id="themeBtnNight" onclick="setTheme('night')" title="Night Reading Theme">
-          <i data-lucide="moon" class="w-4 h-4"></i>
-        </button>
+        <div class="theme-group">
+          <button class="icon-btn" id="themeBtnDaylight" onclick="setTheme('daylight')" title="Emerald Daylight Theme">
+            <i data-lucide="sun" class="w-4 h-4"></i>
+          </button>
+          <button class="icon-btn" id="themeBtnCompact" onclick="setTheme('compact')" title="Flat Compact Research Theme">
+            <i data-lucide="layout-list" class="w-4 h-4"></i>
+          </button>
+          <button class="icon-btn" id="themeBtnSoft" onclick="setTheme('soft')" title="Soft Neumorphism Theme">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+          </button>
+          <button class="icon-btn" id="themeBtnNight" onclick="setTheme('night')" title="Night Reading Theme">
+            <i data-lucide="moon" class="w-4 h-4"></i>
+          </button>
+        </div>
         <button class="icon-btn hidden sm:inline-flex" onclick="toggleFullscreen()" title="Fullscreen Mode">
           <i data-lucide="maximize-2" class="w-4 h-4"></i>
         </button>
+      </div>
       </div>
     </header>
 
     <!-- Data Loader / Progress Banner -->
     <div id="loadBanner" class="hidden px-3 pt-2.5">
-      <div class="max-w-5xl mx-auto card p-3 flex flex-wrap items-center justify-between gap-2.5" style="background: var(--primary-soft); border-color: var(--primary);">
+      <div class="max-w-7xl mx-auto card p-3 flex flex-wrap items-center justify-between gap-2.5" style="background: var(--primary-soft); border-color: var(--primary);">
         <div class="flex items-center gap-2.5 min-w-0">
           <i data-lucide="database" class="w-5 h-5 shrink-0" style="color: var(--primary-text);"></i>
           <div class="text-xs sm:text-sm font-medium" style="color: var(--primary-text);" id="loadBannerText">Loading database...</div>
@@ -626,7 +910,7 @@
 
     <!-- Multi-DB Selector Bar (strictly preserved for ?Select URL mode) -->
     <div id="multiDbBar" class="hidden px-3 pt-2">
-      <div class="max-w-5xl mx-auto card p-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+      <div class="max-w-7xl mx-auto card p-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
         <span class="text-xs font-bold px-2 shrink-0" style="color: var(--primary);">دائرہ تلاش:</span>
         <button class="chip active" data-load="data.AM" onclick="loadAlternateDb(this)">رجال الحدیث (data.AM)</button>
         <button class="chip" data-load="quran.AM" onclick="loadAlternateDb(this)">قرآن تفسیر</button>
@@ -640,9 +924,9 @@
 
     <!-- ==================== TAB 1: SEARCH ==================== -->
     <main id="tab-search" class="tab-view active px-3 pt-3 pb-4">
-      <div class="max-w-5xl mx-auto space-y-3">
+      <div class="max-w-7xl mx-auto space-y-3">
         <!-- Sticky Search Card -->
-        <section class="card p-2.5 sm:p-3.5 space-y-2.5">
+        <section id="searchPanel" class="card p-2.5 sm:p-3.5 space-y-2.5">
           <div class="flex items-center gap-1.5 sm:gap-2">
             <div class="search-box flex-1 min-w-0">
               <i data-lucide="search" class="hidden sm:block w-4 h-4 shrink-0" style="color: var(--primary);"></i>
@@ -754,7 +1038,7 @@
 
     <!-- ==================== TAB 2: EXPLORE & ANALYTICS ==================== -->
     <section id="tab-explore" class="tab-view px-3 pt-3 pb-4">
-      <div class="max-w-5xl mx-auto space-y-4">
+      <div class="max-w-7xl mx-auto space-y-4">
         <!-- KPI Strip -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           <div class="card p-3.5">
@@ -852,7 +1136,7 @@
 
     <!-- ==================== TAB 3: COMPARE & ISNAD MU'ASARAH ==================== -->
     <section id="tab-compare" class="tab-view px-3 pt-3 pb-4">
-      <div class="max-w-5xl mx-auto space-y-3">
+      <div class="max-w-7xl mx-auto space-y-3">
         <div class="card p-4 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="font-bold text-base flex items-center gap-2">
@@ -881,7 +1165,7 @@
 
     <!-- ==================== TAB 4: SAVED, NOTES & HISTORY ==================== -->
     <section id="tab-saved" class="tab-view px-3 pt-3 pb-4">
-      <div class="max-w-5xl mx-auto space-y-4">
+      <div class="max-w-7xl mx-auto space-y-4">
         <!-- Sub-tabs inside Saved -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
@@ -906,7 +1190,7 @@
 
     <!-- ==================== TAB 5: TOOLS & SETTINGS ==================== -->
     <section id="tab-tools" class="tab-view px-3 pt-3 pb-4">
-      <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-3">
         <!-- Database & Offline Cache Manager -->
         <div class="card p-4 space-y-3">
           <h2 class="font-bold text-base flex items-center gap-2">
