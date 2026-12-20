@@ -1,14 +1,52 @@
-const CACHE_NAME = 'rijal-ul-hadith-v1';
+const CACHE_NAME = 'rijal-ul-hadith-v2';
 const ASSETS = ['./', './index.html', './help.html', './vid.html', './icon.png', './manifest.webmanifest'];
+
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS)).catch(() => {}));
-  self.skipWaiting();
+  e.waitUntil(
+    caches.open(CACHE_NAME)
+      .then(c => c.addAll(ASSETS.map(url => new Request(url, { cache: 'reload' }))))
+      .catch(() => {})
+      .then(() => self.skipWaiting())
+  );
 });
+
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))));
-  self.clients.claim();
+  e.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
 });
+
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
-  e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
+  const url = new URL(e.request.url);
+  if (url.origin !== self.location.origin) return;
+
+  // Network-first for pages and app shell so updates show up immediately,
+  // falling back to the cached copy when offline.
+  const pageFile = url.pathname.split('/').pop();
+  const isPage = e.request.mode === 'navigate' || pageFile === '' || ['index.html', 'help.html', 'vid.html'].includes(pageFile);
+
+  if (isPage) {
+    e.respondWith(
+      fetch(e.request)
+        .then(res => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then(c => c.put(e.request, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match(e.request).then(r => r || caches.match('./index.html')))
+    );
+    return;
+  }
+
+  e.respondWith(
+    caches.match(e.request).then(cached => {
+      if (cached) return cached;
+      return fetch(e.request);
+    })
+  );
 });
