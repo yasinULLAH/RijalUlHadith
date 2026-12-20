@@ -60,6 +60,7 @@ The application has **no backend and no login**. Every record is stored in the l
 |---|---|
 | **Data** | 33,018 entries in `data.AM` — 25,251 structured narrator profiles + 7,767 *Usd al-Ghabah* classical biographies; 317 martyrs identified; 55 rich records embedded as an instant preview |
 | **Search** | Live search (180 ms debounce), plain text, regex operators, AND (`&`) / OR (`/`) logic, order-independent AND, diacritic/harakat ignoring, English→Urdu dictionary, synonyms, exact-word matching |
+| **Sahih Muslim** | 7,748 hadiths across 57 books and 1,353 chapters, with 14,155 isnad chains; clickable narrator chains, Tashkeel toggle, matn/narrator search, and narrator-detail appearance links |
 | **Filters** | Record type, death-century era (6 ranges), manner of death, 9 city facets, search scope (all / name / family / geo), secondary refinement inside results |
 | **Sorting** | Relevance, shortest, death year ascending, death year descending, alphabetical |
 | **Discovery** | Random featured narrators, daily narrator spotlight, 8 curated quick collections, clickable family tree, clickable city pills |
@@ -99,6 +100,9 @@ Deploy the folder to any static host (GitHub Pages, Netlify, Vercel, etc.). Open
 |---|---|
 | `index.html` | The entire application: styles, markup, i18n strings, embedded 55-record preview, and the core engine (parser, search compiler, UI, storage) |
 | `data.AM` | Full database — 33,018 narrator records (~7.2 MB UTF-8, line-delimited) |
+| `sahih_muslim.json` | Generated Sahih Muslim dataset — 7,748 hadiths, 57 books, 1,353 chapters, 14,155 chains, 1,996 mapped narrators (~5.3 MB) |
+| `sahih_muslim_tashkeel.json` | Lazy-loaded vocalized (Tashkeel) matn array for the Sahih Muslim reader (~7.4 MB) |
+| `tools/build_sahih_muslim.py` | Build script that converts the two Sahih Muslim Excel files into the compact JSON datasets and resolves narrator IDs to `data.AM` record indices |
 | `eng_ur_db.js` | Companion English→Urdu dictionary (~9,970 mappings) used by the "Eng→Urdu" search option |
 | `fatawa.js` | Companion synonym groups (271 groups) used by the "Synonyms" search option |
 | `fatawa_eng.js` | Placeholder / notes file for English synonym replacements |
@@ -244,6 +248,26 @@ Buttons: **Reset Filters** and **Apply Filters** (applies and closes). Records w
 
 ---
 
+## 7A. Sahih Muslim Module (صحیح مسلم)
+
+A dedicated reader for the complete Sahih Muslim dataset:
+
+- **57 books / 1,353 chapters / 7,748 hadiths**, with a book dropdown, chapter chips, and paginated hadith cards.
+- **14,155 isnad chains** rendered as clickable narrator pills (teacher → Companion → ﷺ). Every mapped narrator opens the existing rich Narrator Detail sheet.
+- **Narrator Detail enrichment:** the detail sheet shows that narrator's Sahih Muslim appearances (unique hadith count + sanad count), a preview of up to five hadiths with clickable chains, and a button to open the full filtered hadith list.
+- **Tashkeel toggle:** the unvocalized matn loads by default; turning on اعراب lazy-loads `sahih_muslim_tashkeel.json` and rerenders the visible cards.
+- **Search:** searches matn text and narrator names across all books; combines with a narrator filter and paginates 20 hadiths at a time.
+- **Explore KPIs:** hadith/book/sanad/narrator counts, chapter and chain-row totals, and top 12 narrators with links into the filtered reader.
+- **Offline/PWA:** the main dataset is cached in IndexedDB (`rijal_sm_data_v1`); the Tashkeel array is cached separately after first use.
+
+Rebuild the generated datasets after changing the Excel sources:
+
+```bash
+python tools/build_sahih_muslim.py
+```
+
+---
+
 ## 8. Module 2 — Explore & Analytics (دریافت)
 
 - **KPI cards:** کل اندراجات (Total entries), منظم راوی پروفائلز (Structured profiles), أسد الغابة (صحابہ), شہداء کرام (Martyrs).
@@ -311,6 +335,7 @@ Body content:
   - Name card (Arabic, English, kunyah) with type badge and era badge (`وفات N AH (صدی M)` when a death year exists).
   - Birth & death cards with place; **Cities of Residence** as clickable pills (click = jump to search filtered by that city).
   - **Interactive Family Tree** for father, mother, siblings, spouses, and children — every name is a clickable pill that runs a search on the first 3 words of that name.
+  - **Sahih Muslim Appearances** — unique hadith count, sanad count, preview hadiths with clickable chains, and a link to the full filtered reader.
   - **Personal Research Note** textarea (auto-saves to `localStorage`; shows `✓ Saved`).
   - **View Raw data.AM Entry** collapsible block.
 - **Usd al-Ghabah record:**

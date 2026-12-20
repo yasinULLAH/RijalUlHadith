@@ -23,8 +23,8 @@
     --surface-2: #eef4f1;
     --surface-3: #e2ebe6;
     --text: #0f172a;
-    --text-muted: #475569;
-    --text-subtle: #64748b;
+    --text-muted: #334155;
+    --text-subtle: #475569;
     --border: #dce5e0;
     --primary: #047857;
     --primary-hover: #065f46;
@@ -54,7 +54,7 @@
     --surface-3: #e2e8f0;
     --text: #0f172a;
     --text-muted: #334155;
-    --text-subtle: #64748b;
+    --text-subtle: #475569;
     --border: #cbd5e1;
     --primary: #0f766e;
     --primary-hover: #115e59;
@@ -70,8 +70,8 @@
     --surface-2: #e5ebf0;
     --surface-3: #dae2e8;
     --text: #1e293b;
-    --text-muted: #475569;
-    --text-subtle: #64748b;
+    --text-muted: #334155;
+    --text-subtle: #475569;
     --border: #d5dde5;
     --primary: #059669;
     --primary-hover: #047857;
@@ -829,6 +829,58 @@
   @media (min-width: 1400px) {
     #resultsList { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
+
+  /* Sahih Muslim Module */
+  .hadith-ar {
+    font-family: var(--font-ar);
+    font-size: calc(1.08rem * var(--reader-scale));
+    line-height: 2.05;
+    direction: rtl;
+    text-align: right;
+    white-space: pre-line;
+    color: var(--text);
+  }
+  .chain-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    direction: rtl;
+  }
+  .chain-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 9px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: var(--font-ar);
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.5;
+    cursor: pointer;
+    text-align: start;
+    transition: border-color 0.15s, background 0.15s, color 0.15s, transform 0.1s;
+  }
+  .chain-pill:hover { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-text); }
+  .chain-pill:active { transform: scale(0.97); }
+  .chain-pill.unmapped { cursor: default; border-style: dashed; background: var(--surface-3); color: var(--text-subtle); }
+  .chain-pill.unmapped:hover { border-color: var(--border); background: var(--surface-3); color: var(--text-subtle); }
+  .chain-pill.prophet { cursor: default; border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+  .chain-pill.prophet:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .chain-sep { color: var(--text-subtle); font-size: 11px; line-height: 1; user-select: none; }
+  .chain-wrap.compact { gap: 3px; }
+  .chain-wrap.compact .chain-pill { padding: 3px 7px; font-size: 11.5px; border-radius: 8px; }
+  .chain-wrap.compact .chain-sep { font-size: 10px; }
+  .sm-focus-flash { animation: smFlash 1.8s ease-out; }
+  @keyframes smFlash {
+    0% { box-shadow: 0 0 0 3px var(--primary); border-color: var(--primary); }
+    100% { box-shadow: var(--shadow-sm); }
+  }
+  .sm-loading-spin { animation: smSpin 1s linear infinite; }
+  @keyframes smSpin { to { transform: rotate(360deg); } }
 </style>
 </head>
 <body>
@@ -847,6 +899,10 @@
     <button class="rail-btn active" data-tab="search" onclick="switchTab('search')" title="تلاش / Search">
       <i data-lucide="search" class="rail-icon"></i>
       <span class="rail-label" data-i18n="nav_search">تلاش</span>
+    </button>
+    <button class="rail-btn" data-tab="muslim" onclick="switchTab('muslim')" title="صحیح مسلم / Sahih Muslim">
+      <i data-lucide="book-open" class="rail-icon"></i>
+      <span class="rail-label" data-i18n="nav_muslim">صحیح مسلم</span>
     </button>
     <button class="rail-btn" data-tab="explore" onclick="switchTab('explore')" title="دریافت / Explore">
       <i data-lucide="compass" class="rail-icon"></i>
@@ -1071,7 +1127,78 @@
       </div>
     </main>
 
-    <!-- ==================== TAB 2: EXPLORE & ANALYTICS ==================== -->
+    <!-- ==================== TAB 2: SAHIH MUSLIM ==================== -->
+    <section id="tab-muslim" class="tab-view px-3 pt-3 pb-4">
+      <div class="max-w-7xl mx-auto space-y-3">
+        <div class="card p-3.5 sm:p-4 space-y-3" style="border-inline-start: 4px solid var(--primary);">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div class="min-w-0">
+              <h2 class="font-bold text-base sm:text-lg flex items-center gap-2">
+                <i data-lucide="book-open" class="w-5 h-5 shrink-0" style="color: var(--primary);"></i>
+                <span data-i18n="muslim_title">صحیح مسلم — حدیث، ابواب اور اسانید</span>
+              </h2>
+              <p class="text-xs mt-1 leading-relaxed" style="color: var(--text-subtle);" data-i18n="muslim_desc">
+                امام مسلم کی صحیح کی 7,748 احادیث، 57 کتب، 1,353 ابواب اور 14,155 اسانید — ہر سند کے راوی سے تفصیلی پروفائل منسلک ہے۔
+              </p>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap shrink-0">
+              <button id="btnSmTashkeel" class="chip text-xs" onclick="toggleMuslimTashkeel()" title="Toggle Tashkeel / اعراب">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                <span data-i18n="muslim_tashkeel">اعراب (Tashkeel)</span>
+              </button>
+              <button id="btnSmReload" class="icon-btn" onclick="reloadMuslimData()" title="Reload Sahih Muslim data">
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <div id="smLoadingBox" class="p-3 rounded-xl text-xs sm:text-sm flex flex-wrap items-center gap-2" style="background: var(--surface-2); color: var(--text-muted);">
+            <i id="smLoadingIcon" data-lucide="loader-2" class="w-4 h-4 sm-loading-spin shrink-0" style="color: var(--primary);"></i>
+            <span id="smLoadingText" class="flex-1 min-w-0">صحیح مسلم کا ڈیٹا لوڈ ہو رہا ہے...</span>
+            <button id="btnSmRetry" class="hidden chip chip-soft text-xs py-1" onclick="reloadMuslimData()" data-i18n="sm_retry">دوبارہ کوشش</button>
+          </div>
+
+          <div id="smControls" class="hidden space-y-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_minmax(200px,300px)] gap-2">
+              <div class="search-box">
+                <i data-lucide="search" class="w-4 h-4 shrink-0" style="color: var(--primary);"></i>
+                <input type="text" id="smSearchInput" class="search-input" dir="auto" autocomplete="off"
+                       data-i18n-placeholder="muslim_search_placeholder"
+                       placeholder="حدیث کا متن یا راوی تلاش کریں..."
+                       oninput="onMuslimSearchInput()" onkeydown="if(event.key==='Escape')clearMuslimSearch()">
+                <button id="smClearSearch" class="hidden p-1.5 rounded-lg cursor-pointer" style="color: var(--text-subtle);" onclick="clearMuslimSearch()" title="Clear">
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <select id="smBookSelect" onchange="onMuslimBookChange(this.value)"
+                      class="w-full px-3 py-2.5 rounded-xl border outline-none text-sm font-semibold"
+                      style="background: var(--surface-2); border-color: var(--border); color: var(--text);"></select>
+            </div>
+            <div id="smNarratorFilterBar" class="hidden flex-wrap items-center gap-2 p-2.5 rounded-xl text-xs" style="background: var(--accent-soft); color: var(--accent);"></div>
+            <div id="smSectionsWrap" class="space-y-1.5">
+              <div class="text-[11px] font-bold" style="color: var(--text-subtle);" data-i18n="muslim_sections">ابواب (Sections)</div>
+              <div id="smSectionsList" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs" style="color: var(--text-subtle);">
+              <span id="smResultsSummary"></span>
+              <span id="smDataStatus" class="badge badge-emerald badge-nowrap"></span>
+            </div>
+          </div>
+        </div>
+
+        <div id="smHadithList" class="space-y-3"></div>
+        <div id="smLoadMoreWrap" class="hidden text-center">
+          <button id="btnSmLoadMore" class="chip chip-soft text-sm" onclick="loadMoreMuslimHadiths()">مزید احادیث دکھائیں</button>
+        </div>
+        <div id="smEmptyBox" class="hidden card p-8 text-center space-y-2">
+          <i data-lucide="search-x" class="w-9 h-9 mx-auto" style="color: var(--text-subtle);"></i>
+          <div class="font-bold text-base" data-i18n="muslim_empty_title">کوئی حدیث نہیں ملی</div>
+          <p class="text-xs" style="color: var(--text-subtle);" data-i18n="muslim_empty_desc">تلاش کا فقرہ بدلیں یا کتاب/باب منتخب کریں۔</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: EXPLORE & ANALYTICS ==================== -->
     <section id="tab-explore" class="tab-view px-3 pt-3 pb-4">
       <div class="max-w-7xl mx-auto space-y-4">
         <!-- KPI Strip -->
@@ -1091,6 +1218,43 @@
           <div class="card p-3.5">
             <div class="text-xs font-semibold" style="color: var(--text-subtle);" data-i18n="kpi_martyrs">شہداء کرام</div>
             <div id="kpiMartyrs" class="text-2xl font-bold mt-1" style="color: var(--danger);">0</div>
+          </div>
+        </div>
+
+        <!-- Sahih Muslim KPIs & Top Narrators -->
+        <div class="card p-4 space-y-3" style="border-inline-start: 4px solid var(--accent);">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-bold text-sm sm:text-base flex items-center gap-2">
+              <i data-lucide="book-open" class="w-4 h-4" style="color: var(--accent);"></i>
+              <span data-i18n="explore_muslim_title">صحیح مسلم کے اعداد و شمار (Sahih Muslim Analytics)</span>
+            </h2>
+            <button class="chip chip-soft text-xs" onclick="switchTab('muslim')">
+              <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+              <span data-i18n="explore_muslim_open">صحیح مسلم کھولیں</span>
+            </button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div class="p-3 rounded-xl" style="background: var(--surface-2);">
+              <div class="text-[11px] font-semibold" style="color: var(--text-subtle);" data-i18n="sm_kpi_hadiths">احادیث</div>
+              <div id="smKpiHadiths" class="text-xl font-bold mt-0.5" style="color: var(--primary);">…</div>
+            </div>
+            <div class="p-3 rounded-xl" style="background: var(--surface-2);">
+              <div class="text-[11px] font-semibold" style="color: var(--text-subtle);" data-i18n="sm_kpi_books">کتب</div>
+              <div id="smKpiBooks" class="text-xl font-bold mt-0.5" style="color: var(--text);">…</div>
+            </div>
+            <div class="p-3 rounded-xl" style="background: var(--surface-2);">
+              <div class="text-[11px] font-semibold" style="color: var(--text-subtle);" data-i18n="sm_kpi_sanads">اسانید</div>
+              <div id="smKpiSanads" class="text-xl font-bold mt-0.5" style="color: var(--accent);">…</div>
+            </div>
+            <div class="p-3 rounded-xl" style="background: var(--surface-2);">
+              <div class="text-[11px] font-semibold" style="color: var(--text-subtle);" data-i18n="sm_kpi_narrators">راویان</div>
+              <div id="smKpiNarrators" class="text-xl font-bold mt-0.5" style="color: var(--primary);">…</div>
+            </div>
+          </div>
+          <div id="smKpiSub" class="text-[11px]" style="color: var(--text-subtle);"></div>
+          <div id="smTopNarratorsWrap" class="hidden space-y-1.5">
+            <div class="text-[11px] font-bold" style="color: var(--text-subtle);">اکثر روایت کرنے والے راوی (Top Narrators in Sahih Muslim)</div>
+            <div id="smTopNarrators" class="flex flex-wrap gap-1.5"></div>
           </div>
         </div>
 
@@ -1300,6 +1464,10 @@
   <button class="nav-tab active" data-tab="search" onclick="switchTab('search')">
     <div class="nav-pill"><i data-lucide="search" class="w-5 h-5"></i></div>
     <span data-i18n="nav_search">تلاش</span>
+  </button>
+  <button class="nav-tab" data-tab="muslim" onclick="switchTab('muslim')">
+    <div class="nav-pill"><i data-lucide="book-open" class="w-5 h-5"></i></div>
+    <span data-i18n="nav_muslim">صحیح مسلم</span>
   </button>
   <button class="nav-tab" data-tab="explore" onclick="switchTab('explore')">
     <div class="nav-pill"><i data-lucide="compass" class="w-5 h-5"></i></div>
@@ -2610,6 +2778,9 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
         </div>`;
     }
 
+    // Sahih Muslim appearances (enriched asynchronously if data isn't ready yet)
+    bodyHtml += `<div id="detailMuslimSection" class="space-y-2"></div>`;
+
     // Personal Research Note Box
     bodyHtml += `
       <div class="card p-3.5 space-y-2">
@@ -2634,6 +2805,9 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
 
     document.getElementById('detailBody').innerHTML = bodyHtml;
     openSheet('detailSheet');
+    const detailBodyEl = document.getElementById('detailBody');
+    if (detailBodyEl) detailBodyEl.scrollTop = 0;
+    renderDetailMuslimSection(idx);
     lucide.createIcons();
   };
 
@@ -3230,6 +3404,981 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  // ============================================================
+  // Sahih Muslim Module — data loading, browsing, search, isnad chains
+  // ============================================================
+  const SM_PAGE_SIZE = 20;
+  const SM_DATA_KEY = 'rijal_sm_data_v1';
+  const SM_TASHKEEL_KEY = 'rijal_sm_tashkeel_v1';
+
+  const muslimState = {
+    data: null,
+    loadingPromise: null,
+    loadError: null,
+    tashkeel: null,
+    tashkeelPromise: null,
+    showTashkeel: store.get('rijal_sm_tashkeel_on', '0') === '1',
+    activeBook: 1,
+    lastBook: 1,
+    activeSection: null,
+    searchQuery: '',
+    narratorFilter: null,
+    results: [],
+    rendered: 0,
+    focusHadith: null,
+    indexes: null,
+    normMatns: null,
+    narrNameNormCache: new Map(),
+    appearancesCache: new Map(),
+    amToNids: null,
+    searchTimer: null
+  };
+
+  function smT(ur, en) {
+    return state.lang === 'en' ? en : ur;
+  }
+
+  function updateMuslimLoadingUI() {
+    const box = document.getElementById('smLoadingBox');
+    const controls = document.getElementById('smControls');
+    const text = document.getElementById('smLoadingText');
+    const retry = document.getElementById('btnSmRetry');
+    const icon = document.getElementById('smLoadingIcon');
+    if (!box || !controls) return;
+    if (muslimState.data) {
+      box.classList.add('hidden');
+      controls.classList.remove('hidden');
+      return;
+    }
+    box.classList.remove('hidden');
+    controls.classList.add('hidden');
+    if (muslimState.loadError) {
+      if (icon) icon.classList.add('hidden');
+      if (retry) retry.classList.remove('hidden');
+      if (text) text.textContent = smT(
+        'صحیح مسلم کا ڈیٹا لوڈ نہیں ہو سکا۔ ایپ کو HTTP سرور سے کھولیں اور دوبارہ کوشش کریں۔',
+        'Could not load Sahih Muslim data. Open the app over HTTP and retry.'
+      );
+    } else {
+      if (icon) icon.classList.remove('hidden');
+      if (retry) retry.classList.add('hidden');
+      if (text) text.textContent = smT(
+        'صحیح مسلم کا ڈیٹا لوڈ ہو رہا ہے... (پہلی بار تقریباً 5 MB)',
+        'Loading Sahih Muslim data... (first load ~5 MB)'
+      );
+    }
+  }
+
+  async function fetchMuslimJsonText(filename) {
+    const resp = await fetch(filename);
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const text = await resp.text();
+    if (!text || text.trim().startsWith('<')) throw new Error('Invalid data file: ' + filename);
+    return text;
+  }
+
+  function ensureMuslimData() {
+    if (muslimState.data) return Promise.resolve(muslimState.data);
+    if (muslimState.loadingPromise) return muslimState.loadingPromise;
+    muslimState.loadError = null;
+    updateMuslimLoadingUI();
+
+    muslimState.loadingPromise = (async () => {
+      let parsed = null;
+      try {
+        const cached = await IDB.get(SM_DATA_KEY);
+        if (cached && typeof cached === 'string') parsed = JSON.parse(cached);
+      } catch (e) { parsed = null; }
+
+      if (!parsed) {
+        if (location.protocol !== 'http:' && location.protocol !== 'https:') {
+          throw new Error('Sahih Muslim data requires an HTTP server');
+        }
+        const raw = await fetchMuslimJsonText('sahih_muslim.json');
+        parsed = JSON.parse(raw);
+        IDB.set(SM_DATA_KEY, raw).catch(() => {});
+      }
+      if (!parsed || !Array.isArray(parsed.hadiths) || !Array.isArray(parsed.chains)) {
+        throw new Error('Malformed Sahih Muslim data');
+      }
+      muslimState.data = parsed;
+      buildMuslimIndexes(parsed);
+      muslimState.loadingPromise = null;
+      muslimState.loadError = null;
+      afterMuslimDataLoaded();
+      return parsed;
+    })().catch(err => {
+      muslimState.loadingPromise = null;
+      muslimState.loadError = err;
+      updateMuslimLoadingUI();
+      renderMuslimExploreKpis();
+      throw err;
+    });
+
+    return muslimState.loadingPromise;
+  }
+
+  function buildMuslimIndexes(data) {
+    const idx = {
+      bookHadiths: {},
+      sectionHadiths: {},
+      sectionTitles: {},
+      sectionsByBook: {},
+      bookByNo: {},
+      amToNids: {}
+    };
+    for (let i = 0; i < data.books.length; i++) {
+      const no = i + 1;
+      idx.bookByNo[no] = data.books[i];
+      idx.bookHadiths[no] = [];
+      idx.sectionsByBook[no] = [];
+    }
+    const seenSec = new Set();
+    for (const s of data.sections || []) {
+      const ch = s[0], un = s[1], title = s[2] || '';
+      const key = ch + ':' + un;
+      idx.sectionTitles[key] = (title || '').replace(/\s+/g, ' ').trim();
+      if (!seenSec.has(key)) {
+        seenSec.add(key);
+        idx.sectionHadiths[key] = [];
+        if (idx.sectionsByBook[ch]) idx.sectionsByBook[ch].push({ unit: un, title: idx.sectionTitles[key] });
+      }
+    }
+    for (let hi = 0; hi < data.hadiths.length; hi++) {
+      const ch = data.hadiths[hi][0];
+      const un = data.hadiths[hi][1];
+      const skey = ch + ':' + un;
+      if (!idx.bookHadiths[ch]) idx.bookHadiths[ch] = [];
+      idx.bookHadiths[ch].push(hi);
+      if (!idx.sectionHadiths[skey]) {
+        idx.sectionHadiths[skey] = [];
+        if (idx.sectionsByBook[ch] && !idx.sectionsByBook[ch].some(x => x.unit === un)) {
+          idx.sectionsByBook[ch].push({ unit: un, title: idx.sectionTitles[skey] || '' });
+        }
+      }
+      idx.sectionHadiths[skey].push(hi);
+    }
+    for (const ch of Object.keys(idx.sectionsByBook)) {
+      idx.sectionsByBook[ch].sort((a, b) => a.unit - b.unit);
+    }
+    for (const [nidStr, val] of Object.entries(data.narrators || {})) {
+      const amIdx = val[2];
+      if (typeof amIdx === 'number' && amIdx >= 0) {
+        (idx.amToNids[amIdx] = idx.amToNids[amIdx] || []).push(parseInt(nidStr, 10));
+      }
+    }
+    muslimState.indexes = idx;
+    muslimState.amToNids = idx.amToNids;
+    muslimState.normMatns = null;
+    muslimState.narrNameNormCache.clear();
+    muslimState.appearancesCache.clear();
+  }
+
+  function afterMuslimDataLoaded() {
+    updateMuslimLoadingUI();
+    renderMuslimExploreKpis();
+    renderMuslimTashkeelButton();
+    if (state.activeTab === 'muslim') renderMuslimView();
+    if (state.activeDetailIdx >= 0 && document.getElementById('detailMuslimSection')) {
+      renderDetailMuslimSection(state.activeDetailIdx);
+    }
+  }
+
+  function enterMuslimTab() {
+    if (muslimState.data) { renderMuslimView(); return; }
+    updateMuslimLoadingUI();
+    ensureMuslimData().catch(() => {});
+  }
+
+  function renderMuslimView() {
+    if (!muslimState.data) { updateMuslimLoadingUI(); return; }
+    updateMuslimLoadingUI();
+    populateMuslimBookSelect();
+    renderMuslimTashkeelButton();
+    renderMuslimSections();
+    renderMuslimNarratorFilter();
+    refreshMuslimResults();
+    if (muslimState.showTashkeel && !muslimState.tashkeel && !muslimState.tashkeelPromise) {
+      ensureMuslimTashkeel().then(() => {
+        renderMuslimTashkeelButton();
+        if (state.activeTab === 'muslim') rerenderMuslimVisible();
+      }).catch(() => {});
+    }
+  }
+
+  window.reloadMuslimData = async function() {
+    if (muslimState.loadingPromise) return;
+    showToast(smT('صحیح مسلم ڈیٹا دوبارہ لوڈ ہو رہا ہے...', 'Reloading Sahih Muslim data...'));
+    muslimState.data = null;
+    muslimState.indexes = null;
+    muslimState.normMatns = null;
+    muslimState.loadError = null;
+    muslimState.appearancesCache.clear();
+    muslimState.narrNameNormCache.clear();
+    try { await IDB.set(SM_DATA_KEY, ''); } catch (e) {}
+    updateMuslimLoadingUI();
+    try {
+      await ensureMuslimData();
+      showToast(smT('صحیح مسلم ڈیٹا لوڈ ہو گیا', 'Sahih Muslim data loaded'));
+    } catch (e) {
+      showToast(smT('صحیح مسلم ڈیٹا لوڈ نہیں ہو سکا', 'Could not load Sahih Muslim data'));
+    }
+  };
+
+  function getMuslimBookEn(book) {
+    const en = book && book[1] ? book[1] : '';
+    return en.split(/\s+-\s+كتاب/)[0].split(/\s+-\s+/)[0].trim();
+  }
+
+  function getMuslimNarrator(ref) {
+    if (!muslimState.data || ref <= 0) return null;
+    const n = muslimState.data.narrators[String(ref)];
+    if (!n) return null;
+    return {
+      id: ref,
+      ar: n[0] || '',
+      en: n[1] || '',
+      amIndex: (typeof n[2] === 'number' ? n[2] : -1)
+    };
+  }
+
+  function getMuslimNarratorNameByRef(ref) {
+    if (!muslimState.data) return '';
+    if (ref < 0) return muslimState.data.unmapped[-ref - 1] || smT('نامعلوم راوی', 'Unknown narrator');
+    const n = getMuslimNarrator(ref);
+    return n ? (n.ar || n.en || ('#' + ref)) : ('#' + ref);
+  }
+
+  function getMuslimNarratorNormName(ref) {
+    if (!muslimState.data) return '';
+    if (ref < 0) return normalizeArabicUrdu(muslimState.data.unmapped[-ref - 1] || '');
+    if (muslimState.narrNameNormCache.has(ref)) return muslimState.narrNameNormCache.get(ref);
+    const n = getMuslimNarrator(ref);
+    const val = normalizeArabicUrdu(n ? (n.ar + ' ' + n.en) : '');
+    muslimState.narrNameNormCache.set(ref, val);
+    return val;
+  }
+
+  function buildMuslimChainPills(chain, opts) {
+    opts = opts || {};
+    const compact = !!opts.compact;
+    const parts = [];
+    // Source order is Companion → … → collector's teacher. Reversing it makes
+    // the chain read naturally in Arabic: teacher → … → Companion → ﷺ.
+    const seq = chain.slice().reverse();
+    seq.forEach((ref, i) => {
+      if (i > 0) parts.push('<span class="chain-sep" aria-hidden="true">←</span>');
+      if (ref < 0) {
+        const name = getMuslimNarratorNameByRef(ref);
+        parts.push(`<span class="chain-pill unmapped" title="${escHtml(smT('غیر منسلک نام (ماخذ میں نقشہ موجود نہیں)', 'Unmapped name (no narrator ID in source)'))}">${escHtml(name)}</span>`);
+      } else {
+        const n = getMuslimNarrator(ref);
+        const ar = n ? (n.ar || ('#' + ref)) : ('#' + ref);
+        const en = n ? n.en : '';
+        if (n && n.amIndex >= 0) {
+          parts.push(`<button type="button" class="chain-pill" onclick="openMuslimNarrator(${n.amIndex}, ${ref})" title="${escHtml((en ? en + ' — ' : '') + smT('تفصیلی پروفائل دیکھیں', 'Open narrator profile'))}">${escHtml(ar)}</button>`);
+        } else {
+          parts.push(`<span class="chain-pill unmapped" title="${escHtml(en || '')}">${escHtml(ar)}</span>`);
+        }
+      }
+    });
+    if (seq.length) parts.push('<span class="chain-sep" aria-hidden="true">←</span>');
+    parts.push('<span class="chain-pill prophet" title="محمد ﷺ">ﷺ</span>');
+    return `<div class="chain-wrap${compact ? ' compact' : ''}">${parts.join('')}</div>`;
+  }
+
+  function getMuslimHadithText(hi) {
+    if (!muslimState.data) return '';
+    const h = muslimState.data.hadiths[hi];
+    if (!h) return '';
+    if (muslimState.showTashkeel && muslimState.tashkeel) {
+      const t = muslimState.tashkeel[hi];
+      if (t && t.trim()) return t;
+    }
+    return h[2] || '';
+  }
+
+  function populateMuslimBookSelect() {
+    const sel = document.getElementById('smBookSelect');
+    if (!sel || !muslimState.data) return;
+    let html = `<option value="all">${escHtml(smT('تمام کتب (All Books)', 'All Books'))}</option>`;
+    muslimState.data.books.forEach((b, i) => {
+      const no = i + 1;
+      const label = state.lang === 'en' ? `${no}. ${getMuslimBookEn(b)}` : `${no}. ${b[0]}`;
+      html += `<option value="${no}">${escHtml(label)}</option>`;
+    });
+    sel.innerHTML = html;
+    sel.value = String(muslimState.activeBook);
+  }
+
+  function renderMuslimSections() {
+    const wrap = document.getElementById('smSectionsWrap');
+    const list = document.getElementById('smSectionsList');
+    if (!wrap || !list) return;
+    const idx = muslimState.indexes;
+    const ch = muslimState.activeBook;
+    if (!idx || ch === 'all' || !idx.sectionsByBook[ch] || !idx.sectionsByBook[ch].length) {
+      wrap.classList.add('hidden');
+      list.innerHTML = '';
+      return;
+    }
+    wrap.classList.remove('hidden');
+    const searchActive = !!muslimState.searchQuery || muslimState.narratorFilter !== null;
+    const allCount = (idx.bookHadiths[ch] || []).length;
+    const chips = [];
+    chips.push(`<button type="button" class="chip text-xs ${muslimState.activeSection === null && !searchActive ? 'active' : ''}" onclick="onMuslimSectionSelect('all')">${smT('سب ابواب', 'All Sections')} <span class="font-semibold">(${allCount})</span></button>`);
+    for (const sec of idx.sectionsByBook[ch]) {
+      const cnt = (idx.sectionHadiths[ch + ':' + sec.unit] || []).length;
+      const title = (sec.title || smT('باب', 'Section')).replace(/\s+/g, ' ').trim();
+      const shortT = title.length > 46 ? title.slice(0, 46) + '…' : title;
+      const active = muslimState.activeSection === sec.unit && !searchActive;
+      chips.push(`<button type="button" class="chip text-xs ${active ? 'active' : ''}" title="${escHtml(title)}" onclick="onMuslimSectionSelect(${sec.unit})">${sec.unit}. ${escHtml(shortT)} <span class="font-semibold">(${cnt})</span></button>`);
+    }
+    list.innerHTML = chips.join('');
+  }
+
+  function renderMuslimNarratorFilter() {
+    const bar = document.getElementById('smNarratorFilterBar');
+    if (!bar) return;
+    const nid = muslimState.narratorFilter;
+    if (nid === null || nid === undefined) {
+      bar.classList.add('hidden');
+      bar.innerHTML = '';
+      return;
+    }
+    const n = getMuslimNarrator(nid);
+    const name = n ? (n.ar || ('#' + nid)) : ('#' + nid);
+    const en = n && n.en ? ` <span dir="ltr">(${escHtml(n.en)})</span>` : '';
+    const cnt = getNarratorAppearances(nid).length;
+    bar.classList.remove('hidden');
+    bar.innerHTML = `
+      <i data-lucide="filter" class="w-3.5 h-3.5"></i>
+      <span>${smT('راوی کے مطابق فلٹر:', 'Filtered by narrator:')} <strong class="font-ar">${escHtml(name)}</strong>${en}</span>
+      <span class="badge badge-amber badge-nowrap">${cnt.toLocaleString()} ${smT('اسانید', 'asanid')}</span>
+      <button type="button" class="chip text-xs py-1" onclick="clearMuslimNarratorFilter()">${smT('فلٹر ہٹائیں', 'Clear filter')} ✕</button>`;
+    if (window.lucide) lucide.createIcons();
+  }
+
+  window.onMuslimBookChange = function(val) {
+    if (!muslimState.data) return;
+    muslimState.searchQuery = '';
+    muslimState.narratorFilter = null;
+    muslimState.focusHadith = null;
+    const input = document.getElementById('smSearchInput');
+    if (input) input.value = '';
+    const clearBtn = document.getElementById('smClearSearch');
+    if (clearBtn) clearBtn.classList.add('hidden');
+    muslimState.activeBook = val === 'all' ? 'all' : parseInt(val, 10);
+    if (muslimState.activeBook !== 'all') muslimState.lastBook = muslimState.activeBook;
+    muslimState.activeSection = null;
+    renderMuslimSections();
+    renderMuslimNarratorFilter();
+    refreshMuslimResults();
+  };
+
+  window.onMuslimSectionSelect = function(unit) {
+    if (!muslimState.data) return;
+    if (muslimState.searchQuery || muslimState.narratorFilter !== null) {
+      muslimState.searchQuery = '';
+      muslimState.narratorFilter = null;
+      muslimState.focusHadith = null;
+      const input = document.getElementById('smSearchInput');
+      if (input) input.value = '';
+      const clearBtn = document.getElementById('smClearSearch');
+      if (clearBtn) clearBtn.classList.add('hidden');
+      renderMuslimNarratorFilter();
+    }
+    muslimState.activeSection = unit === 'all' ? null : parseInt(unit, 10);
+    renderMuslimSections();
+    refreshMuslimResults();
+  };
+
+  window.onMuslimSearchInput = function() {
+    const input = document.getElementById('smSearchInput');
+    const val = input ? input.value : '';
+    const clearBtn = document.getElementById('smClearSearch');
+    if (clearBtn) clearBtn.classList.toggle('hidden', !val);
+    clearTimeout(muslimState.searchTimer);
+    muslimState.searchTimer = setTimeout(() => {
+      if (!muslimState.data) return;
+      muslimState.searchQuery = val.trim();
+      muslimState.focusHadith = null;
+      renderMuslimSections();
+      refreshMuslimResults();
+    }, 200);
+  };
+
+  window.clearMuslimSearch = function() {
+    const input = document.getElementById('smSearchInput');
+    if (input) input.value = '';
+    const clearBtn = document.getElementById('smClearSearch');
+    if (clearBtn) clearBtn.classList.add('hidden');
+    clearTimeout(muslimState.searchTimer);
+    muslimState.searchQuery = '';
+    muslimState.focusHadith = null;
+    renderMuslimSections();
+    refreshMuslimResults();
+  };
+
+  window.clearMuslimNarratorFilter = function() {
+    if (!muslimState.data) return;
+    muslimState.narratorFilter = null;
+    muslimState.focusHadith = null;
+    if (!muslimState.searchQuery && muslimState.activeBook === 'all') {
+      muslimState.activeBook = muslimState.lastBook || 1;
+    }
+    populateMuslimBookSelect();
+    renderMuslimNarratorFilter();
+    renderMuslimSections();
+    refreshMuslimResults();
+  };
+
+  function ensureMuslimNormMatns() {
+    if (muslimState.normMatns) return muslimState.normMatns;
+    const hadiths = muslimState.data.hadiths;
+    const arr = new Array(hadiths.length);
+    for (let i = 0; i < hadiths.length; i++) arr[i] = normalizeArabicUrdu(hadiths[i][2] || '');
+    muslimState.normMatns = arr;
+    return arr;
+  }
+
+  function getNarratorAppearances(nid) {
+    if (muslimState.appearancesCache.has(nid)) return muslimState.appearancesCache.get(nid);
+    const list = [];
+    if (muslimState.data) {
+      const chains = muslimState.data.chains;
+      for (let hi = 0; hi < chains.length; hi++) {
+        const hChains = chains[hi];
+        for (let si = 0; si < hChains.length; si++) {
+          if (hChains[si].indexOf(nid) !== -1) list.push({ h: hi, s: si });
+        }
+      }
+    }
+    muslimState.appearancesCache.set(nid, list);
+    return list;
+  }
+
+  function computeMuslimResults() {
+    if (!muslimState.data || !muslimState.indexes) { muslimState.results = []; return; }
+    const data = muslimState.data;
+    const idx = muslimState.indexes;
+    const q = muslimState.searchQuery.trim();
+    const nid = muslimState.narratorFilter;
+    let results = [];
+
+    if (!q && nid === null) {
+      const ch = muslimState.activeBook;
+      if (ch === 'all') {
+        results = data.hadiths.map((_, i) => i);
+      } else if (muslimState.activeSection !== null) {
+        results = (idx.sectionHadiths[ch + ':' + muslimState.activeSection] || []).slice();
+      } else {
+        results = (idx.bookHadiths[ch] || []).slice();
+      }
+    } else {
+      const tokens = q ? normalizeArabicUrdu(q).split(/\s+/).filter(Boolean) : [];
+      const normMatns = tokens.length ? ensureMuslimNormMatns() : null;
+      let base = null;
+      if (nid !== null) {
+        const apps = getNarratorAppearances(nid);
+        const set = new Set();
+        for (const a of apps) set.add(a.h);
+        base = Array.from(set).sort((a, b) => a - b);
+      }
+      const count = base ? base.length : data.hadiths.length;
+      for (let ci = 0; ci < count; ci++) {
+        const hi = base ? base[ci] : ci;
+        if (tokens.length) {
+          const nm = normMatns[hi] || '';
+          let ok = true;
+          for (const t of tokens) {
+            if (nm.indexOf(t) === -1) { ok = false; break; }
+          }
+          if (!ok) {
+            let namesNorm = '';
+            const hChains = data.chains[hi] || [];
+            for (const chain of hChains) {
+              for (const ref of chain) namesNorm += ' ' + getMuslimNarratorNormName(ref);
+            }
+            for (const t of tokens) {
+              if (namesNorm.indexOf(t) === -1) { ok = false; break; }
+            }
+            if (!ok) continue;
+          }
+        }
+        results.push(hi);
+      }
+    }
+    muslimState.results = results;
+  }
+
+  function buildMuslimHadithCard(hi) {
+    const data = muslimState.data;
+    const h = data.hadiths[hi];
+    const ch = h[0], un = h[1];
+    const idx = muslimState.indexes;
+    const text = getMuslimHadithText(hi);
+    const chains = data.chains[hi] || [];
+    const book = data.books[ch - 1] || ['', ''];
+    const bookTitle = (book[0] || '').trim();
+    const secTitle = (idx.sectionTitles[ch + ':' + un] || '').replace(/\s+/g, ' ').trim();
+    const textHtml = text && text.trim()
+      ? escHtml(text)
+      : `<span class="text-xs" style="color: var(--text-subtle);">${smT('متن اس ماخذ میں خالی ہے — صرف اسناد دستیاب ہیں۔', 'Matn is blank in source — only isnad chains are available.')}</span>`;
+    const chainsHtml = chains.length
+      ? chains.map((chain, si) => `
+          <div class="flex flex-wrap sm:flex-nowrap items-start gap-1.5">
+            <span class="badge badge-slate badge-nowrap text-[10px] mt-0.5">${smT('سند', 'Sanad')} ${si + 1}</span>
+            <div class="flex-1 min-w-0">${buildMuslimChainPills(chain)}</div>
+          </div>`).join('')
+      : `<div class="text-xs" style="color: var(--text-subtle);">${smT('اس حدیث کی سند دستیاب نہیں', 'No sanad available')}</div>`;
+    return `
+      <article class="card p-3.5 sm:p-4 space-y-2.5" id="sm-hadith-${hi}" data-hadith-idx="${hi}">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+            <span class="badge badge-emerald badge-nowrap">${smT('حدیث', 'Hadith')} #${(hi + 1).toLocaleString()}</span>
+            <span class="badge badge-slate">${smT('کتاب', 'Book')} ${ch}${bookTitle ? ': ' + escHtml(bookTitle) : ''}</span>
+            ${secTitle ? `<span class="badge badge-amber" title="${escHtml(secTitle)}">${escHtml(secTitle.length > 90 ? secTitle.slice(0, 90) + '…' : secTitle)}</span>` : ''}
+            ${chains.length ? `<span class="badge badge-slate badge-nowrap">${chains.length} ${smT('سند', chains.length === 1 ? 'Sanad' : 'Asanid')}</span>` : ''}
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button class="icon-btn" style="width:32px;height:32px;" onclick="copyMuslimHadith(${hi})" title="${escHtml(smT('حدیث اور سند کاپی کریں', 'Copy hadith & isnad'))}">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            </button>
+            <button class="icon-btn" style="width:32px;height:32px;" onclick="shareMuslimHadith(${hi})" title="${escHtml(smT('شیئر کریں', 'Share'))}">
+              <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+        <div class="p-3 sm:p-3.5 rounded-xl" style="background: var(--surface-2);">
+          <div class="hadith-ar">${textHtml}</div>
+        </div>
+        <div class="p-3 rounded-xl space-y-2 border" style="background: var(--surface); border-color: var(--border);">
+          <div class="text-[11px] font-bold flex items-center gap-1.5" style="color: var(--primary);">
+            <i data-lucide="git-branch" class="w-3.5 h-3.5"></i>
+            <span>${smT('اسناد (Narrator chains) — راوی پر کلک کر کے تفصیل دیکھیں', 'Isnad chains — click any narrator for details')}</span>
+          </div>
+          <div class="space-y-2">${chainsHtml}</div>
+        </div>
+      </article>`;
+  }
+
+  function renderMuslimSummary() {
+    const el = document.getElementById('smResultsSummary');
+    const status = document.getElementById('smDataStatus');
+    if (!el || !muslimState.data) return;
+    const cnt = muslimState.results.length;
+    const q = muslimState.searchQuery.trim();
+    const nid = muslimState.narratorFilter;
+    let scope = '';
+    if (q || nid !== null) {
+      const parts = [];
+      if (q) parts.push(smT(`تلاش: «${q}»`, `Search: "${q}"`));
+      if (nid !== null) parts.push(smT(`راوی: ${getMuslimNarratorNameByRef(nid)}`, `Narrator: ${getMuslimNarratorNameByRef(nid)}`));
+      scope = smT('تمام کتب میں — ', 'across all books — ') + parts.join(' + ');
+    } else if (muslimState.activeBook === 'all') {
+      scope = smT('تمام کتب', 'All books');
+    } else {
+      const b = muslimState.data.books[muslimState.activeBook - 1] || ['', ''];
+      const sec = muslimState.activeSection !== null
+        ? (muslimState.indexes.sectionTitles[muslimState.activeBook + ':' + muslimState.activeSection] || '')
+        : '';
+      scope = `${smT('کتاب', 'Book')} ${muslimState.activeBook}: ${state.lang === 'en' ? getMuslimBookEn(b) : b[0]}${sec ? ' — ' + sec : ''}`;
+    }
+    el.textContent = `${cnt.toLocaleString()} ${smT(cnt === 1 ? 'حدیث' : 'احادیث', cnt === 1 ? 'hadith' : 'hadiths')} (${scope})`;
+    if (status) {
+      const st = muslimState.data.stats || {};
+      status.textContent = `${(st.hadiths || 0).toLocaleString()} ${smT('احادیث', 'hadiths')} · ${(st.sanads || 0).toLocaleString()} ${smT('اسانید', 'asanid')}`;
+    }
+  }
+
+  function renderMuslimResults(reset, keepCount) {
+    const listEl = document.getElementById('smHadithList');
+    const moreWrap = document.getElementById('smLoadMoreWrap');
+    const moreBtn = document.getElementById('btnSmLoadMore');
+    const emptyBox = document.getElementById('smEmptyBox');
+    if (!listEl) return;
+    const results = muslimState.results;
+    if (reset) {
+      listEl.innerHTML = '';
+      muslimState.rendered = 0;
+    }
+    const target = typeof keepCount === 'number'
+      ? Math.min(results.length, Math.max(SM_PAGE_SIZE, keepCount))
+      : Math.min(results.length, muslimState.rendered + SM_PAGE_SIZE);
+
+    if (target > muslimState.rendered) {
+      let html = '';
+      for (let i = muslimState.rendered; i < target; i++) {
+        html += buildMuslimHadithCard(results[i]);
+      }
+      if (html) {
+        const frag = document.createElement('div');
+        frag.innerHTML = html;
+        while (frag.firstChild) listEl.appendChild(frag.firstChild);
+      }
+      muslimState.rendered = target;
+    }
+
+    if (!results.length) listEl.innerHTML = '';
+    if (moreWrap) moreWrap.classList.toggle('hidden', muslimState.rendered >= results.length);
+    if (moreBtn) {
+      moreBtn.textContent = smT(
+        `مزید احادیث دکھائیں (${muslimState.rendered} / ${results.length})`,
+        `Load More Hadiths (${muslimState.rendered} / ${results.length})`
+      );
+    }
+    if (emptyBox) emptyBox.classList.toggle('hidden', results.length > 0);
+    if (window.lucide) lucide.createIcons();
+
+    if (muslimState.focusHadith !== null) {
+      const fidx = muslimState.focusHadith;
+      const pos = results.indexOf(fidx);
+      if (pos !== -1 && pos < muslimState.rendered) {
+        muslimState.focusHadith = null;
+        setTimeout(() => {
+          const el = document.getElementById('sm-hadith-' + fidx);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            el.classList.remove('sm-focus-flash');
+            void el.offsetWidth;
+            el.classList.add('sm-focus-flash');
+          }
+        }, 60);
+      }
+    }
+  }
+
+  function refreshMuslimResults() {
+    if (!muslimState.data) return;
+    computeMuslimResults();
+    renderMuslimResults(true);
+    renderMuslimSummary();
+  }
+
+  function rerenderMuslimVisible() {
+    if (!muslimState.data) return;
+    renderMuslimResults(true, Math.max(SM_PAGE_SIZE, muslimState.rendered));
+    renderMuslimSummary();
+  }
+
+  window.loadMoreMuslimHadiths = function() {
+    if (!muslimState.data) return;
+    renderMuslimResults(false);
+    renderMuslimSummary();
+  };
+
+  function ensureMuslimTashkeel() {
+    if (muslimState.tashkeel) return Promise.resolve(muslimState.tashkeel);
+    if (muslimState.tashkeelPromise) return muslimState.tashkeelPromise;
+    muslimState.tashkeelPromise = (async () => {
+      let arr = null;
+      try {
+        const cached = await IDB.get(SM_TASHKEEL_KEY);
+        if (cached && typeof cached === 'string') arr = JSON.parse(cached);
+      } catch (e) { arr = null; }
+      if (!arr) {
+        if (location.protocol !== 'http:' && location.protocol !== 'https:') {
+          throw new Error('Tashkeel data requires an HTTP server');
+        }
+        const raw = await fetchMuslimJsonText('sahih_muslim_tashkeel.json');
+        arr = JSON.parse(raw);
+        IDB.set(SM_TASHKEEL_KEY, raw).catch(() => {});
+      }
+      if (!Array.isArray(arr)) throw new Error('Malformed Tashkeel data');
+      muslimState.tashkeel = arr;
+      muslimState.tashkeelPromise = null;
+      return arr;
+    })().catch(err => {
+      muslimState.tashkeelPromise = null;
+      throw err;
+    });
+    return muslimState.tashkeelPromise;
+  }
+
+  function renderMuslimTashkeelButton() {
+    const btn = document.getElementById('btnSmTashkeel');
+    if (!btn) return;
+    btn.classList.toggle('active', !!muslimState.showTashkeel);
+    btn.title = smT('اعراب کے ساتھ / بغیر دیکھیں', 'Toggle Tashkeel');
+  }
+
+  window.toggleMuslimTashkeel = async function() {
+    if (!muslimState.data) {
+      showToast(smT('پہلے صحیح مسلم ڈیٹا لوڈ ہونے کا انتظار کریں', 'Wait for Sahih Muslim data to load first'));
+      return;
+    }
+    if (!muslimState.showTashkeel) {
+      if (!muslimState.tashkeel) {
+        const btn = document.getElementById('btnSmTashkeel');
+        if (btn) { btn.disabled = true; btn.style.opacity = '0.6'; }
+        showToast(smT('اعراب والا متن لوڈ ہو رہا ہے...', 'Loading vocalized text...'));
+        try {
+          await ensureMuslimTashkeel();
+        } catch (e) {
+          if (btn) { btn.disabled = false; btn.style.opacity = ''; }
+          showToast(smT('اعراب والا ڈیٹا لوڈ نہیں ہو سکا', 'Could not load Tashkeel data'));
+          return;
+        }
+        if (btn) { btn.disabled = false; btn.style.opacity = ''; }
+      }
+      muslimState.showTashkeel = true;
+    } else {
+      muslimState.showTashkeel = false;
+    }
+    store.set('rijal_sm_tashkeel_on', muslimState.showTashkeel ? '1' : '0');
+    renderMuslimTashkeelButton();
+    if (state.activeTab === 'muslim' && muslimState.indexes) rerenderMuslimVisible();
+  };
+
+  function buildMuslimCitation(hi) {
+    const h = muslimState.data.hadiths[hi];
+    if (!h) return '';
+    const book = muslimState.data.books[h[0] - 1] || ['', ''];
+    const sec = (muslimState.indexes.sectionTitles[h[0] + ':' + h[1]] || '').replace(/\s+/g, ' ').trim();
+    const text = getMuslimHadithText(hi) || smT('(متن دستیاب نہیں)', '(Matn unavailable)');
+    const chains = muslimState.data.chains[hi] || [];
+    const chainLines = chains.map((chain, i) => {
+      const names = chain.slice().reverse().map(r => getMuslimNarratorNameByRef(r)).filter(Boolean).join(' ← ');
+      return `${smT('سند', 'Sanad')} ${i + 1}: ${names} ← ﷺ`;
+    });
+    return [
+      smT('صحیح مسلم', 'Sahih Muslim') + ` — ${smT('حدیث', 'Hadith')} #${hi + 1}`,
+      `${smT('کتاب', 'Book')} ${h[0]}: ${state.lang === 'en' ? getMuslimBookEn(book) : book[0]}${sec ? ' — ' + sec : ''}`,
+      '',
+      text,
+      '',
+      ...chainLines,
+      '',
+      '— Rijal ul Hadith Pro'
+    ].join('\n');
+  }
+
+  window.copyMuslimHadith = function(hi) {
+    if (!muslimState.data) return;
+    copyToClipboard(buildMuslimCitation(hi));
+    showToast(smT('حدیث اور سند کاپی ہو گئی', 'Hadith and isnad copied'));
+  };
+
+  window.shareMuslimHadith = function(hi) {
+    if (!muslimState.data) return;
+    const text = buildMuslimCitation(hi);
+    if (navigator.share) {
+      navigator.share({ title: smT('صحیح مسلم — حدیث', 'Sahih Muslim — Hadith'), text }).catch(() => {});
+    } else {
+      copyToClipboard(text);
+      showToast(smT('شیئر کیلئے متن کاپی ہو گیا', 'Text copied for sharing'));
+    }
+  };
+
+  window.openMuslimNarrator = function(amIndex, nid) {
+    const rec = state.records[amIndex];
+    if (rec) {
+      openNarratorDetail(amIndex);
+      return;
+    }
+    showToast(smT('اس راوی کی تفصیلی پروفائل کیلئے مکمل data.AM لوڈ ہونا ضروری ہے', 'Load full data.AM to open this narrator profile'));
+  };
+
+  window.openMuslimForNarrator = async function(nid) {
+    if (!muslimState.data) {
+      try {
+        await ensureMuslimData();
+      } catch (e) {
+        showToast(smT('صحیح مسلم ڈیٹا دستیاب نہیں', 'Sahih Muslim data unavailable'));
+        return;
+      }
+    }
+    nid = parseInt(nid, 10);
+    closeSheet('detailSheet');
+    muslimState.searchQuery = '';
+    muslimState.narratorFilter = nid;
+    muslimState.activeBook = 'all';
+    muslimState.activeSection = null;
+    muslimState.focusHadith = null;
+    const input = document.getElementById('smSearchInput');
+    if (input) input.value = '';
+    const clearBtn = document.getElementById('smClearSearch');
+    if (clearBtn) clearBtn.classList.add('hidden');
+    switchTab('muslim');
+    setTimeout(() => {
+      const controls = document.getElementById('smControls');
+      if (controls) controls.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+  };
+
+  window.openMuslimHadith = async function(hi) {
+    if (!muslimState.data) {
+      try {
+        await ensureMuslimData();
+      } catch (e) {
+        showToast(smT('صحیح مسلم ڈیٹا دستیاب نہیں', 'Sahih Muslim data unavailable'));
+        return;
+      }
+    }
+    const h = muslimState.data.hadiths[hi];
+    if (!h) return;
+    closeSheet('detailSheet');
+    muslimState.searchQuery = '';
+    muslimState.narratorFilter = null;
+    muslimState.activeBook = h[0];
+    muslimState.activeSection = h[1];
+    muslimState.lastBook = h[0];
+    muslimState.focusHadith = hi;
+    const input = document.getElementById('smSearchInput');
+    if (input) input.value = '';
+    const clearBtn = document.getElementById('smClearSearch');
+    if (clearBtn) clearBtn.classList.add('hidden');
+    switchTab('muslim');
+    const pos = muslimState.results.indexOf(hi);
+    if (pos >= SM_PAGE_SIZE) {
+      renderMuslimResults(true, pos + 1);
+      renderMuslimSummary();
+    }
+  };
+
+  function renderDetailMuslimSection(idx) {
+    const holder = document.getElementById('detailMuslimSection');
+    if (!holder || state.activeDetailIdx !== idx) return;
+
+    if (!muslimState.data) {
+      if (muslimState.loadError) {
+        holder.innerHTML = '';
+        return;
+      }
+      holder.innerHTML = `
+        <div class="card p-3 text-xs flex items-center gap-2" style="color: var(--text-subtle);">
+          <i data-lucide="loader-2" class="w-4 h-4 sm-loading-spin" style="color: var(--primary);"></i>
+          <span>${smT('صحیح مسلم میں اس راوی کے مقامات لوڈ ہو رہے ہیں...', 'Loading Sahih Muslim appearances...')}</span>
+        </div>`;
+      if (window.lucide) lucide.createIcons();
+      ensureMuslimData().then(() => {
+        if (state.activeDetailIdx === idx) renderDetailMuslimSection(idx);
+      }).catch(() => {
+        const h = document.getElementById('detailMuslimSection');
+        if (h && state.activeDetailIdx === idx) h.innerHTML = '';
+      });
+      return;
+    }
+
+    const nids = (muslimState.amToNids && muslimState.amToNids[idx]) ? muslimState.amToNids[idx] : [];
+    if (!nids.length) {
+      holder.innerHTML = '';
+      return;
+    }
+
+    const seen = new Set();
+    const appearanceList = [];
+    for (const nid of nids) {
+      const apps = getNarratorAppearances(nid);
+      for (const a of apps) {
+        const key = a.h + ':' + a.s;
+        if (!seen.has(key)) {
+          seen.add(key);
+          appearanceList.push(a);
+        }
+      }
+    }
+    appearanceList.sort((a, b) => a.h - b.h || a.s - b.s);
+    const byHadith = new Map();
+    for (const a of appearanceList) {
+      if (!byHadith.has(a.h)) byHadith.set(a.h, a);
+    }
+    const uniqueHadiths = byHadith.size;
+    const MAX_SHOW = 5;
+    const preview = Array.from(byHadith.values()).slice(0, MAX_SHOW);
+    const rows = preview.map(a => {
+      const h = muslimState.data.hadiths[a.h];
+      const ch = h[0], un = h[1];
+      const text = (h[2] || '').replace(/\s+/g, ' ').trim();
+      const snippet = text ? (text.length > 190 ? text.slice(0, 190) + '…' : text) : smT('متن ماخذ میں خالی ہے', 'Matn blank in source');
+      const book = muslimState.data.books[ch - 1] || ['', ''];
+      const sec = (muslimState.indexes.sectionTitles[ch + ':' + un] || '').replace(/\s+/g, ' ').trim();
+      const chain = (muslimState.data.chains[a.h] || [])[a.s] || [];
+      const bookLabel = state.lang === 'en' ? getMuslimBookEn(book) : (book[0] || '');
+      return `
+        <div class="p-2.5 rounded-xl border space-y-1.5" style="background: var(--surface-2); border-color: var(--border);">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="badge badge-emerald badge-nowrap">${smT('حدیث', 'Hadith')} #${a.h + 1}</span>
+              <span class="badge badge-slate">${smT('کتاب', 'Book')} ${ch}: ${escHtml(bookLabel)}</span>
+              ${sec ? `<span class="badge badge-amber" title="${escHtml(sec)}">${escHtml(sec.length > 55 ? sec.slice(0, 55) + '…' : sec)}</span>` : ''}
+            </div>
+            <button type="button" class="chip chip-soft text-[11px] py-1" onclick="openMuslimHadith(${a.h})">
+              <i data-lucide="book-open" class="w-3 h-3"></i> ${smT('حدیث کھولیں', 'Open Hadith')}
+            </button>
+          </div>
+          <div class="font-ar text-sm leading-relaxed" dir="rtl">${escHtml(snippet)}</div>
+          ${chain.length ? buildMuslimChainPills(chain, { compact: true }) : ''}
+        </div>`;
+    }).join('');
+
+    holder.innerHTML = `
+      <div class="card p-3.5 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs font-bold flex items-center gap-1.5" style="color: var(--primary);">
+            <i data-lucide="book-open" class="w-4 h-4"></i>
+            <span>${smT('صحیح مسلم میں مقامات (Sahih Muslim Appearances)', 'Sahih Muslim Appearances')}</span>
+          </div>
+          <span class="badge badge-emerald badge-nowrap">${uniqueHadiths.toLocaleString()} ${smT(uniqueHadiths === 1 ? 'حدیث' : 'احادیث', uniqueHadiths === 1 ? 'hadith' : 'hadiths')} · ${appearanceList.length.toLocaleString()} ${smT('اسانید', 'asanid')}</span>
+        </div>
+        <div class="space-y-2">${rows}</div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-[11px]" style="color: var(--text-subtle);">${appearanceList.length > MAX_SHOW
+            ? smT(`پہلی ${Math.min(preview.length, MAX_SHOW)} احادیث دکھائی گئی ہیں (کل ${uniqueHadiths} احادیث، ${appearanceList.length} اسانید)`, `Showing first ${preview.length} of ${uniqueHadiths} hadiths (${appearanceList.length} sanad appearances)`)
+            : smT('تمام اسانید دکھائی گئی ہیں', 'All sanad appearances shown')}</span>
+          <button type="button" class="chip chip-soft text-xs" onclick="openMuslimForNarrator(${nids[0]})">
+            <i data-lucide="list" class="w-3.5 h-3.5"></i>
+            ${smT('صحیح مسلم میں تمام احادیث دیکھیں', 'View all hadiths in Sahih Muslim')}
+          </button>
+        </div>
+      </div>`;
+    if (window.lucide) lucide.createIcons();
+  }
+
+  function renderMuslimExploreKpis() {
+    const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    if (!muslimState.data) {
+      if (muslimState.loadError) {
+        set('smKpiHadiths', '—'); set('smKpiBooks', '—'); set('smKpiSanads', '—'); set('smKpiNarrators', '—');
+      }
+      return;
+    }
+    const st = muslimState.data.stats || {};
+    set('smKpiHadiths', (st.hadiths || muslimState.data.hadiths.length).toLocaleString());
+    set('smKpiBooks', (st.books || muslimState.data.books.length).toLocaleString());
+    set('smKpiSanads', (st.sanads || 0).toLocaleString());
+    set('smKpiNarrators', (st.narrators || Object.keys(muslimState.data.narrators).length).toLocaleString());
+    const sub = document.getElementById('smKpiSub');
+    if (sub) {
+      sub.textContent = `${(st.sections || 0).toLocaleString()} ${smT('ابواب', 'chapters')} · ${(st.chainRows || 0).toLocaleString()} ${smT('سند اندراجات', 'chain rows')} · ${(st.blankMatn || 0).toLocaleString()} ${smT('خالی متن', 'blank matn')}`;
+    }
+
+    const wrap = document.getElementById('smTopNarratorsWrap');
+    const box = document.getElementById('smTopNarrators');
+    if (!wrap || !box) return;
+    const counts = new Map();
+    for (const hChains of muslimState.data.chains) {
+      for (const chain of hChains) {
+        for (const ref of chain) {
+          if (ref > 0) counts.set(ref, (counts.get(ref) || 0) + 1);
+        }
+      }
+    }
+    const top = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 12);
+    box.innerHTML = top.map(([nid, cnt]) => {
+      const n = getMuslimNarrator(nid);
+      const name = n ? (n.ar || n.en || ('#' + nid)) : ('#' + nid);
+      const shortName = name.length > 42 ? name.slice(0, 42) + '…' : name;
+      return `<button type="button" class="chip chip-soft text-xs" title="${escHtml((n && n.en ? n.en + ' — ' : '') + smT('صحیح مسلم میں احادیث دیکھیں', 'View hadiths in Sahih Muslim'))}" onclick="openMuslimForNarrator(${nid})">
+        <span class="font-ar">${escHtml(shortName)}</span>
+        <span class="badge badge-emerald">${cnt.toLocaleString()}</span>
+      </button>`;
+    }).join('');
+    wrap.classList.remove('hidden');
+    if (window.lucide) lucide.createIcons();
+  }
+
   // --- Navigation, Sheets, Themes, Typography, Language ---
   window.switchTab = function(tab) {
     state.activeTab = tab;
@@ -3237,6 +4386,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     document.querySelectorAll('.nav-tab, .rail-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === tab));
     if (tab === 'compare') renderCompareTab();
     if (tab === 'saved') renderSavedTab();
+    if (tab === 'muslim') enterMuslimTab();
     if (tab === 'explore' && state.centuryChart) state.centuryChart.resize();
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
@@ -3292,7 +4442,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
 
   const I18N = {
     ur: {
-      nav_search: 'تلاش', nav_explore: 'دریافت', nav_compare: 'موازنہ', nav_saved: 'محفوظ', nav_tools: 'ٹولز',
+      nav_search: 'تلاش', nav_muslim: 'صحیح مسلم', nav_explore: 'دریافت', nav_compare: 'موازنہ', nav_saved: 'محفوظ', nav_tools: 'ٹولز',
       btn_search: 'تلاش', opt_diacritics: 'اعراب نظرانداز', opt_order: 'ترتیب آزاد', opt_synonyms: 'مترادف الفاظ',
       opt_engdict: 'انگریزی→اردو', recent_label: 'حالیہ:', btn_random: 'منتخب راوی', btn_export: 'ایکسپورٹ',
       kpi_total: 'کل اندراجات', kpi_structured: 'منظم راوی پروفائلز', kpi_usd: 'أسد الغابة (صحابہ)', kpi_martyrs: 'شہداء کرام',
@@ -3301,10 +4451,17 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
       compare_title: 'راویوں کا موازنہ اور معاصرت', btn_demo_compare: 'مثال دیکھیں', btn_clear: 'صاف کریں',
       sub_bookmarks: 'محفوظ راوی', sub_notes: 'تحقیقی نوٹس', sub_history: 'تلاش کی تاریخ',
       tools_db_title: 'ڈیٹابیس اور آف لائن کیشے', tools_read_title: 'خط اور مطالعہ کی ترتیبات',
-      tools_regex_title: 'ایڈوانس ریگولر ایکسپریشن (Regex Guide)', filter_title: 'ایڈوانس فلٹرز'
+      tools_regex_title: 'ایڈوانس ریگولر ایکسپریشن (Regex Guide)', filter_title: 'ایڈوانس فلٹرز',
+      muslim_title: 'صحیح مسلم — حدیث، ابواب اور اسانید',
+      muslim_desc: 'امام مسلم کی صحیح کی 7,748 احادیث، 57 کتب، 1,353 ابواب اور 14,155 اسانید — ہر سند کے راوی سے تفصیلی پروفائل منسلک ہے۔',
+      muslim_tashkeel: 'اعراب (Tashkeel)', muslim_search_placeholder: 'حدیث کا متن یا راوی تلاش کریں...',
+      muslim_sections: 'ابواب (Sections)', muslim_empty_title: 'کوئی حدیث نہیں ملی',
+      muslim_empty_desc: 'تلاش کا فقرہ بدلیں یا کتاب/باب منتخب کریں۔', sm_retry: 'دوبارہ کوشش',
+      explore_muslim_title: 'صحیح مسلم کے اعداد و شمار (Sahih Muslim Analytics)', explore_muslim_open: 'صحیح مسلم کھولیں',
+      sm_kpi_hadiths: 'احادیث', sm_kpi_books: 'کتب', sm_kpi_sanads: 'اسانید', sm_kpi_narrators: 'راویان'
     },
     en: {
-      nav_search: 'Search', nav_explore: 'Explore', nav_compare: 'Compare', nav_saved: 'Saved', nav_tools: 'Tools',
+      nav_search: 'Search', nav_muslim: 'Sahih Muslim', nav_explore: 'Explore', nav_compare: 'Compare', nav_saved: 'Saved', nav_tools: 'Tools',
       btn_search: 'Search', opt_diacritics: 'Ignore Harakat', opt_order: 'Any Order', opt_synonyms: 'Synonyms',
       opt_engdict: 'Eng→Urdu', recent_label: 'Recent:', btn_random: 'Discover', btn_export: 'Export',
       kpi_total: 'Total Entries', kpi_structured: 'Structured Profiles', kpi_usd: 'Usd al-Ghabah', kpi_martyrs: 'Martyrs (Shuhada)',
@@ -3313,7 +4470,14 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
       compare_title: 'Narrator & Isnad Mu\'asarah Comparator', btn_demo_compare: 'Load Example', btn_clear: 'Clear',
       sub_bookmarks: 'Bookmarks', sub_notes: 'Research Notes', sub_history: 'Search History',
       tools_db_title: 'Database & Offline Cache', tools_read_title: 'Typography & Reading',
-      tools_regex_title: 'Advanced Urdu Regex Guide', filter_title: 'Advanced Filters'
+      tools_regex_title: 'Advanced Urdu Regex Guide', filter_title: 'Advanced Filters',
+      muslim_title: 'Sahih Muslim — Hadith, Chapters & Isnad Chains',
+      muslim_desc: 'All 7,748 hadiths of Sahih Muslim across 57 books, 1,353 chapters and 14,155 isnad chains — every narrator links to a full profile.',
+      muslim_tashkeel: 'Tashkeel', muslim_search_placeholder: 'Search matn or narrator...',
+      muslim_sections: 'Sections', muslim_empty_title: 'No hadiths found',
+      muslim_empty_desc: 'Try a different search term or select a book/section.', sm_retry: 'Retry',
+      explore_muslim_title: 'Sahih Muslim Analytics', explore_muslim_open: 'Open Sahih Muslim',
+      sm_kpi_hadiths: 'Hadiths', sm_kpi_books: 'Books', sm_kpi_sanads: 'Asanid', sm_kpi_narrators: 'Narrators'
     }
   };
 
@@ -3326,12 +4490,21 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
       const k = el.getAttribute('data-i18n');
       if (dict[k]) el.textContent = dict[k];
     });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+      const k = el.getAttribute('data-i18n-placeholder');
+      if (dict[k]) el.setAttribute('placeholder', dict[k]);
+    });
   }
 
   window.toggleLanguage = function() {
     state.lang = state.lang === 'ur' ? 'en' : 'ur';
     store.set('rijal_lang', state.lang);
     applyLanguage();
+    renderMuslimTashkeelButton();
+    if (muslimState.data) {
+      renderMuslimExploreKpis();
+      if (state.activeTab === 'muslim') renderMuslimView();
+    }
   };
 
   window.toggleFullscreen = function() {
@@ -3441,9 +4614,12 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     renderRegexGuideCards();
     loadSearchHistory();
     setupInfiniteScroll();
+    renderMuslimTashkeelButton();
     lucide.createIcons();
     bootDatabase();
     loadCompanionDictionaries();
+    // Load the Sahih Muslim dataset in the background after the app is interactive.
+    setTimeout(() => { ensureMuslimData().catch(() => {}); }, 500);
   }
 
   if (document.readyState === 'loading') {
