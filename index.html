@@ -1260,12 +1260,12 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
 
   // --- Regex Guide Definitions (upgraded from help.html) ---
   const REGEX_GUIDE = [
-    { op: '۔', title: 'کوئی بھی حروف (0 یا زیادہ)', desc: 'دو حصوں کے درمیان کتنے ہی حروف ہوں یا کوئی نہ ہو (مثلاً: فر۔ض ← فرض، فریضہ، فرائض)', sample: 'عبد۔الله' },
-    { op: '،', title: 'کم از کم ایک حرف (1+)', desc: 'درمیان میں کم از کم ایک حرف ضرور ہو (مثلاً: شر،ط ← شرائط، مشروط)', sample: 'بن،عمر' },
-    { op: '/', title: 'لفظ یا دوسرا لفظ (OR)', desc: 'دو یا زیادہ الفاظ میں سے کوئی بھی تلاش کریں (مثلاً: مکہ/مدینہ)', sample: 'Makkah/Medina' },
-    { op: '&', title: 'پورا جملہ یا دوسرا جملہ', desc: 'دو الگ الگ مکمل تلاشوں کو یکجا کریں (مثلاً: عمر&عثمان)', sample: 'أبو بكر&عمر بن الخطاب' },
-    { op: "'", title: 'ایک حرف یا کوئی نہیں (.?)', desc: 'درمیان میں زیادہ سے زیادہ ایک حرف (مثلاً: انک\'ر ← انکار، انکر)', sample: 'سع\'د' },
-    { op: '٪', title: 'مکمل لفظ (Exact Word)', desc: 'صرف مکمل لفظ تلاش کریں، کسی دوسرے لفظ کا حصہ نہ ہو', sample: 'عمر٪' }
+    { op: '۔', title: 'کوئی بھی حروف (0 یا زیادہ)', desc: 'دو حصوں کے درمیان کتنے ہی حروف ہوں یا کوئی نہ ہو (مثلاً: فر۔ض ← فرض، فریضہ، فرائض)', sample: 'فر۔ض' },
+    { op: '،', title: 'کم از کم ایک حرف (1+)', desc: 'درمیان میں کم از کم ایک حرف ضرور ہو (مثلاً: شر،ط ← شرط، شروط، شرائط)', sample: 'شر،ط' },
+    { op: '/', title: 'لفظ یا دوسرا لفظ (OR)', desc: 'دو یا زیادہ الفاظ میں سے کوئی بھی تلاش کریں (مثلاً: اللہ اکبر/جبریل)', sample: 'اللہ اکبر/جبریل' },
+    { op: '&', title: 'پورا جملہ یا دوسرا جملہ', desc: 'دو الگ الگ مکمل تلاشوں کو یکجا کریں (مثلاً: محمد رسول اللہ&جبریل)', sample: 'محمد رسول اللہ&جبریل' },
+    { op: "'", title: 'ایک حرف یا کوئی نہیں (.?)', desc: 'درمیان میں زیادہ سے زیادہ ایک حرف (مثلاً: وق\'ت ← وقت، واقت)', sample: "وق'ت" },
+    { op: '٪', title: 'مکمل لفظ (Exact Word)', desc: 'صرف مکمل لفظ تلاش کریں، کسی دوسرے لفظ کا حصہ نہ ہو (مثلاً: جبریل٪)', sample: 'جبریل٪' }
   ];
 
   // --- Global Application State ---
@@ -2548,12 +2548,16 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
   function loadSearchHistory() {
     const legacy = store.get('searchT', '');
     const modern = store.getJSON('rijal_history', null);
+    const defaultHistory = ['اللہ اکبر', 'محمد رسول اللہ', 'نماز', 'کس/کیس/طریق&جمع', "فر۔ض/وق'ت/شر،ط/و'ج'ب", 'جبریل'];
+    const oldDefaults = ['أبو بكر الصديق', 'عمر بن الخطاب', 'Makkah', 'کیسے-شہید'];
     if (Array.isArray(modern)) {
-      state.history = modern;
+      const isOldDefaults = modern.length === oldDefaults.length && modern.every((v, i) => v === oldDefaults[i]);
+      state.history = isOldDefaults ? defaultHistory.slice() : modern;
+      if (isOldDefaults) store.setJSON('rijal_history', state.history);
     } else if (legacy) {
       state.history = legacy.split('|').map(s => s.trim()).filter(Boolean);
     } else {
-      state.history = ['أبو بكر الصديق', 'عمر بن الخطاب', 'Makkah', 'کیسے-شہید'];
+      state.history = defaultHistory;
     }
     renderRecentHistoryStrip();
   }
