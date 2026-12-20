@@ -43,6 +43,9 @@
     --font-ur: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Amiri', serif;
     --reader-scale: 1;
     --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --scrollbar-thumb: rgba(100, 116, 139, 0.42);
+    --scrollbar-thumb-hover: rgba(71, 85, 105, 0.68);
+    --scrollbar-thumb-active: rgba(4, 120, 87, 0.72);
   }
   [data-theme="compact"] {
     --bg: #f1f5f9;
@@ -98,6 +101,9 @@
     --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
     --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
     --shadow-lg: 0 20px 44px rgba(0, 0, 0, 0.6);
+    --scrollbar-thumb: rgba(148, 163, 184, 0.30);
+    --scrollbar-thumb-hover: rgba(148, 163, 184, 0.55);
+    --scrollbar-thumb-active: rgba(16, 185, 129, 0.65);
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -778,16 +784,45 @@
     .sheet-panel { max-width: 880px; }
     .sheet-backdrop { padding: 32px; }
 
-    /* Subtle scrollbars on desktop */
-    ::-webkit-scrollbar { width: 10px; height: 10px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb {
-      background: color-mix(in srgb, var(--text-subtle) 35%, transparent);
-      border-radius: 999px;
-      border: 3px solid transparent;
-      background-clip: content-box;
+    /* Slim, modern desktop scrollbars */
+    html { scrollbar-gutter: stable; }
+    ::-webkit-scrollbar {
+      width: 12px;
+      height: 12px;
+      background: transparent;
     }
-    ::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--text-subtle) 55%, transparent); background-clip: content-box; }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--scrollbar-thumb);
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background-clip: padding-box;
+      min-height: 44px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--scrollbar-thumb-hover);
+      background-clip: padding-box;
+    }
+    ::-webkit-scrollbar-thumb:active {
+      background: var(--scrollbar-thumb-active);
+      background-clip: padding-box;
+    }
+    ::-webkit-scrollbar-button,
+    ::-webkit-scrollbar-corner {
+      display: none;
+      width: 0;
+      height: 0;
+      background: transparent;
+    }
+    .sheet-scroll::-webkit-scrollbar { width: 10px; height: 10px; }
+    .side-rail::-webkit-scrollbar { width: 8px; }
+    .side-rail::-webkit-scrollbar-thumb { border-width: 2px; }
+    @supports (-moz-appearance: none) {
+      html { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) transparent; }
+      .sheet-scroll, .side-rail { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) transparent; }
+    }
   }
 
   /* Wide desktop: three-column results for better space usage */
