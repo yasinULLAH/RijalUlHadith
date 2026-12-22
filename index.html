@@ -119,9 +119,10 @@
   }
   .font-ar { font-family: var(--font-ar); line-height: 1.85; }
   .font-ur { font-family: var(--font-ur); line-height: 2.0; }
-  .reader-text { font-size: calc(1.05rem * var(--reader-scale)); }
-  .reader-title { font-size: calc(1.22rem * var(--reader-scale)); }
+  .reader-text { font-size: calc(0.97rem * var(--reader-scale)); }
+  .reader-title { font-size: calc(1.125rem * var(--reader-scale)); }
 
+  html:has(body.sheet-open) { overflow: hidden; scrollbar-gutter: auto; }
   body.sheet-open { overflow: hidden; }
 
   /* App Shell */
@@ -163,7 +164,7 @@
     flex-direction: column;
     align-items: center;
     gap: 4px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     color: var(--text-muted);
     background: transparent;
@@ -270,7 +271,7 @@
     gap: 4px;
     padding: 3px 9px;
     border-radius: 10px;
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 600;
     max-width: 100%;
     white-space: normal;
@@ -324,14 +325,14 @@
     border: none;
     background: transparent;
     color: var(--text-subtle);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     position: relative;
     transition: color 0.15s;
   }
   @media (max-width: 400px) {
-    .nav-tab { font-size: 9px; gap: 2px; padding: 5px 2px; }
+    .nav-tab { font-size: 10.5px; gap: 2px; padding: 5px 2px; }
     .nav-tab .nav-pill { width: 34px; height: 24px; }
     .nav-tab .nav-pill svg { width: 15px; height: 15px; }
     .nav-tab > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -358,7 +359,7 @@
     border-radius: 999px;
     background: var(--danger);
     color: #fff;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     display: flex;
     align-items: center;
@@ -373,26 +374,43 @@
     backdrop-filter: blur(3px);
     z-index: 60;
     display: none;
-    align-items: flex-end;
-    justify-content: center;
+    align-items: stretch;
+    justify-content: stretch;
+    padding: 0;
   }
   .sheet-backdrop.open { display: flex; }
   @media (min-width: 768px) {
-    .sheet-backdrop { align-items: center; padding: 24px; }
+    .sheet-backdrop { align-items: stretch; padding: 0; }
   }
   .sheet-panel {
     width: 100%;
-    max-width: 760px;
-    max-height: 92dvh;
+    max-width: none;
+    height: 100dvh;
+    max-height: 100dvh;
     background: var(--surface);
-    border-radius: 22px 22px 0 0;
-    border: 1px solid var(--border);
-    box-shadow: var(--shadow-lg);
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
     display: flex;
     flex-direction: column;
     overflow: hidden;
     padding-bottom: var(--safe-bottom);
     animation: sheetUp 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  #confirmModal {
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  #confirmModal .sheet-panel {
+    width: 100%;
+    max-width: 420px;
+    height: auto;
+    max-height: 90dvh;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-lg);
+    padding-bottom: 0;
   }
   .sheet-scroll {
     overflow-y: auto;
@@ -402,7 +420,7 @@
     min-height: 0;
   }
   @media (min-width: 768px) {
-    .sheet-panel { border-radius: 22px; max-height: 86dvh; padding-bottom: 0; }
+    .sheet-panel { border-radius: 0; max-height: 100dvh; padding-bottom: 0; }
   }
   .detail-action-btn {
     display: flex;
@@ -415,7 +433,7 @@
     border: 1px solid var(--border);
     background: var(--surface-2);
     color: var(--text);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     transition: background 0.15s, border-color 0.15s, color 0.15s;
@@ -449,12 +467,7 @@
     to { transform: translateY(0); opacity: 1; }
   }
   .sheet-handle {
-    width: 40px;
-    height: 4px;
-    border-radius: 999px;
-    background: var(--border);
-    margin: 10px auto 4px;
-    flex-shrink: 0;
+    display: none;
   }
   @media (min-width: 768px) { .sheet-handle { display: none; } }
 
@@ -523,21 +536,40 @@
     to { opacity: 1; transform: translateY(0); }
   }
 
-  /* Search input styling */
+  .search-hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    box-shadow: var(--shadow-md);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  @media (min-width: 640px) {
+    .search-hero { padding: 16px; }
+  }
   .search-box {
     display: flex;
     align-items: center;
     gap: 8px;
     background: var(--surface-2);
     border: 1.5px solid var(--border);
-    border-radius: 14px;
-    padding: 4px 10px;
+    border-radius: 999px;
+    padding: 4px 6px 4px 12px;
     transition: border-color 0.16s, background 0.16s, box-shadow 0.16s;
+  }
+  html[dir="rtl"] .search-box {
+    padding: 4px 14px 4px 6px;
+  }
+  .search-box-inline {
+    border-radius: 14px;
+    padding: 3px 10px;
   }
   .search-box:focus-within {
     border-color: var(--primary);
     background: var(--surface);
-    box-shadow: 0 0 0 3px var(--primary-soft);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 16%, transparent);
   }
   .search-input {
     flex: 1;
@@ -545,12 +577,75 @@
     border: none;
     background: transparent;
     color: var(--text);
-    font-size: 16px;
+    font-size: 15px;
     padding: 8px 4px;
     outline: none;
     font-family: var(--font-ar), var(--font-ui);
+    line-height: 1.5;
   }
-  .search-input::placeholder { color: var(--text-subtle); font-size: 14px; }
+  .search-input::placeholder { color: var(--text-subtle); font-size: 13.5px; font-family: var(--font-ui); }
+  .search-submit-btn {
+    height: 38px;
+    padding: 0 18px;
+    border-radius: 999px;
+    border: none;
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+  }
+  .search-submit-btn:hover { background: var(--primary-hover); box-shadow: var(--shadow-sm); }
+  .search-submit-btn:active { transform: scale(0.97); }
+  .kbd-hint {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 5px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    background: var(--surface);
+    color: var(--text-subtle);
+    border: 1px solid var(--border);
+  }
+  @media (min-width: 768px) {
+    .kbd-hint { display: inline-flex; }
+  }
+  .icon-btn-outlined {
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .icon-btn-outlined:hover {
+    border-color: var(--primary);
+    background: var(--surface-2);
+  }
+  .field-select {
+    min-height: 40px;
+    padding: 6px 12px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 13.5px;
+    font-weight: 500;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .field-select:focus {
+    border-color: var(--primary);
+    background: var(--surface);
+  }
 
   .tab-view { display: none; }
   .tab-view.active { display: block; }
@@ -603,7 +698,7 @@
     justify-content: center;
     font-weight: 700;
     color: #fff;
-    font-size: 1.35rem;
+    font-size: 1.25rem;
     line-height: 1;
     background: linear-gradient(135deg, #047857, #0d9488);
     box-shadow: var(--shadow-sm);
@@ -618,7 +713,7 @@
     height: 20px;
     padding: 0 6px;
     border-radius: 999px;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     color: #fff;
     display: inline-flex;
@@ -690,11 +785,11 @@
     .rail-logo { width: 42px; height: 42px; border-radius: 13px; }
     .rail-brand-text { display: flex; flex-direction: column; min-width: 0; }
     .rail-brand-text strong { font-size: 1.08rem; line-height: 1.4; color: var(--text); }
-    .rail-brand-text span { font-size: 10.5px; line-height: 1.4; color: var(--text-subtle); letter-spacing: 0.01em; }
+    .rail-brand-text span { font-size: 12px; line-height: 1.4; color: var(--text-subtle); letter-spacing: 0.01em; }
     .rail-section-label {
       display: block;
       padding: 6px 10px 6px;
-      font-size: 10.5px;
+      font-size: 12px;
       font-weight: 700;
       letter-spacing: 0.08em;
       color: var(--text-subtle);
@@ -739,8 +834,8 @@
       flex-shrink: 0;
     }
     .rail-status div { display: flex; flex-direction: column; min-width: 0; }
-    .rail-status strong { font-size: 11.5px; color: var(--text); line-height: 1.5; }
-    .rail-status span { font-size: 10px; color: var(--text-subtle); line-height: 1.4; }
+    .rail-status strong { font-size: 12px; color: var(--text); line-height: 1.5; }
+    .rail-status span { font-size: 12px; color: var(--text-subtle); line-height: 1.4; }
     .rail-help {
       width: 100%;
       height: auto;
@@ -762,7 +857,7 @@
     }
     .topbar-inner { max-width: 1280px; margin-inline: auto; gap: 16px; }
     .top-bar h1 { font-size: 1.12rem; }
-    .top-bar p { font-size: 11.5px; }
+    .top-bar p { font-size: 12px; }
     .topbar-tools {
       gap: 6px;
       padding: 4px;
@@ -784,16 +879,6 @@
 
     .tab-view { padding: 26px 32px 48px !important; }
     .main-wrap { gap: 0; }
-    #searchPanel {
-      padding: 18px;
-      border-radius: calc(var(--radius) + 2px);
-      box-shadow: var(--shadow-md);
-      border-color: color-mix(in srgb, var(--border) 80%, var(--primary));
-    }
-    #searchPanel .search-box { padding: 5px 14px; border-radius: 14px; }
-    #searchPanel .search-input { font-size: 15px; padding: 9px 6px; }
-    #searchPanel .search-box > button[onclick="executeSearch(true)"] { padding: 10px 24px; border-radius: 11px; font-size: 13px; }
-    #btnOpenFilters { width: 48px !important; height: 48px !important; border-radius: 14px; }
     #recentHistoryStrip { flex-wrap: wrap; overflow: visible; row-gap: 6px; }
     #recentHistoryChips { flex-wrap: wrap; }
     #recentHistoryStrip .chip { background: var(--surface-2); border-color: transparent; }
@@ -807,7 +892,7 @@
       display: flex;
       flex-direction: column;
     }
-    #resultsList > article .reader-title { font-size: calc(1.2rem * var(--reader-scale)); line-height: 1.55; }
+    #resultsList > article .reader-title { font-size: calc(1.125rem * var(--reader-scale)); line-height: 1.55; }
     #resultsList > article:hover { transform: translateY(-2px); }
     #resultsList > article .icon-btn {
       background: transparent;
@@ -819,8 +904,8 @@
 
     .card { border-radius: calc(var(--radius) + 1px); }
     #tab-explore .card, #tab-compare .card, #tab-tools .card { box-shadow: var(--shadow-sm); }
-    .sheet-panel { max-width: 880px; }
-    .sheet-backdrop { padding: 32px; }
+    .sheet-panel { max-width: none; }
+    .sheet-backdrop { padding: 0; }
 
     /* Slim, modern desktop scrollbars */
     html { scrollbar-gutter: stable; }
@@ -871,7 +956,7 @@
   /* Sahih Muslim Module */
   .hadith-ar {
     font-family: var(--font-ar);
-    font-size: calc(1.08rem * var(--reader-scale));
+    font-size: calc(1.06rem * var(--reader-scale));
     line-height: 2.05;
     direction: rtl;
     text-align: right;
@@ -908,10 +993,10 @@
   .chain-pill.unmapped:hover { border-color: var(--border); background: var(--surface-3); color: var(--text-subtle); }
   .chain-pill.prophet { cursor: default; border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700; }
   .chain-pill.prophet:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
-  .chain-sep { color: var(--text-subtle); font-size: 11px; line-height: 1; user-select: none; }
+  .chain-sep { color: var(--text-subtle); font-size: 12px; line-height: 1; user-select: none; }
   .chain-wrap.compact { gap: 3px; }
-  .chain-wrap.compact .chain-pill { padding: 3px 7px; font-size: 11.5px; border-radius: 8px; }
-  .chain-wrap.compact .chain-sep { font-size: 10px; }
+  .chain-wrap.compact .chain-pill { padding: 3px 7px; font-size: 12px; border-radius: 8px; }
+  .chain-wrap.compact .chain-sep { font-size: 12px; }
   .sm-focus-flash { animation: smFlash 1.8s ease-out; }
   @keyframes smFlash {
     0% { box-shadow: 0 0 0 3px var(--primary); border-color: var(--primary); }
@@ -949,8 +1034,196 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
+  }
+
+  .tab-view.active {
+    animation: viewFade 0.16s cubic-bezier(0.2, 0, 0, 1);
+  }
+  @keyframes viewFade {
+    from { opacity: 0; transform: translateY(3px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .top-bar {
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    will-change: transform, opacity;
+  }
+  .sheet-panel {
+    position: relative;
+  }
+  .sheet-header {
+    position: relative;
+    z-index: 12;
+    flex-shrink: 0;
+    background: var(--surface);
+    will-change: margin-top, opacity;
+  }
+  .top-bar.scrolled {
+    box-shadow: var(--shadow-md);
+  }
+  .theme-cycle-btn {
+    display: inline-flex;
+  }
+  .theme-group {
+    display: none;
+  }
+  @media (min-width: 640px) {
+    .theme-group { display: inline-flex; }
+    .theme-cycle-btn { display: none; }
+    select { font-size: 13.5px !important; }
+  }
+  #resultsList > article,
+  #raList > article,
+  #bkList > article,
+  #smHadithList > article {
+    content-visibility: auto;
+    contain-intrinsic-size: 168px;
+  }
+  .badge,
+  .rail-count,
+  .nav-badge,
+  #kpiTotal, #kpiStructured, #kpiUsd, #kpiMartyrs,
+  #smKpiHadiths, #smKpiBooks, #smKpiSanads, #smKpiNarrators,
+  #toolDbCount, #toolSynCount, #toolDictCount,
+  #resultCountText, #searchTimingBadge, #raResultsSummary, #bkResultsSummary, #smResultsSummary {
+    font-variant-numeric: tabular-nums;
+  }
+  .bk-switcher {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .bk-switcher .chip {
+    border-color: transparent;
+    background: transparent;
+    min-height: 32px;
+    padding: 5px 14px;
+  }
+  .bk-switcher .chip:hover {
+    background: var(--surface);
+    color: var(--text);
+  }
+  .bk-switcher .chip.active {
+    background: var(--surface);
+    color: var(--primary);
+    border-color: var(--border);
+    box-shadow: var(--shadow-sm);
+  }
+  .op-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 28px;
+    padding: 3px 9px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease, transform 0.1s ease;
+  }
+  .op-chip:hover {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary-text);
+  }
+  .op-chip:active {
+    transform: scale(0.95);
+  }
+  .op-chip small {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-subtle);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .op-chip:hover small {
+    color: var(--primary-text);
+  }
+  .lifespan-bar-track {
+    position: relative;
+    height: 9px;
+    border-radius: 999px;
+    background: var(--surface-3);
+    overflow: hidden;
+  }
+  .lifespan-bar-seg {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-radius: 999px;
+    min-width: 6px;
+  }
+  .kv-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+    font-size: 12.5px;
+  }
+  .kv-row:last-child {
+    border-bottom: none;
+  }
+  .kv-row dt {
+    color: var(--text-subtle);
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+  .kv-row dd {
+    color: var(--text);
+    font-weight: 600;
+    text-align: end;
+    min-width: 0;
+    word-break: break-word;
+  }
+  .spotlight-surface {
+    background: linear-gradient(135deg, var(--primary-soft) 0%, var(--surface) 68%);
+    border-color: color-mix(in srgb, var(--primary) 30%, var(--border));
+  }
+  [data-theme="night"] .spotlight-surface {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.14) 0%, var(--surface) 70%);
+  }
+  .regex-keycap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 9px;
+    background: var(--primary);
+    color: #ffffff;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 16px;
+    font-weight: 700;
+    box-shadow: 0 2px 0 color-mix(in srgb, var(--primary) 55%, #000);
+  }
+  .kpi-num {
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  @media (max-width: 420px) {
+    .nav-tab { font-size: 10.5px; gap: 2px; padding: 4px 1px; }
+    .nav-tab .nav-pill { width: 34px; height: 24px; }
+    .nav-tab .nav-pill svg { width: 15px; height: 15px; }
+    .nav-tab > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 </style>
 </head>
@@ -1022,9 +1295,9 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
             <h1 class="font-ar font-bold text-base sm:text-lg leading-tight truncate" style="color: var(--text);">رجال الحدیث</h1>
-            <span id="dbStatusBadge" class="badge badge-nowrap badge-emerald text-[10px] sm:text-[11px]">Loading...</span>
+            <span id="dbStatusBadge" class="badge badge-nowrap badge-emerald text-xs sm:text-xs">Loading...</span>
           </div>
-          <p class="hidden sm:block text-[11px] truncate" style="color: var(--text-subtle);" data-i18n="app_subtitle">Rijal al-Hadith &amp; Asma al-Rijal Research Studio</p>
+          <p class="hidden sm:block text-xs truncate" style="color: var(--text-subtle);" data-i18n="app_subtitle">Rijal al-Hadith &amp; Asma al-Rijal Research Studio</p>
         </div>
       </div>
 
@@ -1033,7 +1306,10 @@
         <button class="icon-btn" id="btnLangToggle" onclick="toggleLanguage()" title="Switch Urdu / English UI">
           <span class="text-xs font-bold" id="langBadge">EN</span>
         </button>
-        <div class="theme-group">
+        <button type="button" class="icon-btn theme-cycle-btn" id="themeCycleBtn" onclick="cycleTheme()" title="Switch Theme" aria-label="Switch Theme">
+          <i data-lucide="palette" class="w-4 h-4"></i>
+        </button>
+        <div class="theme-group" role="group" aria-label="Color theme">
           <button class="icon-btn" id="themeBtnDaylight" onclick="setTheme('daylight')" title="Emerald Daylight Theme">
             <i data-lucide="sun" class="w-4 h-4"></i>
           </button>
@@ -1094,69 +1370,73 @@
     <!-- ==================== TAB 1: SEARCH ==================== -->
     <main id="tab-search" class="tab-view active px-3 pt-3 pb-4">
       <div class="max-w-7xl mx-auto space-y-3">
-        <!-- Sticky Search Card -->
-        <section id="searchPanel" class="card p-2.5 sm:p-3.5 space-y-2.5">
-          <div class="flex items-center gap-1.5 sm:gap-2">
+        <section id="searchPanel" class="search-hero" aria-label="Narrator search">
+          <div class="flex items-center gap-2">
             <div class="search-box flex-1 min-w-0">
               <i data-lucide="search" class="hidden sm:block w-4 h-4 shrink-0" style="color: var(--primary);"></i>
               <input type="text" id="txt" class="search-input" dir="auto" autocomplete="off"
+                     aria-label="Search narrators"
                      placeholder="راوی، صحابی، کنیت یا شہر تلاش کریں..."
                      oninput="onSearchInput()" onkeydown="if(event.key==='Enter'){executeSearch(true);}">
-              <button id="btnClearSearch" class="hidden p-1.5 rounded-lg hover:bg-black/5 cursor-pointer shrink-0" style="color: var(--text-subtle);" onclick="clearSearch()" title="Clear / صاف کریں">
+              <span class="kbd-hint" aria-hidden="true">/</span>
+              <button type="button" id="btnClearSearch" class="hidden icon-btn w-8 h-8" onclick="clearSearch()" title="Clear / صاف کریں">
                 <i data-lucide="x" class="w-4 h-4"></i>
               </button>
-              <button class="px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white cursor-pointer shrink-0 transition active:scale-95" style="background: var(--primary);" onclick="executeSearch(true)" data-i18n="btn_search">تلاش</button>
+              <button type="button" class="search-submit-btn" onclick="executeSearch(true)">
+                <span data-i18n="btn_search">تلاش</span>
+              </button>
             </div>
-            <button id="btnOpenFilters" class="icon-btn relative shrink-0" style="width:42px;height:42px;" onclick="openFilterSheet()" title="Advanced Filters / فلٹرز">
-              <i data-lucide="sliders" class="w-4 h-4"></i>
-              <span id="activeFilterDot" class="hidden absolute -top-1 -end-1 w-4 h-4 rounded-full text-[10px] font-bold text-white flex items-center justify-center" style="background: var(--accent);">0</span>
+            <button type="button" id="btnOpenFilters" class="icon-btn icon-btn-outlined relative w-11 h-11 shrink-0" onclick="openFilterSheet()" title="Advanced Filters / فلٹرز" aria-label="Advanced Filters">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+              <span id="activeFilterDot" class="hidden absolute -top-1 -end-1 min-w-[18px] h-[18px] px-1 rounded-full text-xs font-bold text-white flex items-center justify-center tabular-nums" style="background: var(--accent);">0</span>
             </button>
           </div>
 
-          <!-- Row 1: Search Mode Toggles -->
-          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-            <button id="optIgnoreDiacritics" class="chip active text-xs py-1.5 px-2.5" onclick="toggleSearchOpt('ignoreDiacritics')" title="اعراب اور حروف کے فرق کو نظرانداز کریں">
-              <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
-              <span data-i18n="opt_diacritics">اعراب نظرانداز</span>
-            </button>
-            <button id="optIgnoreOrder" class="chip active text-xs py-1.5 px-2.5" onclick="toggleSearchOpt('ignoreOrder')" title="الفاظ کی ترتیب کے بغیر تلاش (AND search)">
-              <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
-              <span data-i18n="opt_order">ترتیب آزاد</span>
-            </button>
-            <button id="optSynonyms" class="chip text-xs py-1.5 px-2.5" onclick="toggleSearchOpt('synonyms')" title="مترادف الفاظ (fatawa.js)">
-              <i data-lucide="git-branch" class="w-3.5 h-3.5"></i>
-              <span data-i18n="opt_synonyms">مترادف الفاظ</span>
-            </button>
-            <button id="optEngDict" class="chip text-xs py-1.5 px-2.5" onclick="toggleSearchOpt('engDict')" title="انگریزی سے اردو لغت (eng_ur_db.js)">
-              <i data-lucide="languages" class="w-3.5 h-3.5"></i>
-              <span data-i18n="opt_engdict">انگریزی→اردو</span>
-            </button>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+              <button type="button" id="optIgnoreDiacritics" class="chip active" onclick="toggleSearchOpt('ignoreDiacritics')" title="اعراب اور حروف کے فرق کو نظرانداز کریں">
+                <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                <span data-i18n="opt_diacritics">اعراب نظرانداز</span>
+              </button>
+              <button type="button" id="optIgnoreOrder" class="chip active" onclick="toggleSearchOpt('ignoreOrder')" title="الفاظ کی ترتیب کے بغیر تلاش (AND search)">
+                <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+                <span data-i18n="opt_order">ترتیب آزاد</span>
+              </button>
+              <button type="button" id="optSynonyms" class="chip" onclick="toggleSearchOpt('synonyms')" title="مترادف الفاظ (fatawa.js)">
+                <i data-lucide="git-branch" class="w-3.5 h-3.5"></i>
+                <span data-i18n="opt_synonyms">مترادف الفاظ</span>
+              </button>
+              <button type="button" id="optEngDict" class="chip" onclick="toggleSearchOpt('engDict')" title="انگریزی سے اردو لغت (eng_ur_db.js)">
+                <i data-lucide="languages" class="w-3.5 h-3.5"></i>
+                <span data-i18n="opt_engdict">انگریزی→اردو</span>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5" role="toolbar" aria-label="Regex operators">
+              <span class="text-xs font-semibold uppercase tracking-wide shrink-0 me-0.5" style="color: var(--text-subtle);">Ops</span>
+              <button type="button" class="op-chip" onclick="insertOperator('۔')" title="Any characters (.*)"><span>۔</span><small>.*</small></button>
+              <button type="button" class="op-chip" onclick="insertOperator('،')" title="One or more chars (.+)"><span>،</span><small>.+</small></button>
+              <button type="button" class="op-chip" onclick="insertOperator('/')" title="Logical OR"><span>/</span><small>OR</small></button>
+              <button type="button" class="op-chip" onclick="insertOperator('&')" title="Phrase OR"><span>&amp;</span><small>&amp;</small></button>
+              <button type="button" class="op-chip" onclick="insertOperator('\'')" title="Optional char (.?)"><span>'</span><small>.?</small></button>
+              <button type="button" class="op-chip" onclick="insertOperator('٪')" title="Exact word boundary"><span>٪</span><small>exact</small></button>
+              <button type="button" class="icon-btn w-7 h-7" onclick="openHelpModal()" title="Regex Guide" aria-label="Regex Guide">
+                <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
           </div>
 
-          <!-- Row 2: Dedicated 1-Tap Mobile Regex Operator Bar (Always Visible!) -->
-          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
-            <span class="text-[11px] font-bold shrink-0" style="color: var(--text-subtle);">Regex:</span>
-            <button class="chip chip-soft font-mono text-xs py-1 px-2.5" onclick="insertOperator('۔')" title="کوئی بھی حروف (0 یا زیادہ) — .*">۔</button>
-            <button class="chip chip-soft font-mono text-xs py-1 px-2.5" onclick="insertOperator('،')" title="کم از کم ایک حرف — .+">،</button>
-            <button class="chip chip-soft font-mono text-xs py-1 px-2.5" onclick="insertOperator('/')" title="لفظ یا دوسرا لفظ — OR">/</button>
-            <button class="chip chip-soft font-mono text-xs py-1 px-2.5" onclick="insertOperator('&')" title="پورا جملہ یا دوسرا جملہ — &amp;">&amp;</button>
-            <button class="chip chip-soft font-mono text-xs py-1 px-2.5" onclick="insertOperator('\'')" title="ایک حرف یا کوئی نہیں — .?">'</button>
-            <button class="chip chip-soft font-mono text-xs py-1 px-2.5" onclick="insertOperator('٪')" title="مکمل لفظ — Exact Word">٪</button>
-            <button class="chip chip-soft text-xs py-1 px-2" onclick="openHelpModal()" title="Regex Guide">
-              <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
-            </button>
-          </div>
-
-          <!-- Secondary Filter (Refine Within Results) — Clean stacking on Mobile, inline on Tablet/Desktop -->
-          <div id="secondaryFilterRow" class="hidden pt-2 border-t flex flex-col sm:flex-row items-stretch sm:items-center gap-2" style="border-color: var(--border);">
-            <div class="search-box flex-1 min-w-0" style="padding: 2px 8px;">
+          <div id="secondaryFilterRow" class="hidden pt-2.5 border-t flex flex-col sm:flex-row items-stretch sm:items-center gap-2" style="border-color: var(--border);">
+            <div class="search-box search-box-inline flex-1 min-w-0">
               <i data-lucide="filter" class="w-4 h-4 shrink-0" style="color: var(--accent);"></i>
-              <input type="text" id="txtR" class="search-input" style="font-size: 14px; padding: 6px 4px;" dir="auto"
+              <input type="text" id="txtR" class="search-input text-sm py-1.5" dir="auto"
                      placeholder="نتائج کے اندر مزید فلٹر کریں..."
                      oninput="onSecondaryFilterInput()">
-              <button id="btnClearSecondary" class="hidden p-1 text-xs cursor-pointer" style="color: var(--text-subtle);" onclick="clearSecondaryFilter()">✕</button>
+              <button type="button" id="btnClearSecondary" class="hidden icon-btn w-7 h-7" onclick="clearSecondaryFilter()" title="Clear filter">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
             </div>
-            <select id="sortSelect" onchange="applySortAndRender()" class="w-full sm:w-auto max-w-full px-3 py-2.5 rounded-xl text-xs font-semibold border cursor-pointer outline-none" style="background: var(--surface-2); border-color: var(--border); color: var(--text);">
+            <select id="sortSelect" onchange="applySortAndRender()" class="field-select w-full sm:w-auto">
               <option value="relevance">ترتیب: اصل نام پہلے (Main Name First)</option>
               <option value="shortest">مختصر پہلے (Shortest)</option>
               <option value="death_asc">وفات: قدیم سے جدید (AH ↑)</option>
@@ -1165,9 +1445,11 @@
             </select>
           </div>
 
-          <!-- Quick Recent Searches Strip -->
-          <div id="recentHistoryStrip" class="hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
-            <span class="text-[11px] font-semibold shrink-0" style="color: var(--text-subtle);" data-i18n="recent_label">حالیہ:</span>
+          <div id="recentHistoryStrip" class="hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1 border-t" style="border-color: color-mix(in srgb, var(--border) 60%, transparent);">
+            <span class="text-xs font-semibold shrink-0 flex items-center gap-1" style="color: var(--text-subtle);">
+              <i data-lucide="history" class="w-3.5 h-3.5"></i>
+              <span data-i18n="recent_label">حالیہ:</span>
+            </span>
             <div id="recentHistoryChips" class="flex items-center gap-1.5"></div>
           </div>
         </section>
@@ -1179,7 +1461,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 px-1">
           <div class="flex items-center gap-2">
             <span id="resultCountText" class="text-xs sm:text-sm font-bold" style="color: var(--text);">Ready</span>
-            <span id="searchTimingBadge" class="hidden text-[11px] px-2 py-0.5 rounded-full" style="background: var(--surface-2); color: var(--text-subtle);"></span>
+            <span id="searchTimingBadge" class="hidden text-xs px-2 py-0.5 rounded-full" style="background: var(--surface-2); color: var(--text-subtle);"></span>
           </div>
           <div class="flex items-center gap-2">
             <button id="btnRandomize" class="chip chip-soft text-xs py-1 px-2.5" onclick="showRandomNarrators()">
@@ -1208,9 +1490,9 @@
     <!-- ==================== TAB 2: SAHIH MUSLIM ==================== -->
     <section id="tab-muslim" class="tab-view px-3 pt-3 pb-4">
       <div class="max-w-7xl mx-auto space-y-3">
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-          <button class="chip text-xs" data-bkswitch="books" onclick="switchTab('books')"><i data-lucide="library" class="w-3.5 h-3.5"></i> صحیح ستہ / تمام کتب</button>
-          <button class="chip text-xs" data-bkswitch="muslim" onclick="switchTab('muslim')"><i data-lucide="book-open" class="w-3.5 h-3.5"></i> صحیح مسلم (تفصیلی)</button>
+        <div class="bk-switcher no-scrollbar">
+          <button type="button" class="chip text-xs" data-bkswitch="books" onclick="switchTab('books')"><i data-lucide="library" class="w-3.5 h-3.5"></i> صحیح ستہ / تمام کتب</button>
+          <button type="button" class="chip text-xs" data-bkswitch="muslim" onclick="switchTab('muslim')"><i data-lucide="book-open" class="w-3.5 h-3.5"></i> صحیح مسلم (تفصیلی)</button>
         </div>
         <div class="card p-3.5 sm:p-4 space-y-3" style="border-inline-start: 4px solid var(--primary);">
           <div class="flex flex-wrap items-start justify-between gap-2">
@@ -1241,7 +1523,7 @@
             <div id="smLoadProgressWrap" class="w-full hidden space-y-1 mt-1">
               <div class="progress-row"><span>ڈیٹا ڈاؤن لوڈ</span><span id="smLoadPercent">0%</span></div>
               <div class="progress-track"><div id="smLoadProgressBar" class="progress-fill"></div></div>
-              <div id="smLoadDetail" class="text-[10px]" style="color: var(--text-subtle);"></div>
+              <div id="smLoadDetail" class="text-xs" style="color: var(--text-subtle);"></div>
             </div>
           </div>
 
@@ -1263,7 +1545,7 @@
             </div>
             <div id="smNarratorFilterBar" class="hidden flex-wrap items-center gap-2 p-2.5 rounded-xl text-xs" style="background: var(--accent-soft); color: var(--accent);"></div>
             <div id="smSectionsWrap" class="space-y-1.5">
-              <div class="text-[11px] font-bold" style="color: var(--text-subtle);" data-i18n="muslim_sections">ابواب (Sections)</div>
+              <div class="text-xs font-bold" style="color: var(--text-subtle);" data-i18n="muslim_sections">ابواب (Sections)</div>
               <div id="smSectionsList" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
             </div>
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs" style="color: var(--text-subtle);">
@@ -1301,7 +1583,7 @@
               <p class="text-xs mt-1 leading-relaxed" style="color: var(--text-subtle);" data-i18n="rijal_desc">
                 34,109 عربی راوی پروفائلز، 180,868 جرح و تعدیل کے اقوال (حوالہ جات کے ساتھ)، ابن حجر و ذہبی کے رتبے، طبقات، اساتذہ و شاگرد، اور 58 کتبِ حدیث کی اسانید میں مقامات۔
               </p>
-              <div class="mt-2 p-2.5 rounded-xl text-[11px] leading-relaxed" style="background: var(--surface-2); color: var(--text-muted);">
+              <div class="mt-2 p-2.5 rounded-xl text-xs leading-relaxed" style="background: var(--surface-2); color: var(--text-muted);">
                 <b style="color: var(--accent);">عربی ماخذ (islamicurdubooks):</b> 34,109 پروفائلز — 5 بلا نام، لہٰذا فہرست میں <b>34,104</b>۔
                 یہ ایپ کا پرانا <b style="color: var(--primary);">اردو</b> انسائیکلوپیڈیا نہیں؛ وہ <b>data.AM</b> میں ہے: <b>33,017</b> اندراجات (25,250 منظم + 7,767 أسد الغابة)۔
                 دونوں الگ ماخذ ہیں اور اپنی جگہ مکمل ہیں۔
@@ -1322,7 +1604,7 @@
             <div id="raLoadProgressWrap" class="w-full hidden space-y-1 mt-1">
               <div class="progress-row"><span id="raLoadPhase">پروفائلز</span><span id="raLoadPercent">0%</span></div>
               <div class="progress-track"><div id="raLoadProgressBar" class="progress-fill" style="background: var(--accent);"></div></div>
-              <div id="raLoadDetail" class="text-[10px]" style="color: var(--text-subtle);"></div>
+              <div id="raLoadDetail" class="text-xs" style="color: var(--text-subtle);"></div>
             </div>
           </div>
 
@@ -1395,9 +1677,9 @@
     <!-- ==================== TAB: HADITH BOOKS (SAHIH SITTA) ==================== -->
     <section id="tab-books" class="tab-view px-3 pt-3 pb-4">
       <div class="max-w-7xl mx-auto space-y-3">
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-          <button class="chip text-xs" data-bkswitch="books" onclick="switchTab('books')"><i data-lucide="library" class="w-3.5 h-3.5"></i> صحیح ستہ / تمام کتب</button>
-          <button class="chip text-xs" data-bkswitch="muslim" onclick="switchTab('muslim')"><i data-lucide="book-open" class="w-3.5 h-3.5"></i> صحیح مسلم (تفصیلی)</button>
+        <div class="bk-switcher no-scrollbar">
+          <button type="button" class="chip text-xs" data-bkswitch="books" onclick="switchTab('books')"><i data-lucide="library" class="w-3.5 h-3.5"></i> صحیح ستہ / تمام کتب</button>
+          <button type="button" class="chip text-xs" data-bkswitch="muslim" onclick="switchTab('muslim')"><i data-lucide="book-open" class="w-3.5 h-3.5"></i> صحیح مسلم (تفصیلی)</button>
         </div>
         <div class="card p-3.5 sm:p-4 space-y-3" style="border-inline-start: 4px solid var(--primary);">
           <div class="flex flex-wrap items-start justify-between gap-2">
@@ -1429,7 +1711,7 @@
             <div id="bkLoadProgressWrap" class="w-full hidden space-y-1 mt-1">
               <div class="progress-row"><span id="bkLoadPhase">کتاب</span><span id="bkLoadPercent">0%</span></div>
               <div class="progress-track"><div id="bkLoadProgressBar" class="progress-fill"></div></div>
-              <div id="bkLoadDetail" class="text-[10px]" style="color: var(--text-subtle);"></div>
+              <div id="bkLoadDetail" class="text-xs" style="color: var(--text-subtle);"></div>
             </div>
           </div>
 
@@ -1448,11 +1730,11 @@
                       class="w-full px-3 py-2.5 rounded-xl border outline-none text-sm font-semibold"
                       style="background: var(--surface-2); border-color: var(--border); color: var(--text);"></select>
             </div>
-            <p class="text-[11px] leading-relaxed" style="color: var(--text-subtle);" data-i18n="books_optional_note">
+            <p class="text-xs leading-relaxed" style="color: var(--text-subtle);" data-i18n="books_optional_note">
               بنیادی کتب (صحیح ستہ) پہلے سے شامل ہیں۔ فہرست میں ⬇ والی کتب پہلے سے ڈاؤن لوڈ نہیں ہوتیں — صرف اُسی وقت لوڈ ہوتی ہیں جب آپ اُنہیں منتخب کریں۔
             </p>
             <div class="space-y-1.5">
-              <div class="text-[11px] font-bold" style="color: var(--text-subtle);" data-i18n="books_chapters">ابواب (Chapters)</div>
+              <div class="text-xs font-bold" style="color: var(--text-subtle);" data-i18n="books_chapters">ابواب (Chapters)</div>
               <div id="bkChapterList" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
             </div>
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs" style="color: var(--text-subtle);">
@@ -1511,31 +1793,31 @@
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <div class="p-3 rounded-xl" style="background: var(--surface-2);">
-              <div class="text-[11px] font-semibold" style="color: var(--text-subtle);" data-i18n="sm_kpi_hadiths">احادیث</div>
+              <div class="text-xs font-semibold" style="color: var(--text-subtle);" data-i18n="sm_kpi_hadiths">احادیث</div>
               <div id="smKpiHadiths" class="text-xl font-bold mt-0.5" style="color: var(--primary);">…</div>
             </div>
             <div class="p-3 rounded-xl" style="background: var(--surface-2);">
-              <div class="text-[11px] font-semibold" style="color: var(--text-subtle);" data-i18n="sm_kpi_books">کتب</div>
+              <div class="text-xs font-semibold" style="color: var(--text-subtle);" data-i18n="sm_kpi_books">کتب</div>
               <div id="smKpiBooks" class="text-xl font-bold mt-0.5" style="color: var(--text);">…</div>
             </div>
             <div class="p-3 rounded-xl" style="background: var(--surface-2);">
-              <div class="text-[11px] font-semibold" style="color: var(--text-subtle);" data-i18n="sm_kpi_sanads">اسانید</div>
+              <div class="text-xs font-semibold" style="color: var(--text-subtle);" data-i18n="sm_kpi_sanads">اسانید</div>
               <div id="smKpiSanads" class="text-xl font-bold mt-0.5" style="color: var(--accent);">…</div>
             </div>
             <div class="p-3 rounded-xl" style="background: var(--surface-2);">
-              <div class="text-[11px] font-semibold" style="color: var(--text-subtle);" data-i18n="sm_kpi_narrators">راویان</div>
+              <div class="text-xs font-semibold" style="color: var(--text-subtle);" data-i18n="sm_kpi_narrators">راویان</div>
               <div id="smKpiNarrators" class="text-xl font-bold mt-0.5" style="color: var(--primary);">…</div>
             </div>
           </div>
-          <div id="smKpiSub" class="text-[11px]" style="color: var(--text-subtle);"></div>
+          <div id="smKpiSub" class="text-xs" style="color: var(--text-subtle);"></div>
           <div id="smTopNarratorsWrap" class="hidden space-y-1.5">
-            <div class="text-[11px] font-bold" style="color: var(--text-subtle);">اکثر روایت کرنے والے راوی (Top Narrators in Sahih Muslim)</div>
+            <div class="text-xs font-bold" style="color: var(--text-subtle);">اکثر روایت کرنے والے راوی (Top Narrators in Sahih Muslim)</div>
             <div id="smTopNarrators" class="flex flex-wrap gap-1.5"></div>
           </div>
         </div>
 
         <!-- Daily / Featured Narrator Spotlight -->
-        <div class="card p-4" style="border-inline-start: 4px solid var(--primary);">
+        <div class="card spotlight-surface p-4" style="border-inline-start: 4px solid var(--primary);">
           <div class="flex items-center justify-between gap-2 mb-2">
             <span class="badge badge-emerald"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i> <span data-i18n="spotlight_title">راویِ خصوصی (Narrator Spotlight)</span></span>
             <button class="chip chip-soft text-xs py-1" onclick="renderSpotlight(true)">
@@ -1554,35 +1836,35 @@
           <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
             <button class="card card-interactive p-3 text-start" onclick="runQuickCollection('khulafa')">
               <div class="font-ar font-bold text-base" style="color: var(--primary);">خلفائے راشدین و عشرہ مبشرہ</div>
-              <div class="text-[11px] mt-0.5" style="color: var(--text-subtle);">Early Companions</div>
+              <div class="text-xs mt-0.5" style="color: var(--text-subtle);">Early Companions</div>
             </button>
             <button class="card card-interactive p-3 text-start" onclick="runQuickCollection('mothers')">
               <div class="font-ar font-bold text-base" style="color: var(--primary);">امہات المؤمنین</div>
-              <div class="text-[11px] mt-0.5" style="color: var(--text-subtle);">Mothers of the Believers</div>
+              <div class="text-xs mt-0.5" style="color: var(--text-subtle);">Mothers of the Believers</div>
             </button>
             <button class="card card-interactive p-3 text-start" onclick="runQuickCollection('martyrs')">
               <div class="font-ar font-bold text-base" style="color: var(--danger);">شہداء (Martyrs)</div>
-              <div class="text-[11px] mt-0.5" style="color: var(--text-subtle);">کیسے-شہید-</div>
+              <div class="text-xs mt-0.5" style="color: var(--text-subtle);">Martyrs (Shuhada)</div>
             </button>
             <button class="card card-interactive p-3 text-start" onclick="runQuickCollection('women')">
               <div class="font-ar font-bold text-base" style="color: var(--accent);">خواتین راویات</div>
-              <div class="text-[11px] mt-0.5" style="color: var(--text-subtle);">Female Narrators (بنت / أم)</div>
+              <div class="text-xs mt-0.5" style="color: var(--text-subtle);">Female Narrators (بنت / أم)</div>
             </button>
             <button class="card card-interactive p-3 text-start" onclick="runQuickCollection('usd')">
               <div class="font-ar font-bold text-base" style="color: var(--accent);">أسد الغابة</div>
-              <div class="text-[11px] mt-0.5" style="color: var(--text-subtle);">Sahabah Biographies (ب د ع س)</div>
+              <div class="text-xs mt-0.5" style="color: var(--text-subtle);">Sahabah Biographies (ب د ع س)</div>
             </button>
             <button class="card card-interactive p-3 text-start" onclick="runQuickCollection('city', 'Medina')">
               <div class="font-ar font-bold text-base">اہلِ مدینہ</div>
-              <div class="text-[11px] mt-0.5" style="color: var(--text-subtle);">Madinah Scholars</div>
+              <div class="text-xs mt-0.5" style="color: var(--text-subtle);">Madinah Scholars</div>
             </button>
             <button class="card card-interactive p-3 text-start" onclick="runQuickCollection('city', 'Kufa')">
               <div class="font-ar font-bold text-base">اہلِ کوفہ</div>
-              <div class="text-[11px] mt-0.5" style="color: var(--text-subtle);">Kufa Narrators</div>
+              <div class="text-xs mt-0.5" style="color: var(--text-subtle);">Kufa Narrators</div>
             </button>
             <button class="card card-interactive p-3 text-start" onclick="runQuickCollection('city', 'Basra')">
               <div class="font-ar font-bold text-base">اہلِ بصرہ</div>
-              <div class="text-[11px] mt-0.5" style="color: var(--text-subtle);">Basra Narrators</div>
+              <div class="text-xs mt-0.5" style="color: var(--text-subtle);">Basra Narrators</div>
             </button>
           </div>
         </div>
@@ -1796,10 +2078,10 @@
 </nav>
 
 <!-- ==================== BOTTOM SHEET: ADVANCED FILTERS ==================== -->
-<div id="filterSheet" class="sheet-backdrop" onclick="if(event.target===this)closeSheet('filterSheet')">
+<div id="filterSheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Advanced Filters" onclick="if(event.target===this)closeSheet('filterSheet')">
   <div class="sheet-panel">
     <div class="sheet-handle"></div>
-    <div class="px-4 py-3 border-b flex items-center justify-between" style="border-color: var(--border);">
+    <div class="sheet-header px-4 py-3 border-b flex items-center justify-between" style="border-color: var(--border);">
       <h3 class="font-bold text-base flex items-center gap-2">
         <i data-lucide="sliders" class="w-4 h-4" style="color: var(--primary);"></i>
         <span data-i18n="filter_title">ایڈوانس فلٹرز (Advanced Filters)</span>
@@ -1872,13 +2154,16 @@
 </div>
 
 <!-- ==================== BOTTOM SHEET / RICH DIALOG: NARRATOR DETAIL ==================== -->
-<div id="detailSheet" class="sheet-backdrop" onclick="if(event.target===this)closeSheet('detailSheet')">
+<div id="detailSheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Narrator Detail" onclick="if(event.target===this)closeSheet('detailSheet')">
   <div class="sheet-panel">
     <div class="sheet-handle"></div>
-    <div class="px-4 py-3 border-b flex items-center justify-between gap-2" style="border-color: var(--border);">
-      <div class="flex items-center gap-1.5 flex-wrap min-w-0">
-        <span id="detailTypeBadge" class="badge badge-nowrap badge-emerald">Narrator</span>
-        <span id="detailEraBadge" class="badge badge-nowrap badge-slate hidden"></span>
+    <div class="sheet-header px-4 py-3 border-b flex items-center justify-between gap-2 shrink-0" style="border-color: var(--border); background: var(--surface);">
+      <div class="flex flex-col gap-1 min-w-0 flex-1">
+        <h2 id="detailHeaderName" class="font-ar font-bold text-base sm:text-lg leading-tight truncate" style="color: var(--text);"></h2>
+        <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+          <span id="detailTypeBadge" class="badge badge-nowrap badge-emerald">Narrator</span>
+          <span id="detailEraBadge" class="badge badge-nowrap badge-slate hidden"></span>
+        </div>
       </div>
       <button class="icon-btn shrink-0" onclick="closeSheet('detailSheet')" title="Close"><i data-lucide="x" class="w-4 h-4"></i></button>
     </div>
@@ -1887,10 +2172,10 @@
 </div>
 
 <!-- ==================== BOTTOM SHEET: HADITH READER ==================== -->
-<div id="bookSheet" class="sheet-backdrop" onclick="if(event.target===this)closeSheet('bookSheet')">
+<div id="bookSheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Hadith Reader" onclick="if(event.target===this)closeSheet('bookSheet')">
   <div class="sheet-panel">
     <div class="sheet-handle"></div>
-    <div class="px-4 py-3 border-b flex items-center justify-between gap-2" style="border-color: var(--border);">
+    <div class="sheet-header px-4 py-3 border-b flex items-center justify-between gap-2" style="border-color: var(--border);">
       <div class="flex items-center gap-1.5 flex-wrap min-w-0">
         <span id="bkDetailBook" class="badge badge-nowrap badge-emerald">کتاب</span>
         <span id="bkDetailNum" class="badge badge-nowrap badge-slate"></span>
@@ -1908,13 +2193,16 @@
 </div>
 
 <!-- ==================== BOTTOM SHEET: ARABIC RIJAL PROFILE ==================== -->
-<div id="rijalSheet" class="sheet-backdrop" onclick="if(event.target===this)closeSheet('rijalSheet')">
+<div id="rijalSheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Arabic Rijal Profile" onclick="if(event.target===this)closeSheet('rijalSheet')">
   <div class="sheet-panel">
     <div class="sheet-handle"></div>
-    <div class="px-4 py-3 border-b flex items-center justify-between gap-2" style="border-color: var(--border);">
-      <div class="flex items-center gap-1.5 flex-wrap min-w-0">
-        <span class="badge badge-nowrap badge-emerald" data-i18n="rijal_badge">عربی راوی</span>
-        <span id="raDetailEraBadge" class="badge badge-nowrap badge-slate hidden"></span>
+    <div class="sheet-header px-4 py-3 border-b flex items-center justify-between gap-2 shrink-0" style="border-color: var(--border); background: var(--surface);">
+      <div class="flex flex-col gap-1 min-w-0 flex-1">
+        <h2 id="raDetailHeaderName" class="font-ar font-bold text-base sm:text-lg leading-tight truncate" style="color: var(--text);"></h2>
+        <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+          <span class="badge badge-nowrap badge-emerald" data-i18n="rijal_badge">عربی راوی</span>
+          <span id="raDetailEraBadge" class="badge badge-nowrap badge-slate hidden"></span>
+        </div>
       </div>
       <button class="icon-btn shrink-0" onclick="closeSheet('rijalSheet')" title="Close"><i data-lucide="x" class="w-4 h-4"></i></button>
     </div>
@@ -1928,7 +2216,7 @@
 </button>
 
 <!-- ==================== MODAL: CONFIRMATION ==================== -->
-<div id="confirmModal" class="sheet-backdrop" onclick="if(event.target===this)closeConfirm(false)">
+<div id="confirmModal" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Confirm Action" onclick="if(event.target===this)closeConfirm(false)">
   <div class="sheet-panel" style="max-width: 420px;">
     <div class="sheet-handle"></div>
     <div class="p-5 space-y-4">
@@ -2450,7 +2738,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     const isDocDb = total > 0 && state.records[0].type === 'doc';
     const badge = document.getElementById('dbStatusBadge');
     badge.textContent = total.toLocaleString() + (isDocDb ? ' مستند' : (state.isFullDb ? ' راوی' : ' Preview'));
-    badge.className = 'badge text-[11px] ' + (state.isFullDb || isDocDb ? 'badge-emerald' : 'badge-amber');
+    badge.className = 'badge text-xs ' + (state.isFullDb || isDocDb ? 'badge-emerald' : 'badge-amber');
 
     document.getElementById('toolDbSource').textContent = state.dbSourceName;
     document.getElementById('toolDbCount').textContent = total.toLocaleString();
@@ -3185,6 +3473,12 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
       typeBadge.className = 'badge badge-emerald';
     }
 
+    const detailHeaderName = document.getElementById('detailHeaderName');
+    if (detailHeaderName) {
+      detailHeaderName.textContent = rec.arName || 'راوی';
+      detailHeaderName.title = rec.arName || '';
+    }
+
     const eraBadge = document.getElementById('detailEraBadge');
     if (rec.deathYearAH !== null) {
       const century = Math.max(1, Math.ceil(rec.deathYearAH / 100));
@@ -3197,7 +3491,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     const noteVal = state.notes[rec.key] || '';
     let bodyHtml = `
       <div class="p-3.5 sm:p-4 rounded-2xl space-y-1.5" style="background: var(--surface-2);">
-        <h2 class="font-ar font-bold text-xl sm:text-2xl leading-snug break-words" style="color: var(--text);">${escHtml(rec.arName)}</h2>
+        <h2 class="font-ar font-bold text-lg sm:text-xl leading-snug break-words" style="color: var(--text);">${escHtml(rec.arName)}</h2>
         ${rec.enName ? `<div class="text-xs sm:text-sm font-medium break-words" dir="ltr" style="color: var(--text-muted); text-align: start;">${escHtml(rec.enName)}</div>` : ''}
         ${rec.kunyah ? `<div class="pt-1"><span class="badge badge-emerald">کنیت (Kunyah): ${escHtml(rec.kunyah)}</span></div>` : ''}
       </div>
@@ -3229,7 +3523,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
         for (const c of chronoItems) {
           bodyHtml += `
             <div class="card p-3">
-              <div class="text-[11px] font-bold flex items-center gap-1.5 mb-1" style="color: var(--text-subtle);">
+              <div class="text-xs font-bold flex items-center gap-1.5 mb-1" style="color: var(--text-subtle);">
                 <i data-lucide="${c.icon}" class="w-3.5 h-3.5" style="color: var(--primary);"></i> ${c.label}
               </div>
               <div class="text-sm font-semibold" dir="auto">${escHtml(c.val)}</div>
@@ -3238,7 +3532,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
         if (rec.cities.length) {
           bodyHtml += `
             <div class="card p-3 sm:col-span-2">
-              <div class="text-[11px] font-bold flex items-center gap-1.5 mb-1.5" style="color: var(--text-subtle);">
+              <div class="text-xs font-bold flex items-center gap-1.5 mb-1.5" style="color: var(--text-subtle);">
                 <i data-lucide="map-pin" class="w-3.5 h-3.5" style="color: var(--accent);"></i> قیام و علمی مراکز (Cities of Residence — tap to filter)
               </div>
               <div class="flex flex-wrap gap-1.5">
@@ -3266,7 +3560,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
             </div>
             ${famFields.map(f => `
               <div>
-                <div class="text-[11px] font-bold mb-1" style="color: var(--text-subtle);">${f.label}</div>
+                <div class="text-xs font-bold mb-1" style="color: var(--text-subtle);">${f.label}</div>
                 ${renderClickableNames(f.val)}
               </div>`).join('')}
           </div>`;
@@ -3306,7 +3600,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
           <label for="detailNoteInput" class="text-xs font-bold flex items-center gap-1.5" style="color: var(--text-subtle);">
             <i data-lucide="notebook-pen" class="w-4 h-4" style="color: var(--primary);"></i> ذاتی تحقیقی نوٹ (Personal Research Note)
           </label>
-          <span id="noteSavedIndicator" class="text-[11px] font-semibold hidden" style="color: var(--primary);">✓ Saved</span>
+          <span id="noteSavedIndicator" class="text-xs font-semibold hidden" style="color: var(--primary);">✓ Saved</span>
         </div>
         <textarea id="detailNoteInput" rows="2" dir="auto"
           class="w-full p-2.5 rounded-xl border text-sm outline-none"
@@ -3491,7 +3785,6 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
       return;
     }
 
-    // Compute Pairwise Chronological Overlap (Mu'asarah) & Shared Cities
     if (recs.length >= 2) {
       let analysisRows = '';
       for (let i = 0; i < recs.length; i++) {
@@ -3500,6 +3793,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
           const sharedCities = a.cities.filter(c => b.cities.some(c2 => normalizeArabicUrdu(c2) === normalizeArabicUrdu(c)));
           let chronoVerdict = 'تاریخی ڈیٹا نامکمل (Dates unavailable)';
           let badgeClass = 'badge-slate';
+          let timelineHtml = '';
           if (a.deathYearAH !== null && b.deathYearAH !== null) {
             const aStart = a.birthYearAH !== null ? a.birthYearAH : (a.deathYearAH - 65);
             const bStart = b.birthYearAH !== null ? b.birthYearAH : (b.deathYearAH - 65);
@@ -3507,26 +3801,44 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
             const overlapEnd = Math.min(a.deathYearAH, b.deathYearAH);
             if (overlapEnd >= overlapStart) {
               const yrs = overlapEnd - overlapStart;
-              chronoVerdict = `معاصرت ممکن (Contemporary Overlap: ~${yrs} yrs)`;
+              chronoVerdict = `معاصرت ممکن (~${yrs} yrs overlap)`;
               badgeClass = 'badge-emerald';
             } else {
               const gap = overlapStart - overlapEnd;
-              chronoVerdict = `عدم معاصرت (Gap: ~${gap} yrs between lifespans)`;
+              chronoVerdict = `عدم معاصرت (~${gap} yrs gap)`;
               badgeClass = 'badge-red';
             }
+            const minY = Math.min(aStart, bStart);
+            const maxY = Math.max(a.deathYearAH, b.deathYearAH);
+            const span = Math.max(1, maxY - minY);
+            const aLeft = ((aStart - minY) / span) * 100;
+            const aWidth = Math.max(3, ((a.deathYearAH - aStart) / span) * 100);
+            const bLeft = ((bStart - minY) / span) * 100;
+            const bWidth = Math.max(3, ((b.deathYearAH - bStart) / span) * 100);
+            timelineHtml = `
+              <div class="space-y-1.5 pt-2" dir="ltr">
+                <div class="flex items-center justify-between text-xs tabular-nums" style="color: var(--text-subtle);">
+                  <span>${minY} AH</span><span>${maxY} AH</span>
+                </div>
+                <div class="lifespan-bar-track"><div class="lifespan-bar-seg" style="left:${aLeft.toFixed(1)}%;width:${aWidth.toFixed(1)}%;background:var(--primary);"></div></div>
+                <div class="lifespan-bar-track"><div class="lifespan-bar-seg" style="left:${bLeft.toFixed(1)}%;width:${bWidth.toFixed(1)}%;background:var(--accent);"></div></div>
+              </div>`;
           }
           analysisRows += `
-            <div class="p-3 rounded-xl flex flex-wrap items-center justify-between gap-2" style="background: var(--surface-2);">
-              <div class="font-ar font-bold text-sm">${escHtml(a.arName)} <span style="color:var(--text-subtle);">↔</span> ${escHtml(b.arName)}</div>
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="badge ${badgeClass}">${chronoVerdict}</span>
-                ${sharedCities.length ? `<span class="badge badge-amber">مشترکہ شہر: ${escHtml(sharedCities.join(', '))}</span>` : ''}
+            <div class="p-3 rounded-xl space-y-2" style="background: var(--surface-2);">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="font-ar font-bold text-sm">${escHtml(a.arName)} <span style="color:var(--text-subtle);">↔</span> ${escHtml(b.arName)}</div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="badge ${badgeClass}">${chronoVerdict}</span>
+                  ${sharedCities.length ? `<span class="badge badge-amber">مشترکہ شہر: ${escHtml(sharedCities.join(', '))}</span>` : ''}
+                </div>
               </div>
+              ${timelineHtml}
             </div>`;
         }
       }
       muCard.innerHTML = `
-        <div class="text-xs font-bold mb-2 flex items-center gap-1.5" style="color: var(--primary);">
+        <div class="text-xs font-bold mb-2.5 flex items-center gap-1.5" style="color: var(--primary);">
           <i data-lucide="shield-check" class="w-4 h-4"></i> تجزیۂ معاصرت و امکانِ لقاء (Chronological &amp; City Overlap)
         </div>
         <div class="space-y-2">${analysisRows}</div>`;
@@ -3538,20 +3850,20 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     grid.innerHTML = recs.map(r => `
       <div class="card p-4 space-y-2.5 flex flex-col">
         <div class="flex items-start justify-between gap-2">
-          <div>
-            <h3 class="font-ar font-bold text-lg cursor-pointer hover:underline" style="color: var(--primary);" onclick="openNarratorDetail(${r.idx})">${escHtml(r.arName)}</h3>
-            <div class="text-xs" style="color: var(--text-subtle);">${escHtml(r.enName || '')}</div>
+          <div class="min-w-0">
+            <h3 class="font-ar font-bold text-lg cursor-pointer hover:underline leading-snug" style="color: var(--primary);" onclick="openNarratorDetail(${r.idx})">${escHtml(r.arName)}</h3>
+            <div class="text-xs truncate" dir="ltr" style="color: var(--text-subtle); text-align: start;">${escHtml(r.enName || '')}</div>
           </div>
-          <button class="icon-btn" style="width:30px;height:30px;" onclick="toggleCompareByIdx(${r.idx})" title="Remove">✕</button>
+          <button type="button" class="icon-btn shrink-0" style="width:32px;height:32px;" onclick="toggleCompareByIdx(${r.idx})" title="Remove" aria-label="Remove"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
-        <div class="space-y-1.5 text-xs border-t pt-2.5" style="border-color: var(--border);">
-          <div><strong>کنیت:</strong> ${escHtml(r.kunyah || '—')}</div>
-          <div><strong>ولادت:</strong> ${escHtml(r.birth || '—')}</div>
-          <div><strong>وفات:</strong> ${escHtml(r.death || '—')}</div>
-          <div><strong>قیام:</strong> ${escHtml(r.residence || '—')}</div>
-          <div><strong>والد:</strong> ${escHtml(r.father || '—')}</div>
-          <div><strong>نوعیت وفات:</strong> ${r.manner === 'martyr' ? 'شہید' : r.manner === 'natural' ? 'طبعی وفات' : '—'}</div>
-        </div>
+        <dl class="border-t pt-1" style="border-color: var(--border);">
+          <div class="kv-row"><dt>کنیت</dt><dd class="font-ar">${escHtml(r.kunyah || '—')}</dd></div>
+          <div class="kv-row"><dt>ولادت</dt><dd>${escHtml(r.birth || '—')}</dd></div>
+          <div class="kv-row"><dt>وفات</dt><dd>${escHtml(r.death || '—')}</dd></div>
+          <div class="kv-row"><dt>قیام</dt><dd>${escHtml(r.residence || '—')}</dd></div>
+          <div class="kv-row"><dt>والد</dt><dd class="font-ar">${escHtml(r.father || '—')}</dd></div>
+          <div class="kv-row"><dt>نوعیت وفات</dt><dd>${r.manner === 'martyr' ? '<span class="badge badge-red">شہید</span>' : r.manner === 'natural' ? '<span class="badge badge-emerald">طبعی وفات</span>' : '—'}</dd></div>
+        </dl>
       </div>`).join('');
     lucide.createIcons();
   }
@@ -3729,6 +4041,12 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     const ctx = document.getElementById('centuryChart');
     if (ctx && window.Chart) {
       if (state.centuryChart) state.centuryChart.destroy();
+      const isDark = state.theme === 'night';
+      const tickColor = isDark ? '#cbd5e1' : '#334155';
+      const gridColor = isDark ? 'rgba(148,163,184,0.14)' : 'rgba(148,163,184,0.22)';
+      const barColors = isDark
+        ? ['#34d399', '#2dd4bf', '#f59e0b', '#94a3b8']
+        : ['#047857', '#0d9488', '#d97706', '#64748b'];
       state.centuryChart = new Chart(ctx, {
         type: 'bar',
         data: {
@@ -3736,8 +4054,9 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
           datasets: [{
             label: 'Narrators',
             data: Object.values(centuries),
-            backgroundColor: ['#047857', '#0d9488', '#d97706', '#64748b'],
-            borderRadius: 8
+            backgroundColor: barColors,
+            borderRadius: 9,
+            maxBarThickness: 54
           }]
         },
         options: {
@@ -3745,8 +4064,8 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
           maintainAspectRatio: false,
           plugins: { legend: { display: false } },
           scales: {
-            y: { beginAtZero: true, grid: { color: 'rgba(148,163,184,0.18)' } },
-            x: { grid: { display: false } }
+            y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor } },
+            x: { grid: { display: false }, ticks: { color: tickColor, font: { weight: 600 } } }
           }
         }
       });
@@ -4497,7 +4816,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     const relChips = rels.map(r => {
       const b = r[0], num = r[1], g = r[2] || '', tk = r[4];
       const name = books[String(b)] || (smT('کتاب', 'Book') + ' ' + b);
-      return `<button type="button" class="chip text-[11px] py-0.5" onclick="raOpenHadith(${b}, '${escHtml(String(num))}')" title="${escHtml(g)}">
+      return `<button type="button" class="chip text-xs py-0.5" onclick="raOpenHadith(${b}, '${escHtml(String(num))}')" title="${escHtml(g)}">
         <span>${escHtml(name)} #${escHtml(String(num))}</span>
         ${tk ? '<span class="badge badge-slate">تخریج</span>' : ''}
       </button>`;
@@ -4505,7 +4824,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     return `
       <div class="p-3 rounded-xl space-y-2 border" style="background: var(--surface); border-color: var(--border);">
         <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-[11px] font-bold flex items-center gap-1" style="color: var(--primary);">
+          <span class="text-xs font-bold flex items-center gap-1" style="color: var(--primary);">
             <i data-lucide="file-text" class="w-3.5 h-3.5"></i> ${smT('اضافی معلومات (ماخذ)', 'Source enrichment')}
           </span>
           ${grading ? `<span class="badge badge-emerald badge-nowrap">${escHtml(grading.length > 50 ? grading.slice(0, 50) + '…' : grading)}</span>` : ''}
@@ -4514,7 +4833,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
         ${ur.length ? `<details class="rounded-lg p-2" style="background: var(--surface-2);">
           <summary class="cursor-pointer text-xs font-bold" style="color: var(--primary);">اردو ترجمہ (${ur.length})</summary>
           <div class="mt-2 space-y-2">${ur.map(t => `<div class="space-y-1">
-            ${t[0] ? `<div class="text-[10px]" style="color: var(--text-subtle);">${escHtml(t[0])}</div>` : ''}
+            ${t[0] ? `<div class="text-xs" style="color: var(--text-subtle);">${escHtml(t[0])}</div>` : ''}
             <div class="text-xs leading-relaxed" dir="auto">${escHtml(t[1])}</div>
           </div>`).join('')}</div>
         </details>` : ''}
@@ -4523,7 +4842,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
           <div class="mt-2 text-xs font-ar leading-loose" dir="auto">${escHtml(takhreej)}</div>
         </details>` : ''}
         ${relChips ? `<div class="space-y-1">
-          <div class="text-[10px] font-bold" style="color: var(--text-subtle);">کراس ریفرنسز</div>
+          <div class="text-xs font-bold" style="color: var(--text-subtle);">کراس ریفرنسز</div>
           <div class="flex flex-wrap gap-1">${relChips}</div>
         </div>` : ''}
       </div>`;
@@ -4545,7 +4864,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     const chainsHtml = chains.length
       ? chains.map((chain, si) => `
           <div class="flex flex-wrap sm:flex-nowrap items-start gap-1.5">
-            <span class="badge badge-slate badge-nowrap text-[10px] mt-0.5">${smT('سند', 'Sanad')} ${si + 1}</span>
+            <span class="badge badge-slate badge-nowrap text-xs mt-0.5">${smT('سند', 'Sanad')} ${si + 1}</span>
             <div class="flex-1 min-w-0">${buildMuslimChainPills(chain)}</div>
           </div>`).join('')
       : `<div class="text-xs" style="color: var(--text-subtle);">${smT('اس حدیث کی سند دستیاب نہیں', 'No sanad available')}</div>`;
@@ -4572,7 +4891,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
         </div>
         ${smExtraHtml(hi)}
         <div class="p-3 rounded-xl space-y-2 border" style="background: var(--surface); border-color: var(--border);">
-          <div class="text-[11px] font-bold flex items-center gap-1.5" style="color: var(--primary);">
+          <div class="text-xs font-bold flex items-center gap-1.5" style="color: var(--primary);">
             <i data-lucide="git-branch" class="w-3.5 h-3.5"></i>
             <span>${smT('اسناد (Narrator chains) — راوی پر کلک کر کے تفصیل دیکھیں', 'Isnad chains — click any narrator for details')}</span>
           </div>
@@ -4938,7 +5257,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
               <span class="badge badge-slate">${smT('کتاب', 'Book')} ${ch}: ${escHtml(bookLabel)}</span>
               ${sec ? `<span class="badge badge-amber" title="${escHtml(sec)}">${escHtml(sec.length > 55 ? sec.slice(0, 55) + '…' : sec)}</span>` : ''}
             </div>
-            <button type="button" class="chip chip-soft text-[11px] py-1" onclick="openMuslimHadith(${a.h})">
+            <button type="button" class="chip chip-soft text-xs py-1" onclick="openMuslimHadith(${a.h})">
               <i data-lucide="book-open" class="w-3 h-3"></i> ${smT('حدیث کھولیں', 'Open Hadith')}
             </button>
           </div>
@@ -4959,7 +5278,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
         </div>
         <div class="space-y-2">${rows}</div>
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-[11px]" style="color: var(--text-subtle);">${appearanceList.length > MAX_SHOW
+          <span class="text-xs" style="color: var(--text-subtle);">${appearanceList.length > MAX_SHOW
             ? smT(`پہلی ${Math.min(preview.length, MAX_SHOW)} احادیث دکھائی گئی ہیں (کل ${uniqueHadiths} احادیث، ${appearanceList.length} اسانید)`, `Showing first ${preview.length} of ${uniqueHadiths} hadiths (${appearanceList.length} sanad appearances)`)
             : smT('تمام اسانید دکھائی گئی ہیں', 'All sanad appearances shown')}</span>
           <button type="button" class="chip chip-soft text-xs" onclick="openMuslimForNarrator(${nids[0]})">
@@ -5272,7 +5591,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
       <div class="flex items-start justify-between gap-2">
         <div class="min-w-0">
           <h3 class="font-ar font-bold text-base leading-snug break-words">${escHtml(raName(row))}</h3>
-          <div class="text-[11px] mt-1 flex flex-wrap items-center gap-1" style="color: var(--text-subtle);">${metaBits}</div>
+          <div class="text-xs mt-1 flex flex-wrap items-center gap-1" style="color: var(--text-subtle);">${metaBits}</div>
         </div>
         <i data-lucide="chevron-${document.documentElement.dir === 'ltr' ? 'right' : 'left'}" class="w-4 h-4 shrink-0 mt-0.5" style="color: var(--text-subtle);"></i>
       </div>
@@ -5438,6 +5757,13 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     rijalArState.activeRid = row[RA_ID];
     const body = document.getElementById('raDetailBody');
     if (!body) return;
+    const raHeaderName = document.getElementById('raDetailHeaderName');
+    if (raHeaderName) {
+      const nm = raName(row);
+      raHeaderName.textContent = nm;
+      raHeaderName.title = nm;
+    }
+
     const eraBadge = document.getElementById('raDetailEraBadge');
     if (eraBadge) {
       if (row[RA_YEAR]) {
@@ -5459,8 +5785,8 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     ];
     const kpiHtml = kpis.map(([n, label, isText]) => `
       <div class="card p-2.5 text-center">
-        <div class="${isText ? 'text-[11px] font-bold leading-tight' : 'text-lg font-extrabold'}" style="color: var(--primary);">${isText ? escHtml(String(n).slice(0, 18)) : Number(n || 0).toLocaleString()}</div>
-        <div class="text-[10px] font-semibold leading-tight" style="color: var(--text-subtle);">${label}</div>
+        <div class="${isText ? 'text-xs font-bold leading-tight' : 'text-lg font-extrabold'}" style="color: var(--primary);">${isText ? escHtml(String(n).slice(0, 18)) : Number(n || 0).toLocaleString()}</div>
+        <div class="text-xs font-semibold leading-tight" style="color: var(--text-subtle);">${label}</div>
       </div>`).join('');
 
     const infoRows = [
@@ -5471,7 +5797,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
 
     body.innerHTML = `
       <div class="p-3.5 sm:p-4 rounded-2xl space-y-1.5" style="background: var(--surface-2);">
-        <h2 class="font-ar font-bold text-xl sm:text-2xl leading-snug break-words">${escHtml(raName(row))}</h2>
+        <h2 class="font-ar font-bold text-lg sm:text-xl leading-snug break-words">${escHtml(raName(row))}</h2>
         ${row[RA_FULL] && row[RA_FULL] !== row[RA_NAME] ? `<div class="font-ar text-sm leading-relaxed" style="color: var(--text-muted);">${escHtml(row[RA_FULL])}</div>` : ''}
         <div class="flex flex-wrap gap-1 pt-1">
           ${ranks.map(([who, txt]) => `<span class="badge badge-amber" title="${escHtml(who)}">${escHtml(who)}: ${escHtml(txt)}</span>`).join('')}
@@ -5521,7 +5847,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     return `<div class="p-3 rounded-xl space-y-1.5" style="background: var(--surface-2);">
       <div class="progress-row"><span>${escHtml(label)}</span><span id="${prefix}Pct">0%</span></div>
       <div class="progress-track"><div id="${prefix}Bar" class="progress-fill" style="width:0%;"></div></div>
-      <div id="${prefix}Det" class="text-[10px]" dir="ltr" style="text-align:end;color:var(--text-subtle);"></div>
+      <div id="${prefix}Det" class="text-xs" dir="ltr" style="text-align:end;color:var(--text-subtle);"></div>
     </div>`;
   }
 
@@ -5569,7 +5895,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
           <div class="p-2 rounded-lg" style="background: var(--surface);">
             ${q[1] ? `<span class="badge badge-emerald mb-1">${escHtml(q[1])}</span>` : ''}
             <div class="font-ar text-sm leading-loose" dir="auto">${escHtml(q[2] || '')}</div>
-            ${q[3] ? `<div class="text-[10px] mt-1" style="color: var(--text-subtle);">${escHtml(q[3])}</div>` : ''}
+            ${q[3] ? `<div class="text-xs mt-1" style="color: var(--text-subtle);">${escHtml(q[3])}</div>` : ''}
           </div>`).join('')}</div>
       </details>`;
     }
@@ -5589,7 +5915,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
         </div>
         ${arr.length ? `<div class="flex flex-wrap gap-1">${arr.map(e => {
           const known = rijalArState.byId.has(e[0]);
-          return `<button class="chip chip-soft text-[11px] ${known ? '' : 'opacity-70'}" onclick="${known ? `openRijalArDetail(${e[0]})` : `showToast('اس راوی کی تفصیلی پروفائل دستیاب نہیں')`}">
+          return `<button class="chip chip-soft text-xs ${known ? '' : 'opacity-70'}" onclick="${known ? `openRijalArDetail(${e[0]})` : `showToast('اس راوی کی تفصیلی پروفائل دستیاب نہیں')`}">
             <span class="font-ar">${escHtml(e[1] || ('#' + e[0]))}</span></button>`;
         }).join('')}</div>` : `<div class="text-xs" style="color: var(--text-subtle);">${emptyLabel}</div>`}
       </div>`;
@@ -5614,7 +5940,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
       <div class="text-xs font-bold flex items-center gap-1.5" style="color: var(--primary);">
         <i data-lucide="library" class="w-4 h-4"></i> اسانید میں مقامات — ${list.length.toLocaleString()} احادیث، ${bookIds.length} کتب
       </div>
-      <div class="text-[10px]" style="color: var(--text-subtle);">نمبر پر کلک کر کے حدیث ایپ کے اندر پڑھیں۔ جو کتاب پہلے سے محفوظ نہ ہو گی وہ پہلی بار کھولنے پر خودبخود ڈاؤن لوڈ ہو جائے گی؛ نہ ہو سکے تو اصل ماخذ پر کھلے گی۔</div>`;
+      <div class="text-xs" style="color: var(--text-subtle);">نمبر پر کلک کر کے حدیث ایپ کے اندر پڑھیں۔ جو کتاب پہلے سے محفوظ نہ ہو گی وہ پہلی بار کھولنے پر خودبخود ڈاؤن لوڈ ہو جائے گی؛ نہ ہو سکے تو اصل ماخذ پر کھلے گی۔</div>`;
     for (const b of bookIds) {
       const book = rijalArState.bookById.get(b) || [b, '', 'کتاب ' + b, ''];
       const nums = byBook.get(b);
@@ -5625,8 +5951,8 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
           <span class="badge badge-emerald">${nums.length.toLocaleString()}</span>
         </summary>
         <div class="mt-2 flex flex-wrap gap-1">
-          ${preview.map(n => `<button class="chip text-[11px]" onclick="raOpenHadith(${b}, '${escHtml(String(n)).replace(/'/g, '&#39;')}')" title="islamicurdubooks.com">${escHtml(String(n))}</button>`).join('')}
-          ${nums.length > preview.length ? `<span class="text-[10px] self-center" style="color: var(--text-subtle);">+${(nums.length - preview.length).toLocaleString()} مزید</span>` : ''}
+          ${preview.map(n => `<button class="chip text-xs" onclick="raOpenHadith(${b}, '${escHtml(String(n)).replace(/'/g, '&#39;')}')" title="islamicurdubooks.com">${escHtml(String(n))}</button>`).join('')}
+          ${nums.length > preview.length ? `<span class="text-xs self-center" style="color: var(--text-subtle);">+${(nums.length - preview.length).toLocaleString()} مزید</span>` : ''}
         </div>
       </details>`;
     }
@@ -5998,7 +6324,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     if (!arr.length) return '';
     const show = arr.slice(0, max || 5);
     let html = show.map(n =>
-      `<button class="chip text-[10px] py-0.5" onclick="event.stopPropagation(); openRijalArById(${n.id})" title="${escHtml(n.name || '')}">
+      `<button class="chip text-xs py-0.5" onclick="event.stopPropagation(); openRijalArById(${n.id})" title="${escHtml(n.name || '')}">
         <span class="font-ar">${escHtml((n.name || '').length > 26 ? n.name.slice(0, 26) + '…' : (n.name || '#' + n.id))}</span>
       </button>`).join('');
     if (arr.length > show.length) {
@@ -6020,7 +6346,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
             <span class="badge badge-emerald badge-nowrap">#${escHtml(String(h.num))}</span>
             ${grade}
           </div>
-          ${bab ? `<div class="text-[11px] mt-1 leading-snug" style="color: var(--text-subtle);">${escHtml(bab)}</div>` : ''}
+          ${bab ? `<div class="text-xs mt-1 leading-snug" style="color: var(--text-subtle);">${escHtml(bab)}</div>` : ''}
         </div>
         <i data-lucide="maximize-2" class="w-4 h-4 shrink-0 mt-0.5" style="color: var(--text-subtle);"></i>
       </div>
@@ -6156,13 +6482,13 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     body.innerHTML = `
       <div class="p-3.5 rounded-2xl space-y-2" style="background: var(--surface-2);">
         ${(h.bab_ur || h.bab_ar) ? `<div class="text-xs font-bold" style="color: var(--primary);">${escHtml(h.bab_ur || h.bab_ar)}</div>` : ''}
-        ${(h.ch_ur || h.ch_ar) ? `<div class="text-[11px]" style="color: var(--text-subtle);">${escHtml(h.ch_ur || h.ch_ar)}</div>` : ''}
+        ${(h.ch_ur || h.ch_ar) ? `<div class="text-xs" style="color: var(--text-subtle);">${escHtml(h.ch_ur || h.ch_ar)}</div>` : ''}
         ${ar ? `<div class="font-ar reader-text leading-loose" dir="auto" style="color: var(--text);">${escHtml(ar)}</div>` : `<div class="text-xs" style="color: var(--text-subtle);">متن اس ماخذ میں خالی ہے — صرف اسناد دستیاب ہیں۔</div>`}
       </div>
       ${urList.length ? `<div class="card p-3.5 space-y-2">
         <div class="text-xs font-bold flex items-center gap-1.5" style="color: var(--primary);"><i data-lucide="languages" class="w-4 h-4"></i> اردو ترجمہ (${urList.length})</div>
         ${urList.map(t => `<div class="space-y-1">
-          ${t.tr ? `<div class="text-[10px]" style="color: var(--text-subtle);">${escHtml(t.tr)}</div>` : ''}
+          ${t.tr ? `<div class="text-xs" style="color: var(--text-subtle);">${escHtml(t.tr)}</div>` : ''}
           <div class="text-sm leading-relaxed" dir="auto">${escHtml(t.x || '')}</div>
         </div>`).join('')}
       </div>` : ''}
@@ -6180,11 +6506,11 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
       </div>` : ''}
       ${(h.narrs || []).length ? `<div class="card p-3.5 space-y-2">
         <div class="text-xs font-bold flex items-center gap-1.5" style="color: var(--primary);"><i data-lucide="users" class="w-4 h-4"></i> اسناد کے راوی (${h.narrs.length}) — پروفائل کے لیے کلک کریں</div>
-        <div class="flex flex-wrap gap-1">${h.narrs.map(n => `<button class="chip chip-soft text-[11px]" onclick="openRijalArById(${n.id})"><span class="font-ar">${escHtml(n.name || ('#' + n.id))}</span></button>`).join('')}</div>
+        <div class="flex flex-wrap gap-1">${h.narrs.map(n => `<button class="chip chip-soft text-xs" onclick="openRijalArById(${n.id})"><span class="font-ar">${escHtml(n.name || ('#' + n.id))}</span></button>`).join('')}</div>
       </div>` : ''}
       <div class="flex flex-wrap items-center justify-between gap-2">
         <a class="chip chip-soft text-xs" href="${escHtml(h.src || '#')}" target="_blank" rel="noopener noreferrer"><i data-lucide="external-link" class="w-3.5 h-3.5"></i> اصل صفحہ</a>
-        <span class="text-[10px]" style="color: var(--text-subtle);">${escHtml(bmeta.author_ar || '')}</span>
+        <span class="text-xs" style="color: var(--text-subtle);">${escHtml(bmeta.author_ar || '')}</span>
       </div>
     `;
     openSheet('bookSheet');
@@ -6266,11 +6592,15 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
   };
 
   window.openSheet = function(id) {
-    document.getElementById(id).classList.add('open');
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.add('open');
     document.body.classList.add('sheet-open');
+    if (window._resetSheetBar) window._resetSheetBar(el);
   };
   window.closeSheet = function(id) {
-    document.getElementById(id).classList.remove('open');
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('open');
     if (!document.querySelector('.sheet-backdrop.open')) {
       document.body.classList.remove('sheet-open');
     }
@@ -6278,6 +6608,8 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
   window.addEventListener('scroll', () => {
     const fab = document.getElementById('fabScrollTop');
     if (fab) fab.classList.toggle('visible', window.scrollY > 420);
+    const bar = document.querySelector('.top-bar');
+    if (bar) bar.classList.toggle('scrolled', window.scrollY > 8);
   }, { passive: true });
   window.openFilterSheet = function() { openSheet('filterSheet'); };
   window.openHelpModal = function() { switchTab('tools'); setTimeout(() => document.getElementById('regexGuideCards').scrollIntoView({ behavior: 'smooth' }), 80); };
@@ -6291,6 +6623,32 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
       const el = document.getElementById(id);
       if (el) el.classList.toggle('active', k === t);
     });
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      const colors = { daylight: '#047857', compact: '#0f766e', soft: '#059669', night: '#0b1120' };
+      metaTheme.setAttribute('content', colors[t] || '#047857');
+    }
+    if (state.centuryChart) {
+      const isDark = t === 'night';
+      const tickColor = isDark ? '#cbd5e1' : '#334155';
+      const gridColor = isDark ? 'rgba(148,163,184,0.14)' : 'rgba(148,163,184,0.22)';
+      const barColors = isDark
+        ? ['#34d399', '#2dd4bf', '#f59e0b', '#94a3b8']
+        : ['#047857', '#0d9488', '#d97706', '#64748b'];
+      state.centuryChart.data.datasets[0].backgroundColor = barColors;
+      state.centuryChart.options.scales.y.ticks.color = tickColor;
+      state.centuryChart.options.scales.x.ticks.color = tickColor;
+      state.centuryChart.options.scales.y.grid.color = gridColor;
+      state.centuryChart.update();
+    }
+  };
+
+  window.cycleTheme = function() {
+    const order = ['daylight', 'compact', 'soft', 'night'];
+    const labels = { daylight: 'Daylight', compact: 'Compact', soft: 'Soft', night: 'Night' };
+    const next = order[(order.indexOf(state.theme) + 1) % order.length];
+    setTheme(next);
+    showToast('Theme: ' + labels[next]);
   };
 
   window.setFontScale = function(val) {
@@ -6439,10 +6797,10 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
   function renderRegexGuideCards() {
     const el = document.getElementById('regexGuideCards');
     el.innerHTML = REGEX_GUIDE.map(g => `
-      <div class="p-3 rounded-xl border space-y-1.5" style="background: var(--surface-2); border-color: var(--border);">
+      <div class="p-3.5 rounded-xl border space-y-2" style="background: var(--surface-2); border-color: var(--border);">
         <div class="flex items-center justify-between">
-          <span class="font-mono font-bold text-lg px-2.5 py-0.5 rounded-lg text-white" style="background: var(--primary);">${escHtml(g.op)}</span>
-          <button class="chip text-xs py-1" onclick="tryRegexSample('${escHtml(g.sample).replace(/'/g, "\\'")}')">آزمائیں (Try)</button>
+          <span class="regex-keycap">${escHtml(g.op)}</span>
+          <button type="button" class="chip text-xs py-1" onclick="tryRegexSample('${escHtml(g.sample).replace(/'/g, "\\'")}')">آزمائیں (Try)</button>
         </div>
         <div class="font-bold text-xs sm:text-sm">${escHtml(g.title)}</div>
         <p class="text-xs leading-relaxed" style="color: var(--text-muted);">${escHtml(g.desc)}</p>
@@ -6507,6 +6865,8 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     if (e.key === 'Escape') {
       closeSheet('detailSheet');
       closeSheet('filterSheet');
+      closeSheet('rijalSheet');
+      closeSheet('bookSheet');
       closeConfirm(false);
     }
     if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
@@ -6534,12 +6894,90 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     loadSearchHistory();
     setupInfiniteScroll();
     setupHorizontalScroll();
+    setupAutoHideBars();
     renderMuslimTashkeelButton();
     lucide.createIcons();
     bootDatabase();
     loadCompanionDictionaries();
     // Load the Sahih Muslim dataset in the background after the app is interactive.
     setTimeout(() => { ensureMuslimData().catch(() => {}); }, 500);
+  }
+
+  function setupAutoHideBars() {
+    const applyBarOffset = (el, offset, maxH) => {
+      const clamped = Math.max(0, Math.min(maxH, offset));
+      const ratio = maxH > 0 ? clamped / maxH : 0;
+      el.style.transform = `translate3d(0, ${-clamped}px, 0)`;
+      el.style.opacity = String(Math.max(0, 1 - ratio * 0.92).toFixed(3));
+      el.style.pointerEvents = ratio >= 0.96 ? 'none' : '';
+      return clamped;
+    };
+
+    const topBar = document.querySelector('.top-bar');
+    if (topBar) {
+      let lastY = Math.max(0, window.scrollY);
+      let topOffset = 0;
+      let ticking = false;
+      window.addEventListener('scroll', () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          ticking = false;
+          const y = Math.max(0, window.scrollY);
+          const h = topBar.offsetHeight || 60;
+          const dy = y - lastY;
+          lastY = y;
+          if (y <= 8) topOffset = 0;
+          else topOffset = topOffset + dy;
+          topOffset = applyBarOffset(topBar, topOffset, h);
+        });
+      }, { passive: true });
+    }
+
+    const sheetControllers = new WeakMap();
+    const bindSheet = (backdrop) => {
+      const header = backdrop.querySelector('.sheet-header');
+      const scroller = backdrop.querySelector('.sheet-scroll');
+      if (!header || !scroller) return;
+      let lastTop = 0;
+      let offset = 0;
+      let ticking = false;
+      const applySheetOffset = (val, maxH) => {
+        const clamped = Math.max(0, Math.min(maxH, val));
+        const ratio = maxH > 0 ? clamped / maxH : 0;
+        header.style.marginTop = `${-clamped}px`;
+        header.style.opacity = String(Math.max(0, 1 - ratio * 0.92).toFixed(3));
+        header.style.pointerEvents = ratio >= 0.96 ? 'none' : '';
+        return clamped;
+      };
+      const reset = () => {
+        lastTop = scroller.scrollTop || 0;
+        offset = 0;
+        applySheetOffset(0, header.offsetHeight || 64);
+      };
+      scroller.addEventListener('scroll', () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          ticking = false;
+          const st = Math.max(0, scroller.scrollTop);
+          const h = header.offsetHeight || 64;
+          const dy = st - lastTop;
+          lastTop = st;
+          if (st <= 8) offset = 0;
+          else if (Math.abs(dy) >= 0.5) offset = offset + dy;
+          offset = applySheetOffset(offset, h);
+        });
+      }, { passive: true });
+      sheetControllers.set(backdrop, reset);
+      applySheetOffset(0, header.offsetHeight || 64);
+    };
+
+    document.querySelectorAll('.sheet-backdrop').forEach(bindSheet);
+    window._resetSheetBar = (backdrop) => {
+      const fn = sheetControllers.get(backdrop);
+      if (fn) requestAnimationFrame(fn);
+    };
   }
 
   if (document.readyState === 'loading') {
