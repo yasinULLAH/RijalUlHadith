@@ -63,6 +63,7 @@ The application has **no backend and no login**. Every record is stored in the l
 | **Search** | Live search (180 ms debounce), plain text, regex operators, AND (`&`) / OR (`/`) logic, order-independent AND, diacritic/harakat ignoring, English→Urdu dictionary, synonyms, exact-word matching |
 | **Sahih Muslim** | 7,748 hadiths across 57 books and 1,353 chapters, with 14,155 isnad chains; clickable narrator chains, Tashkeel toggle, matn/narrator search, and narrator-detail appearance links |
 | **Arabic Rijal (new)** | 34,109 Arabic narrator profiles, 180,868 Jarh & Ta'dil quotes with citations, Ibn Hajar / Dhahabi ranks, tabaqat, 295,874 teacher/student links, and 6.33M isnad appearances across all 58 hadith books |
+| **Hadith Books (new)** | Sahih Sitta reader — 36,270 hadiths across Bukhari, Muslim, Abu Dawud, Tirmidhi, Nasa'i and Ibn Majah, with Arabic (tashkeel toggle), Urdu translations, takhreej, grading, and chain narrators linked to the Arabic Rijal profiles |
 | **Filters** | Record type, death-century era (6 ranges), manner of death, 9 city facets, search scope (all / name / family / geo), secondary refinement inside results |
 | **Sorting** | Relevance, shortest, death year ascending, death year descending, alphabetical |
 | **Discovery** | Random featured narrators, daily narrator spotlight, 8 curated quick collections, clickable family tree, clickable city pills |
@@ -105,7 +106,9 @@ Deploy the folder to any static host (GitHub Pages, Netlify, Vercel, etc.). Open
 | `sahih_muslim.json` | Generated Sahih Muslim dataset — 7,748 hadiths, 57 books, 1,353 chapters, 14,155 chains, 1,996 mapped narrators (~5.3 MB) |
 | `sahih_muslim_tashkeel.json` | Lazy-loaded vocalized (Tashkeel) matn array for the Sahih Muslim reader (~7.4 MB) |
 | `rijal_ar/` | Arabic Rijal pack (gzip JSON): 34,109 profiles, Jarh & Ta'dil quotes, teacher/student edges, isnad appearances, book list and hadith index |
+| `books/` | Hadith Books pack: `catalog.json` plus per-book gzip shards (Sahih Sitta by default; `--books all` copies all 58) |
 | `tools/build_rijal_ar.py` | Builder that reads the `islamicurdubooks-scraper` SQLite database and writes the `rijal_ar/` pack |
+| `tools/build_hadith_books.py` | Builder that copies the scraper's per-book shards and generates `books/catalog.json` |
 | `tools/build_sahih_muslim.py` | Build script that converts the two Sahih Muslim Excel files into the compact JSON datasets and resolves narrator IDs to `data.AM` record indices |
 | `eng_ur_db.js` | Companion English→Urdu dictionary (~9,970 mappings) used by the "Eng→Urdu" search option |
 | `fatawa.js` | Companion synonym groups (271 groups) used by the "Synonyms" search option |
@@ -184,6 +187,24 @@ python tools/build_rijal_ar.py --db "C:/path/to/islamic_urdu_books.sqlite3"
 ```
 
 Name links to `data.AM` are conservative: a profile is linked only when the normalized Arabic name has a single best candidate, optionally confirmed by kunyah, death year or residence. Unlinked profiles still offer a “search in data.AM” button.
+
+### 5.6 Hadith Books Pack (`books/`)
+The **کتب حدیث** tab reads per-book shards exported from the scraper:
+
+| File | Contents |
+|---|---|
+| `catalog.json` | Selected books with author, death year, hadith count, shard name and chapter list `[id, no, title_ar, title_ur, title_en, count]` |
+| `book-XX-<slug>.json.gz` | `{book_id, slug, hadiths: [...]}`; each hadith has `pk, num, scheme, chap_id, bab_ar/ur/en, ch_ar/ur/en, ar, ap, notes, takhreej, grading, ur[], en[], narrs[], meta, src` |
+
+The UI decompresses a shard with `DecompressionStream`, caches the raw text in IndexedDB, and builds a normalized in-book search index (Arabic + Urdu + English + number + chapter). Narrator IDs in `narrs[]` are the same `rawy_id`s used by the Arabic Rijal pack, so chain chips open the full Jarh & Ta'dil profile. Appearance chips in the Arabic Rijal tab deep-link into the reader for the six bundled books (other books open the source page).
+
+**Rebuild / extend**:
+
+```bash
+python tools/build_hadith_books.py                   # 6 canonical books (~33 MB)
+python tools/build_hadith_books.py --books all       # all 58 books (~245 MB)
+python tools/build_hadith_books.py --books 1,2,23    # custom selection
+```
 
 ---
 

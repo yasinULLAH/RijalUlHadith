@@ -328,9 +328,10 @@
     transition: color 0.15s;
   }
   @media (max-width: 400px) {
-    .nav-tab { font-size: 9.5px; gap: 2px; }
-    .nav-tab .nav-pill { width: 40px; height: 26px; }
-    .nav-tab .nav-pill svg { width: 17px; height: 17px; }
+    .nav-tab { font-size: 8.5px; gap: 1px; padding: 4px 1px; }
+    .nav-tab .nav-pill { width: 34px; height: 24px; }
+    .nav-tab .nav-pill svg { width: 15px; height: 15px; }
+    .nav-tab > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   }
   .nav-tab .nav-pill {
     width: 48px;
@@ -914,6 +915,10 @@
       <i data-lucide="scroll-text" class="rail-icon"></i>
       <span class="rail-label" data-i18n="nav_rijal">رجال (عربی)</span>
     </button>
+    <button class="rail-btn" data-tab="books" onclick="switchTab('books')" title="کتب حدیث / Hadith Books">
+      <i data-lucide="library" class="rail-icon"></i>
+      <span class="rail-label" data-i18n="nav_books">کتب حدیث</span>
+    </button>
     <button class="rail-btn" data-tab="explore" onclick="switchTab('explore')" title="دریافت / Explore">
       <i data-lucide="compass" class="rail-icon"></i>
       <span class="rail-label" data-i18n="nav_explore">دریافت</span>
@@ -1302,6 +1307,76 @@
       </div>
     </section>
 
+    <!-- ==================== TAB: HADITH BOOKS (SAHIH SITTA) ==================== -->
+    <section id="tab-books" class="tab-view px-3 pt-3 pb-4">
+      <div class="max-w-7xl mx-auto space-y-3">
+        <div class="card p-3.5 sm:p-4 space-y-3" style="border-inline-start: 4px solid var(--primary);">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div class="min-w-0">
+              <h2 class="font-bold text-base sm:text-lg flex items-center gap-2">
+                <i data-lucide="library" class="w-5 h-5 shrink-0" style="color: var(--primary);"></i>
+                <span data-i18n="books_title">کتبِ حدیث — صحیح ستہ اور مسانید</span>
+              </h2>
+              <p class="text-xs mt-1 leading-relaxed" style="color: var(--text-subtle);" data-i18n="books_desc">
+                صحیح بخاری، مسلم، ابوداؤد، ترمذی، نسائی، ابن ماجہ — عربی متن (اعراب کے ساتھ)، اردو ترجمہ، تخریج، حکم اور اسناد کے راویوں سے عربی رجال پروفائل تک رسائی۔
+              </p>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap shrink-0">
+              <button id="btnBkTashkeel" class="chip text-xs" onclick="toggleBooksTashkeel()" title="Toggle Tashkeel / اعراب">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                <span data-i18n="books_tashkeel">اعراب</span>
+              </button>
+              <span id="bkDataStatus" class="badge badge-emerald badge-nowrap hidden"></span>
+              <button class="icon-btn" onclick="reloadBooksData()" title="Reload books data">
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <div id="bkLoadingBox" class="p-3 rounded-xl text-xs sm:text-sm flex flex-wrap items-center gap-2" style="background: var(--surface-2); color: var(--text-muted);">
+            <i id="bkLoadingIcon" data-lucide="loader-2" class="w-4 h-4 sm-loading-spin shrink-0" style="color: var(--primary);"></i>
+            <span id="bkLoadingText" class="flex-1 min-w-0">کتب کا ڈیٹا لوڈ ہو رہا ہے...</span>
+            <button id="btnBkRetry" class="hidden chip chip-soft text-xs py-1" onclick="reloadBooksData()">دوبارہ کوشش</button>
+          </div>
+
+          <div id="bkControls" class="hidden space-y-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_minmax(200px,320px)] gap-2">
+              <div class="search-box">
+                <i data-lucide="search" class="w-4 h-4 shrink-0" style="color: var(--primary);"></i>
+                <input type="text" id="bkSearchInput" class="search-input" dir="auto" autocomplete="off"
+                       placeholder="عربی متن، اردو ترجمہ، حدیث نمبر یا باب تلاش کریں..."
+                       oninput="onBookSearchInput()" onkeydown="if(event.key==='Escape')clearBookSearch()">
+                <button id="bkClearSearch" class="hidden p-1.5 rounded-lg cursor-pointer" style="color: var(--text-subtle);" onclick="clearBookSearch()" title="Clear">
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <select id="bkBookSelect" onchange="onBookChange(this.value)"
+                      class="w-full px-3 py-2.5 rounded-xl border outline-none text-sm font-semibold"
+                      style="background: var(--surface-2); border-color: var(--border); color: var(--text);"></select>
+            </div>
+            <div class="space-y-1.5">
+              <div class="text-[11px] font-bold" style="color: var(--text-subtle);" data-i18n="books_chapters">ابواب (Chapters)</div>
+              <div id="bkChapterList" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs" style="color: var(--text-subtle);">
+              <span id="bkResultsSummary"></span>
+              <span id="bkSourceNote" class="badge badge-slate badge-nowrap">islamicurdubooks.com</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="bkList" class="space-y-2.5"></div>
+        <div id="bkLoadMoreWrap" class="hidden text-center">
+          <button class="chip chip-soft text-sm" onclick="bkLoadMore()">مزید احادیث دکھائیں</button>
+        </div>
+        <div id="bkEmptyBox" class="hidden card p-8 text-center space-y-2">
+          <i data-lucide="search-x" class="w-9 h-9 mx-auto" style="color: var(--text-subtle);"></i>
+          <div class="font-bold text-base">کوئی حدیث نہیں ملی</div>
+          <p class="text-xs" style="color: var(--text-subtle);">تلاش کا فقرہ بدلیں یا دوسری کتاب منتخب کریں۔</p>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== TAB 3: EXPLORE & ANALYTICS ==================== -->
     <section id="tab-explore" class="tab-view px-3 pt-3 pb-4">
       <div class="max-w-7xl mx-auto space-y-4">
@@ -1577,6 +1652,10 @@
     <div class="nav-pill"><i data-lucide="scroll-text" class="w-5 h-5"></i></div>
     <span data-i18n="nav_rijal_short">رجال</span>
   </button>
+  <button class="nav-tab" data-tab="books" onclick="switchTab('books')">
+    <div class="nav-pill"><i data-lucide="library" class="w-5 h-5"></i></div>
+    <span data-i18n="nav_books_short">کتب</span>
+  </button>
   <button class="nav-tab" data-tab="explore" onclick="switchTab('explore')">
     <div class="nav-pill"><i data-lucide="compass" class="w-5 h-5"></i></div>
     <span data-i18n="nav_explore">دریافت</span>
@@ -1685,6 +1764,27 @@
       <button class="icon-btn shrink-0" onclick="closeSheet('detailSheet')" title="Close"><i data-lucide="x" class="w-4 h-4"></i></button>
     </div>
     <div id="detailBody" class="p-3.5 sm:p-5 sheet-scroll space-y-3.5"></div>
+  </div>
+</div>
+
+<!-- ==================== BOTTOM SHEET: HADITH READER ==================== -->
+<div id="bookSheet" class="sheet-backdrop" onclick="if(event.target===this)closeSheet('bookSheet')">
+  <div class="sheet-panel">
+    <div class="sheet-handle"></div>
+    <div class="px-4 py-3 border-b flex items-center justify-between gap-2" style="border-color: var(--border);">
+      <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+        <span id="bkDetailBook" class="badge badge-nowrap badge-emerald">کتاب</span>
+        <span id="bkDetailNum" class="badge badge-nowrap badge-slate"></span>
+        <span id="bkDetailGrade" class="badge badge-nowrap badge-amber hidden"></span>
+      </div>
+      <button class="icon-btn shrink-0" onclick="closeSheet('bookSheet')" title="Close"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+    <div id="bkDetailBody" class="p-3.5 sm:p-5 sheet-scroll space-y-3.5"></div>
+    <div class="px-4 py-3 border-t flex items-center justify-between gap-2" style="border-color: var(--border); background: var(--surface-2);">
+      <button class="chip chip-soft text-xs" onclick="bkStep(-1)"><i data-lucide="chevron-right" class="w-4 h-4"></i> پچھلی</button>
+      <button class="chip chip-soft text-xs" onclick="bkCopyActive()"><i data-lucide="copy" class="w-4 h-4"></i> کاپی</button>
+      <button class="chip chip-soft text-xs" onclick="bkStep(1)">اگلی <i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+    </div>
   </div>
 </div>
 
@@ -4540,6 +4640,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     orders: {},
     shards: new Map(),
     pendingAm: null,
+    pendingRid: null,
     activeRid: null,
     searchTimer: null
   };
@@ -4874,6 +4975,11 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
       rijalArState.pendingAm = null;
       if (rid !== undefined) setTimeout(() => openRijalArDetail(rid), 120);
     }
+    if (rijalArState.pendingRid !== null) {
+      const rid = rijalArState.pendingRid;
+      rijalArState.pendingRid = null;
+      setTimeout(() => openRijalArDetail(rid), 120);
+    }
   }
 
   window.enterRijalTab = function() {
@@ -5074,7 +5180,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
       <div class="text-xs font-bold flex items-center gap-1.5" style="color: var(--primary);">
         <i data-lucide="library" class="w-4 h-4"></i> اسانید میں مقامات — ${list.length.toLocaleString()} احادیث، ${bookIds.length} کتب
       </div>
-      <div class="text-[10px]" style="color: var(--text-subtle);">ہر نمبر پر کلک کر کے اصل حدیث islamicurdubooks.com پر کھلیں گی۔</div>`;
+      <div class="text-[10px]" style="color: var(--text-subtle);">نمبر پر کلک کر کے حدیث پڑھیں — صحیح ستہ ایپ کے اندر، باقی کتب اصل ماخذ پر کھلیں گی۔</div>`;
     for (const b of bookIds) {
       const book = rijalArState.bookById.get(b) || [b, '', 'کتاب ' + b, ''];
       const nums = byBook.get(b);
@@ -5093,9 +5199,24 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     return html + `</div>`;
   }
 
-  window.raOpenHadith = function(bookId, num) {
+  window.raOpenHadith = async function(bookId, num) {
+    try {
+      await ensureBookCatalog();
+      const b = bookState.catalog.books.find(x => String(x.id) === String(bookId));
+      if (b) { await bkGoToHadith(b.id, num); return; }
+    } catch (e) {}
     const url = `https://islamicurdubooks.com/hadith/hadith-.php?bookid=${bookId}&hadith_number=${encodeURIComponent(num)}`;
     window.open(url, '_blank', 'noopener');
+  };
+
+  window.openRijalArById = function(rid) {
+    rid = Number(rid);
+    if (rijalArState.rows && rijalArState.byId && rijalArState.byId.has(rid)) {
+      openRijalArDetail(rid);
+      return;
+    }
+    rijalArState.pendingRid = rid;
+    switchTab('rijal');
   };
 
   window.raOpenUrduProfile = function(amIdx) {
@@ -5147,6 +5268,471 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     switchTab('rijal');
   };
 
+  // ============================================================
+  // Hadith Books Module — Sahih Sitta reader (books/ shards)
+  // ============================================================
+  const BK_BASE = 'books/';
+  const BK_CATALOG_KEY = 'rijal_bk_catalog_v1';
+  const BK_PAGE = 20;
+
+  const bookState = {
+    catalog: null,
+    catalogPromise: null,
+    catalogError: null,
+    bookId: null,
+    book: null,
+    bookPromise: null,
+    bookError: null,
+    activeChapter: 'all',
+    query: '',
+    results: [],
+    rendered: 0,
+    norm: null,
+    showTashkeel: store.get('rijal_bk_tashkeel_on', '1') === '1',
+    searchTimer: null,
+    activeIdx: null
+  };
+
+  function bkUpdateLoadingUI() {
+    const box = document.getElementById('bkLoadingBox');
+    const controls = document.getElementById('bkControls');
+    const text = document.getElementById('bkLoadingText');
+    const retry = document.getElementById('btnBkRetry');
+    const icon = document.getElementById('bkLoadingIcon');
+    if (!box || !controls) return;
+    if (bookState.book) {
+      box.classList.add('hidden');
+      controls.classList.remove('hidden');
+      return;
+    }
+    box.classList.remove('hidden');
+    controls.classList.add('hidden');
+    if (bookState.catalogError || bookState.bookError) {
+      if (icon) icon.classList.add('hidden');
+      if (retry) retry.classList.remove('hidden');
+      if (text) text.textContent = raT(
+        'کتب کا ڈیٹا لوڈ نہیں ہو سکا۔ ایپ کو HTTP سرور سے کھولیں اور دوبارہ کوشش کریں۔',
+        'Could not load the books data. Open the app over HTTP and retry.'
+      );
+    } else {
+      if (icon) icon.classList.remove('hidden');
+      if (retry) retry.classList.add('hidden');
+      if (text) text.textContent = raT(
+        'کتاب کا ڈیٹا لوڈ ہو رہا ہے... (پہلی بار چند MB)',
+        'Loading the book... (a few MB on first load)'
+      );
+    }
+  }
+
+  function ensureBookCatalog() {
+    if (bookState.catalog) return Promise.resolve(bookState.catalog);
+    if (bookState.catalogPromise) return bookState.catalogPromise;
+    bookState.catalogError = null;
+    bookState.catalogPromise = (async () => {
+      if (location.protocol !== 'http:' && location.protocol !== 'https:') {
+        throw new Error('Books data requires an HTTP server');
+      }
+      let text = await IDB.get(BK_CATALOG_KEY);
+      if (!text || typeof text !== 'string' || text.length < 100) {
+        const resp = await fetch(BK_BASE + 'catalog.json');
+        if (!resp.ok) throw new Error('HTTP ' + resp.status + ' — catalog.json');
+        text = await resp.text();
+        if (!text || text.trim().startsWith('<')) throw new Error('Invalid books catalog');
+        IDB.set(BK_CATALOG_KEY, text).catch(() => {});
+      }
+      const cat = JSON.parse(text);
+      if (!cat || !Array.isArray(cat.books) || !cat.books.length) throw new Error('Malformed books catalog');
+      bookState.catalog = cat;
+      bookState.catalogPromise = null;
+      return cat;
+    })().catch(err => {
+      bookState.catalogPromise = null;
+      bookState.catalogError = err;
+      bkUpdateLoadingUI();
+      throw err;
+    });
+    return bookState.catalogPromise;
+  }
+
+  function loadBook(id) {
+    id = Number(id);
+    if (bookState.book && bookState.bookId === id) return Promise.resolve(bookState.book);
+    if (bookState.bookPromise && bookState.bookId === id) return bookState.bookPromise;
+    const catBook = (bookState.catalog && bookState.catalog.books.find(b => b.id === id))
+      || { id: id, shard: 'book-' + String(id).padStart(2, '0') + '.json.gz', name_ar: 'کتاب ' + id, chapters: [] };
+    bookState.bookId = id;
+    bookState.book = null;
+    bookState.bookError = null;
+    bookState.activeChapter = 'all';
+    bookState.norm = null;
+    bkUpdateLoadingUI();
+
+    bookState.bookPromise = (async () => {
+      const text = await raFetchText(BK_BASE + catBook.shard, 'rijal_bk_book_v1_' + id);
+      const payload = JSON.parse(text);
+      const hadiths = (payload && payload.hadiths) || [];
+      if (!hadiths.length) throw new Error('Empty book shard');
+      bookState.book = { id: id, meta: catBook, hadiths: hadiths };
+      bookState.norm = hadiths.map(h => normalizeArabicUrdu([
+        h.num, h.ar, h.ap, h.bab_ar, h.bab_ur, h.bab_en, h.ch_ar, h.ch_ur, h.ch_en,
+        h.takhreej, h.grading,
+        (h.ur || []).map(x => x.x || '').join(' '),
+        (h.en || []).map(x => x.x || '').join(' ')
+      ].join(' ')));
+      bookState.bookPromise = null;
+      afterBookLoaded();
+      return bookState.book;
+    })().catch(err => {
+      bookState.bookPromise = null;
+      bookState.bookError = err;
+      bkUpdateLoadingUI();
+      throw err;
+    });
+    return bookState.bookPromise;
+  }
+
+  function bkBookTitle() {
+    const b = bookState.book && bookState.book.meta;
+    if (!b) return '';
+    return b.name_ar || b.name_en || ('کتاب ' + b.id);
+  }
+
+  function afterBookLoaded() {
+    bkUpdateLoadingUI();
+    bkPopulateBookSelect();
+    bkPopulateChapters();
+    if (bookState.bookId) store.set('rijal_bk_book', String(bookState.bookId));
+    bookState.query = '';
+    const input = document.getElementById('bkSearchInput');
+    if (input) input.value = '';
+    const clearBtn = document.getElementById('bkClearSearch');
+    if (clearBtn) clearBtn.classList.add('hidden');
+    computeBookResults();
+    renderBookResults(true);
+    const status = document.getElementById('bkDataStatus');
+    if (status && bookState.book) {
+      status.textContent = `${Number(bookState.book.hadiths.length).toLocaleString()} ${raT('احادیث', 'hadiths')}`;
+      status.classList.remove('hidden');
+    }
+    const toggle = document.getElementById('btnBkTashkeel');
+    if (toggle) toggle.classList.toggle('active', bookState.showTashkeel);
+  }
+
+  function bkPopulateBookSelect() {
+    const sel = document.getElementById('bkBookSelect');
+    if (!sel || !bookState.catalog) return;
+    if (sel.dataset.ready !== '1') {
+      sel.innerHTML = bookState.catalog.books.map(b =>
+        `<option value="${b.id}">${escHtml(b.name_ar || b.name_en)} — ${Number(b.count).toLocaleString()}</option>`
+      ).join('');
+      sel.dataset.ready = '1';
+    }
+    if (bookState.bookId) sel.value = String(bookState.bookId);
+  }
+
+  function bkPopulateChapters() {
+    const wrap = document.getElementById('bkChapterList');
+    if (!wrap || !bookState.book) return;
+    const chapters = bookState.book.meta.chapters || [];
+    const allCount = bookState.book.hadiths.length;
+    let html = `<button class="chip text-xs ${bookState.activeChapter === 'all' ? 'active' : ''}" onclick="onBookChapter('all')">سب ابواب <span class="font-semibold">(${allCount.toLocaleString()})</span></button>`;
+    html += chapters.map(c => {
+      const title = c[3] || c[2] || c[4] || ('باب ' + (c[1] || ''));
+      const short = title.length > 46 ? title.slice(0, 46) + '…' : title;
+      return `<button class="chip text-xs ${bookState.activeChapter === c[0] ? 'active' : ''}" title="${escHtml(title)}" onclick="onBookChapter(${c[0]})">${escHtml(short)} <span class="font-semibold">(${Number(c[5]).toLocaleString()})</span></button>`;
+    }).join('');
+    wrap.innerHTML = html;
+  }
+
+  function computeBookResults() {
+    if (!bookState.book) { bookState.results = []; return; }
+    const hadiths = bookState.book.hadiths;
+    const q = bookState.query.trim();
+    const tokens = normalizeArabicUrdu(q).split(/\s+/).filter(Boolean);
+    let results = [];
+
+    // Exact hadith-number shortcut
+    if (q) {
+      const ql = q.toLowerCase();
+      for (let i = 0; i < hadiths.length; i++) {
+        if (String(hadiths[i].num).toLowerCase() === ql) results.push(i);
+      }
+      if (results.length) {
+        bookState.results = results;
+        bookState.rendered = 0;
+        return;
+      }
+    }
+
+    for (let i = 0; i < hadiths.length; i++) {
+      const h = hadiths[i];
+      if (bookState.activeChapter !== 'all' && h.chap_id !== bookState.activeChapter) continue;
+      if (tokens.length) {
+        const n = bookState.norm[i] || '';
+        let ok = true;
+        for (let t = 0; t < tokens.length; t++) {
+          if (n.indexOf(tokens[t]) === -1) { ok = false; break; }
+        }
+        if (!ok) continue;
+      }
+      results.push(i);
+    }
+    bookState.results = results;
+    bookState.rendered = 0;
+  }
+
+  function bookHadithText(h) {
+    if (bookState.showTashkeel && h.ar) return h.ar;
+    return h.ap || h.ar || '';
+  }
+
+  function bookNarrChips(h, max) {
+    const arr = h.narrs || [];
+    if (!arr.length) return '';
+    const show = arr.slice(0, max || 5);
+    let html = show.map(n =>
+      `<button class="chip text-[10px] py-0.5" onclick="event.stopPropagation(); openRijalArById(${n.id})" title="${escHtml(n.name || '')}">
+        <span class="font-ar">${escHtml((n.name || '').length > 26 ? n.name.slice(0, 26) + '…' : (n.name || '#' + n.id))}</span>
+      </button>`).join('');
+    if (arr.length > show.length) {
+      html += `<span class="badge badge-slate">+${arr.length - show.length}</span>`;
+    }
+    return `<div class="flex flex-wrap gap-1">${html}</div>`;
+  }
+
+  function bookCardHtml(idx) {
+    const h = bookState.book.hadiths[idx];
+    const bab = h.bab_ur || h.bab_ar || h.ch_ur || h.ch_ar || '';
+    const ar = bookHadithText(h);
+    const ur = (h.ur && h.ur.length) ? h.ur[0].x : '';
+    const grade = h.grading ? `<span class="badge badge-emerald badge-nowrap">${escHtml(h.grading.length > 40 ? h.grading.slice(0, 40) + '…' : h.grading)}</span>` : '';
+    return `<article class="card p-3.5 space-y-2 cursor-pointer transition hover:shadow-md" onclick="openBookHadith(${idx})">
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="badge badge-emerald badge-nowrap">#${escHtml(String(h.num))}</span>
+            ${grade}
+          </div>
+          ${bab ? `<div class="text-[11px] mt-1 leading-snug" style="color: var(--text-subtle);">${escHtml(bab)}</div>` : ''}
+        </div>
+        <i data-lucide="maximize-2" class="w-4 h-4 shrink-0 mt-0.5" style="color: var(--text-subtle);"></i>
+      </div>
+      ${ar ? `<div class="font-ar reader-text leading-loose line-clamp-3" dir="auto">${escHtml(ar)}</div>` : ''}
+      ${ur ? `<div class="text-xs leading-relaxed line-clamp-2" dir="auto" style="color: var(--text-muted);">${escHtml(ur)}</div>` : ''}
+      ${bookNarrChips(h, 5)}
+    </article>`;
+  }
+
+  function renderBookResults(reset) {
+    const list = document.getElementById('bkList');
+    const empty = document.getElementById('bkEmptyBox');
+    const moreWrap = document.getElementById('bkLoadMoreWrap');
+    if (!list) return;
+    if (reset) { list.innerHTML = ''; bookState.rendered = 0; }
+    const results = bookState.results;
+    const target = Math.min(results.length, bookState.rendered + BK_PAGE);
+    if (reset) {
+      list.innerHTML = results.slice(0, target).map(i => bookCardHtml(i)).join('');
+      bookState.rendered = target;
+    } else {
+      list.insertAdjacentHTML('beforeend', results.slice(bookState.rendered, target).map(i => bookCardHtml(i)).join(''));
+      bookState.rendered = target;
+    }
+    if (moreWrap) moreWrap.classList.toggle('hidden', bookState.rendered >= results.length);
+    if (empty) empty.classList.toggle('hidden', results.length > 0);
+    const summary = document.getElementById('bkResultsSummary');
+    if (summary) {
+      summary.textContent = raT(
+        `${results.length.toLocaleString()} احادیث — ${bookState.rendered.toLocaleString()} دکھائی گئیں`,
+        `${results.length.toLocaleString()} hadiths — showing ${bookState.rendered.toLocaleString()}`
+      );
+    }
+    if (window.lucide) lucide.createIcons();
+  }
+
+  window.bkLoadMore = function() { renderBookResults(false); };
+
+  window.onBookSearchInput = function() {
+    const input = document.getElementById('bkSearchInput');
+    const clearBtn = document.getElementById('bkClearSearch');
+    bookState.query = input ? input.value.trim() : '';
+    if (clearBtn) clearBtn.classList.toggle('hidden', !bookState.query);
+    clearTimeout(bookState.searchTimer);
+    bookState.searchTimer = setTimeout(() => { computeBookResults(); renderBookResults(true); }, 160);
+  };
+
+  window.clearBookSearch = function() {
+    const input = document.getElementById('bkSearchInput');
+    if (input) input.value = '';
+    bookState.query = '';
+    const clearBtn = document.getElementById('bkClearSearch');
+    if (clearBtn) clearBtn.classList.add('hidden');
+    computeBookResults();
+    renderBookResults(true);
+  };
+
+  window.onBookChapter = function(chapterId) {
+    bookState.activeChapter = chapterId === 'all' ? 'all' : Number(chapterId);
+    bkPopulateChapters();
+    computeBookResults();
+    renderBookResults(true);
+  };
+
+  window.onBookChange = function(id) {
+    loadBook(id).catch(() => {});
+  };
+
+  window.enterBooksTab = function() {
+    ensureBookCatalog()
+      .then(cat => {
+        if (!bookState.bookId) {
+          const saved = Number(store.get('rijal_bk_book', '1')) || cat.books[0].id;
+          return loadBook(cat.books.find(b => b.id === saved) ? saved : cat.books[0].id);
+        }
+        return loadBook(bookState.bookId);
+      })
+      .catch(() => {});
+    bkUpdateLoadingUI();
+  };
+
+  window.reloadBooksData = async function() {
+    await IDB.set(BK_CATALOG_KEY, '');
+    if (bookState.bookId) await IDB.set('rijal_bk_book_v1_' + bookState.bookId, '');
+    bookState.catalog = null;
+    bookState.book = null;
+    bookState.bookId = null;
+    bookState.bookPromise = null;
+    bookState.catalogError = null;
+    bookState.bookError = null;
+    bookState.norm = null;
+    showToast(raT('کتب کا کیشے صاف کر کے دوبارہ لوڈ کیا جا رہا ہے...', 'Books cache cleared — reloading...'));
+    enterBooksTab();
+  };
+
+  window.toggleBooksTashkeel = function() {
+    bookState.showTashkeel = !bookState.showTashkeel;
+    store.set('rijal_bk_tashkeel_on', bookState.showTashkeel ? '1' : '0');
+    const toggle = document.getElementById('btnBkTashkeel');
+    if (toggle) toggle.classList.toggle('active', bookState.showTashkeel);
+    if (bookState.book) {
+      renderBookResults(true);
+      if (bookState.activeIdx !== null && document.getElementById('bookSheet').classList.contains('open')) {
+        openBookHadith(bookState.activeIdx);
+      }
+    }
+  };
+
+  window.openBookHadith = function(idx) {
+    if (!bookState.book) return;
+    const h = bookState.book.hadiths[idx];
+    if (!h) return;
+    bookState.activeIdx = idx;
+    const body = document.getElementById('bkDetailBody');
+    if (!body) return;
+    const bmeta = bookState.book.meta;
+    const bookBadge = document.getElementById('bkDetailBook');
+    if (bookBadge) bookBadge.textContent = bmeta.name_ar || bmeta.name_en || ('کتاب ' + bmeta.id);
+    const numBadge = document.getElementById('bkDetailNum');
+    if (numBadge) numBadge.textContent = '#' + h.num;
+    const gradeBadge = document.getElementById('bkDetailGrade');
+    if (gradeBadge) {
+      if (h.grading) { gradeBadge.textContent = h.grading; gradeBadge.classList.remove('hidden'); }
+      else gradeBadge.classList.add('hidden');
+    }
+    const ar = bookHadithText(h);
+    const urList = h.ur || [];
+    const enList = h.en || [];
+    body.innerHTML = `
+      <div class="p-3.5 rounded-2xl space-y-2" style="background: var(--surface-2);">
+        ${(h.bab_ur || h.bab_ar) ? `<div class="text-xs font-bold" style="color: var(--primary);">${escHtml(h.bab_ur || h.bab_ar)}</div>` : ''}
+        ${(h.ch_ur || h.ch_ar) ? `<div class="text-[11px]" style="color: var(--text-subtle);">${escHtml(h.ch_ur || h.ch_ar)}</div>` : ''}
+        ${ar ? `<div class="font-ar reader-text leading-loose" dir="auto" style="color: var(--text);">${escHtml(ar)}</div>` : `<div class="text-xs" style="color: var(--text-subtle);">متن اس ماخذ میں خالی ہے — صرف اسناد دستیاب ہیں۔</div>`}
+      </div>
+      ${urList.length ? `<div class="card p-3.5 space-y-2">
+        <div class="text-xs font-bold flex items-center gap-1.5" style="color: var(--primary);"><i data-lucide="languages" class="w-4 h-4"></i> اردو ترجمہ (${urList.length})</div>
+        ${urList.map(t => `<div class="space-y-1">
+          ${t.tr ? `<div class="text-[10px]" style="color: var(--text-subtle);">${escHtml(t.tr)}</div>` : ''}
+          <div class="text-sm leading-relaxed" dir="auto">${escHtml(t.x || '')}</div>
+        </div>`).join('')}
+      </div>` : ''}
+      ${enList.length ? `<div class="card p-3.5 space-y-2">
+        <div class="text-xs font-bold flex items-center gap-1.5" style="color: var(--primary);"><i data-lucide="languages" class="w-4 h-4"></i> English (${enList.length})</div>
+        ${enList.map(t => `<div class="text-sm leading-relaxed" dir="ltr" style="text-align: start;">${escHtml(t.x || '')}</div>`).join('')}
+      </div>` : ''}
+      ${h.takhreej ? `<div class="card p-3 space-y-1">
+        <div class="text-xs font-bold" style="color: var(--accent);">تخریج</div>
+        <div class="text-xs font-ar leading-loose" dir="auto">${escHtml(h.takhreej)}</div>
+      </div>` : ''}
+      ${h.grading ? `<div class="card p-3 space-y-1">
+        <div class="text-xs font-bold" style="color: var(--primary);">حکم / درجہ</div>
+        <div class="text-xs font-ar" dir="auto">${escHtml(h.grading)}</div>
+      </div>` : ''}
+      ${(h.narrs || []).length ? `<div class="card p-3.5 space-y-2">
+        <div class="text-xs font-bold flex items-center gap-1.5" style="color: var(--primary);"><i data-lucide="users" class="w-4 h-4"></i> اسناد کے راوی (${h.narrs.length}) — پروفائل کے لیے کلک کریں</div>
+        <div class="flex flex-wrap gap-1">${h.narrs.map(n => `<button class="chip chip-soft text-[11px]" onclick="openRijalArById(${n.id})"><span class="font-ar">${escHtml(n.name || ('#' + n.id))}</span></button>`).join('')}</div>
+      </div>` : ''}
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <a class="chip chip-soft text-xs" href="${escHtml(h.src || '#')}" target="_blank" rel="noopener noreferrer"><i data-lucide="external-link" class="w-3.5 h-3.5"></i> اصل صفحہ</a>
+        <span class="text-[10px]" style="color: var(--text-subtle);">${escHtml(bmeta.author_ar || '')}</span>
+      </div>
+    `;
+    openSheet('bookSheet');
+    const scrollBody = document.getElementById('bkDetailBody');
+    if (scrollBody) scrollBody.scrollTop = 0;
+    if (window.lucide) lucide.createIcons();
+  };
+
+  window.bkStep = function(delta) {
+    if (bookState.activeIdx === null || !bookState.results.length) return;
+    let pos = bookState.results.indexOf(bookState.activeIdx);
+    if (pos === -1) pos = 0;
+    const next = Math.min(bookState.results.length - 1, Math.max(0, pos + delta));
+    if (next === pos && delta !== 0) return;
+    openBookHadith(bookState.results[next]);
+  };
+
+  function bkActiveHadith() {
+    return (bookState.book && bookState.activeIdx !== null) ? bookState.book.hadiths[bookState.activeIdx] : null;
+  }
+
+  window.bkCopyActive = function() {
+    const h = bkActiveHadith();
+    if (!h) return;
+    const ar = bookHadithText(h);
+    const ur = ((h.ur || [])[0] || {}).x || '';
+    const text = [bookState.book.meta.name_ar, '#' + h.num, h.bab_ur || h.bab_ar, ar, ur, h.grading, h.src]
+      .filter(Boolean).join('\n');
+    copyToClipboard(text);
+    showToast('حدیث کاپی ہو گئی');
+  };
+
+  window.bkGoToHadith = async function(bookId, num) {
+    switchTab('books');
+    try {
+      await ensureBookCatalog();
+      const b = bookState.catalog.books.find(x => String(x.id) === String(bookId));
+      if (!b) { showToast('یہ کتاب ابھی شامل نہیں'); return; }
+      await loadBook(b.id);
+      const input = document.getElementById('bkSearchInput');
+      if (input) input.value = String(num);
+      bookState.query = String(num);
+      bookState.activeChapter = 'all';
+      bkPopulateChapters();
+      computeBookResults();
+      renderBookResults(true);
+      let idx = -1;
+      for (let k = 0; k < bookState.results.length; k++) {
+        if (String(bookState.book.hadiths[bookState.results[k]].num) === String(num)) { idx = bookState.results[k]; break; }
+      }
+      if (idx === -1) idx = bookState.results[0];
+      if (idx !== undefined && idx !== -1) openBookHadith(idx);
+      else showToast('حدیث نہیں ملی');
+    } catch (e) {
+      showToast('کتاب لوڈ نہیں ہو سکی');
+    }
+  };
+
+
   // --- Navigation, Sheets, Themes, Typography, Language ---
   window.switchTab = function(tab) {
     state.activeTab = tab;
@@ -5156,6 +5742,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     if (tab === 'saved') renderSavedTab();
     if (tab === 'muslim') enterMuslimTab();
     if (tab === 'rijal') enterRijalTab();
+    if (tab === 'books') enterBooksTab();
     if (tab === 'explore' && state.centuryChart) state.centuryChart.resize();
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
@@ -5211,7 +5798,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
 
   const I18N = {
     ur: {
-      nav_search: 'تلاش', nav_muslim: 'صحیح مسلم', nav_muslim_short: 'مسلم', nav_rijal: 'رجال (عربی)', nav_rijal_short: 'رجال', nav_explore: 'دریافت', nav_compare: 'موازنہ', nav_saved: 'محفوظ', nav_tools: 'ٹولز',
+      nav_search: 'تلاش', nav_muslim: 'صحیح مسلم', nav_muslim_short: 'مسلم', nav_rijal: 'رجال (عربی)', nav_rijal_short: 'رجال', nav_books: 'کتب حدیث', nav_books_short: 'کتب', nav_explore: 'دریافت', nav_compare: 'موازنہ', nav_saved: 'محفوظ', nav_tools: 'ٹولز',
       btn_search: 'تلاش', opt_diacritics: 'اعراب نظرانداز', opt_order: 'ترتیب آزاد', opt_synonyms: 'مترادف الفاظ',
       opt_engdict: 'انگریزی→اردو', recent_label: 'حالیہ:', btn_random: 'منتخب راوی', btn_export: 'ایکسپورٹ',
       kpi_total: 'کل اندراجات', kpi_structured: 'منظم راوی پروفائلز', kpi_usd: 'أسد الغابة (صحابہ)', kpi_martyrs: 'شہداء کرام',
@@ -5227,10 +5814,13 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
       muslim_sections: 'ابواب (Sections)', muslim_empty_title: 'کوئی حدیث نہیں ملی',
       muslim_empty_desc: 'تلاش کا فقرہ بدلیں یا کتاب/باب منتخب کریں۔', sm_retry: 'دوبارہ کوشش',
       explore_muslim_title: 'صحیح مسلم کے اعداد و شمار (Sahih Muslim Analytics)', explore_muslim_open: 'صحیح مسلم کھولیں',
-      sm_kpi_hadiths: 'احادیث', sm_kpi_books: 'کتب', sm_kpi_sanads: 'اسانید', sm_kpi_narrators: 'راویان'
+      sm_kpi_hadiths: 'احادیث', sm_kpi_books: 'کتب', sm_kpi_sanads: 'اسانید', sm_kpi_narrators: 'راویان',
+      books_title: 'کتبِ حدیث — صحیح ستہ اور مسانید',
+      books_desc: 'صحیح بخاری، مسلم، ابوداؤد، ترمذی، نسائی، ابن ماجہ — عربی متن (اعراب کے ساتھ)، اردو ترجمہ، تخریج، حکم اور اسناد کے راویوں سے عربی رجال پروفائل تک رسائی۔',
+      books_tashkeel: 'اعراب', books_chapters: 'ابواب (Chapters)'
     },
     en: {
-      nav_search: 'Search', nav_muslim: 'Sahih Muslim', nav_muslim_short: 'Muslim', nav_rijal: 'Arabic Rijal', nav_rijal_short: 'Rijal', nav_explore: 'Explore', nav_compare: 'Compare', nav_saved: 'Saved', nav_tools: 'Tools',
+      nav_search: 'Search', nav_muslim: 'Sahih Muslim', nav_muslim_short: 'Muslim', nav_rijal: 'Arabic Rijal', nav_rijal_short: 'Rijal', nav_books: 'Hadith Books', nav_books_short: 'Books', nav_explore: 'Explore', nav_compare: 'Compare', nav_saved: 'Saved', nav_tools: 'Tools',
       btn_search: 'Search', opt_diacritics: 'Ignore Harakat', opt_order: 'Any Order', opt_synonyms: 'Synonyms',
       opt_engdict: 'Eng→Urdu', recent_label: 'Recent:', btn_random: 'Discover', btn_export: 'Export',
       kpi_total: 'Total Entries', kpi_structured: 'Structured Profiles', kpi_usd: 'Usd al-Ghabah', kpi_martyrs: 'Martyrs (Shuhada)',
@@ -5246,7 +5836,10 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
       muslim_sections: 'Sections', muslim_empty_title: 'No hadiths found',
       muslim_empty_desc: 'Try a different search term or select a book/section.', sm_retry: 'Retry',
       explore_muslim_title: 'Sahih Muslim Analytics', explore_muslim_open: 'Open Sahih Muslim',
-      sm_kpi_hadiths: 'Hadiths', sm_kpi_books: 'Books', sm_kpi_sanads: 'Asanid', sm_kpi_narrators: 'Narrators'
+      sm_kpi_hadiths: 'Hadiths', sm_kpi_books: 'Books', sm_kpi_sanads: 'Asanid', sm_kpi_narrators: 'Narrators',
+      books_title: 'Hadith Books — Sahih Sitta & Masanid',
+      books_desc: 'Sahih Bukhari, Muslim, Abu Dawud, Tirmidhi, Nasa\'i and Ibn Majah — Arabic matn with tashkeel, Urdu translations, takhreej, grading and chain narrators linked to Arabic Rijal profiles.',
+      books_tashkeel: 'Tashkeel', books_chapters: 'Chapters'
     }
   };
 
