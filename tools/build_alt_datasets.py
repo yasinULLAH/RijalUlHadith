@@ -203,6 +203,20 @@ def main():
     ac, ab = write_records(os.path.join(args.out, 'All.AM'), all_records(), int(args.all_budget_mb * 1048576))
     print('  All.AM: %d records, %.1f MB' % (ac, ab / 1048576))
 
+    # Size manifest: the PHP dev server serves .AM chunked (no Content-Length),
+    # so the app uses this file for exact progress percentages.
+    files = {}
+    for name in ('quran.AM', 'seerat.AM', 'tareekh.AM', 'lughat.AM', 'arabi.AM', 'All.AM'):
+        path = os.path.join(args.out, name)
+        if os.path.exists(path):
+            files[name] = os.path.getsize(path)
+    manifest = {'generated': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'files': files}
+    tmp = os.path.join(args.out, 'scopes.json.tmp')
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump(manifest, f, ensure_ascii=False, separators=(',', ':'))
+    os.replace(tmp, os.path.join(args.out, 'scopes.json'))
+    print('  scopes.json: %d sizes' % len(files))
+
     print('Done in %.1fs' % (time.time() - t0))
 
 

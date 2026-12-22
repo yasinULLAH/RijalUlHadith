@@ -15,7 +15,7 @@
 | Embedded instant-preview records | **55** |
 | Synonym groups (`fatawa.js` + built-in) | **271 + 14** |
 | English → Urdu dictionary entries (`eng_ur_db.js` + built-in) | **~9,970 + 27** |
-| Main modules / tabs | **8** (Search, Sahih Muslim, Arabic Rijal, Hadith Books, Explore, Compare, Saved, Tools) |
+| Main modules / tabs | **7** (Search, Books — Sahih Sitta + detailed Sahih Muslim, Arabic Rijal, Explore, Compare, Saved, Tools) |
 | Themes | **4** (Daylight, Compact, Soft, Night) |
 | UI languages | **2** (Urdu RTL / English LTR) |
 | External runtime dependencies | Tailwind CSS, Chart.js, Lucide, Google Fonts (all CDN) |
@@ -81,9 +81,9 @@
 | 🖥️ Tab | 🎯 Purpose | ✅ What You Can Do |
 |---|---|---|
 | **🔍 تلاش / Search** | Find any narrator | Search in 3 languages, use operators, apply filters, refine & sort, discover random narrators, export results, open details |
-| **📖 صحیح مسلم / Sahih Muslim** | Read and research Sahih Muslim | Browse 57 books and 1,353 chapters, search matn/narrators, toggle Tashkeel, click isnad narrators, copy/share hadiths |
+| **📖 صحیح مسلم / Sahih Muslim** | Read and research Sahih Muslim | Sub-tab of **کتب**: browse 57 books and 1,353 chapters, search matn/narrators, toggle Tashkeel, click isnad narrators, copy/share hadiths |
 | **📜 رجال (عربی) / Arabic Rijal** | Jarh & Ta'dil research | Search 34,109 Arabic profiles, filter by tabaqah/rank, read 180,868 quotes with citations, explore teachers/students, see isnad appearances in 58 books, open the linked Urdu profile |
-| **📚 کتب حدیث / Hadith Books** | Read the Sahih Sitta | Switch between 6 books, filter by chapter, search Arabic/Urdu/English or hadith number, toggle tashkeel, read translations/takhreej/grading, click chain narrators for Jarh & Ta'dil profiles, copy or step through hadiths |
+| **📚 کتب حدیث / Hadith Books** | Read the Sahih Sitta and detailed Sahih Muslim | One **کتب** menu with two sub-tabs: *Sahih Sitta* (6 books) and *Sahih Muslim (detailed)*. Switch books, filter chapters, search Arabic/Urdu/English or number, toggle tashkeel, read translations/takhreej/grading, open chain narrators, copy or step through hadiths |
 | **🧭 دریافت / Explore** | Understand the dataset | View KPIs, daily spotlight, quick collections, century chart, top cities |
 | **⚖️ موازنہ / Compare** | Compare narrators | Add up to 3 narrators, view overlap verdicts and shared cities, load example, clear list |
 | **🔖 محفوظ / Saved** | Keep your research | Manage bookmarks, notes, history, and backup/restore || **🛠️ ٹولز / Tools** | Configure & manage | View database counters, load/reload/clear cache, adjust fonts, read regex guide, try samples |
