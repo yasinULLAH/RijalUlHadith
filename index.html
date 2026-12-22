@@ -107,6 +107,8 @@
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  select { font-size: 16px !important; }
   html, body {
     margin: 0; padding: 0;
     background: var(--bg);
@@ -189,7 +191,7 @@
     z-index: 25;
     background: var(--surface);
     border-bottom: 1px solid var(--border);
-    padding: 8px 10px;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -200,8 +202,8 @@
     .top-bar { padding: 10px 16px; gap: 12px; }
   }
   .icon-btn {
-    width: 34px;
-    height: 34px;
+    width: 38px;
+    height: 38px;
     border-radius: 10px;
     border: 1px solid var(--border);
     background: var(--surface-2);
@@ -214,7 +216,7 @@
     flex-shrink: 0;
   }
   @media (min-width: 480px) {
-    .icon-btn { width: 38px; height: 38px; border-radius: 12px; }
+    .icon-btn { width: 40px; height: 40px; border-radius: 12px; }
   }
   .icon-btn:hover { background: var(--surface-3); border-color: var(--primary); }
   .icon-btn:active { transform: scale(0.94); }
@@ -252,6 +254,7 @@
   }
   .chip:hover { border-color: var(--primary); color: var(--text); }
   .chip:active { transform: scale(0.96); }
+  @media (max-width: 639px) { .chip { padding: 7px 12px; min-height: 34px; } }
   .chip.active {
     background: var(--primary);
     color: #ffffff;
@@ -328,7 +331,7 @@
     transition: color 0.15s;
   }
   @media (max-width: 400px) {
-    .nav-tab { font-size: 8.5px; gap: 1px; padding: 4px 1px; }
+    .nav-tab { font-size: 9px; gap: 2px; padding: 5px 2px; }
     .nav-tab .nav-pill { width: 34px; height: 24px; }
     .nav-tab .nav-pill svg { width: 15px; height: 15px; }
     .nav-tab > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1191,7 +1194,7 @@
         </div>
 
         <!-- Results Container -->
-        <div id="resultsList" class="grid grid-cols-1 lg:grid-cols-2 gap-2.5 sm:gap-3"></div>
+        <div id="resultsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-2.5 sm:gap-3"></div>
 
         <!-- Infinite Scroll Sentinel & Load More -->
         <div id="loadMoreWrap" class="hidden text-center py-4">
@@ -1377,7 +1380,7 @@
           </div>
         </div>
 
-        <div id="raList" class="grid grid-cols-1 lg:grid-cols-2 gap-2.5"></div>
+        <div id="raList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-2.5"></div>
         <div id="raLoadMoreWrap" class="hidden text-center">
           <button class="chip chip-soft text-sm" onclick="raLoadMore()">مزید پروفائلز دکھائیں</button>
         </div>
