@@ -61,7 +61,7 @@ The application has **no backend and no login**. Every record is stored in the l
 |---|---|
 | **Data** | 33,018 entries in `data.AM` — 25,251 structured narrator profiles + 7,767 *Usd al-Ghabah* classical biographies; 317 martyrs identified; 55 rich records embedded as an instant preview |
 | **Search** | Live search (180 ms debounce), plain text, regex operators, AND (`&`) / OR (`/`) logic, order-independent AND, diacritic/harakat ignoring, English→Urdu dictionary, synonyms, exact-word matching |
-| **Sahih Muslim** | 7,748 hadiths across 57 books and 1,353 chapters, with 14,155 isnad chains; clickable narrator chains, Tashkeel toggle, matn/narrator search, and narrator-detail appearance links |
+| **Sahih Muslim** | 7,748 hadiths across 57 books and 1,353 chapters, with 14,155 isnad chains; clickable narrator chains, Tashkeel toggle, matn/narrator search, and narrator-detail appearance links — plus grading, takhreej, Urdu translations and cross-references for 7,563 hadiths |
 | **Arabic Rijal (new)** | 34,109 Arabic narrator profiles, 180,868 Jarh & Ta'dil quotes with citations, Ibn Hajar / Dhahabi ranks, tabaqat, 295,874 teacher/student links, and 6.33M isnad appearances across all 58 hadith books |
 | **Hadith Books (new)** | Sahih Sitta reader — 36,270 hadiths across Bukhari, Muslim, Abu Dawud, Tirmidhi, Nasa'i and Ibn Majah, with Arabic (tashkeel toggle), Urdu translations, takhreej, grading, and chain narrators linked to the Arabic Rijal profiles |
 | **Alternate scopes (new)** | `?Select` mode now has real data: Qur'an (6,236 ayahs — Arabic + Urdu + English + Maarif tafsir), Seerah, History, Dictionaries and Arabic books |
@@ -106,6 +106,8 @@ Deploy the folder to any static host (GitHub Pages, Netlify, Vercel, etc.). Open
 | `data.AM` | Full database — 33,018 narrator records (~7.2 MB UTF-8, line-delimited) |
 | `sahih_muslim.json` | Generated Sahih Muslim dataset — 7,748 hadiths, 57 books, 1,353 chapters, 14,155 chains, 1,996 mapped narrators (~5.3 MB) |
 | `sahih_muslim_tashkeel.json` | Lazy-loaded vocalized (Tashkeel) matn array for the Sahih Muslim reader (~7.4 MB) |
+| `sahih_muslim_extra.json.gz` | Enrichment for the Sahih Muslim reader: grading, takhreej, Urdu translations, cross-references and narrator links (1.8 MB gzip) |
+| `tools/build_sm_extra.py` | Builder for the Sahih Muslim enrichment pack |
 | `rijal_ar/` | Arabic Rijal pack (gzip JSON): 34,109 profiles, Jarh & Ta'dil quotes, teacher/student edges, isnad appearances, book list and hadith index |
 | `books/` | Hadith Books pack: `catalog.json` plus per-book gzip shards (Sahih Sitta by default; `--books all` copies all 58) |
 | `tools/build_rijal_ar.py` | Builder that reads the `islamicurdubooks-scraper` SQLite database and writes the `rijal_ar/` pack |
@@ -232,6 +234,22 @@ Text is cleaned of inline book markup, whitespace-collapsed and capped per page 
 ```bash
 python tools/build_alt_datasets.py
 python tools/build_alt_datasets.py --quran-budget-mb 13 --all-budget-mb 26
+```
+
+### 5.8 Sahih Muslim Enrichment (`sahih_muslim_extra.json.gz`)
+The original Sahih Muslim reader is built from the two Excel files. It is enriched by matching Excel `HadithNo` directly to the scraped `hadith_no` (7,563 / 7,748 mapped):
+
+| Field | Contents |
+|---|---|
+| `map[]` | Excel hadith index → scraped primary key (`0` when unmatched) |
+| `x{}` | Per hadith: grading, takhreej, up to 2 Urdu translations, relation count, top 3 cross-references `[book, number, grade, similarity, isTakhreej]` |
+| `books{}` | Referenced book id → Arabic book name |
+| `narr{}` | Excel narrator id → Arabic Rijal `rawy_id` (1,175 conservative matches) |
+
+The reader shows a **Source enrichment** block under each matn (grading, expandable Urdu translation, takhreej and clickable cross-references). Cross-references open the internal Books reader for the six bundled books and the source page otherwise. Narrator sheets gain an **Open Arabic profile & Jarh/Ta'dil** button when the narrator is matched.
+
+```bash
+python tools/build_sm_extra.py
 ```
 
 ---

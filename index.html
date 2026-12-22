@@ -3662,6 +3662,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
   const SM_PAGE_SIZE = 20;
   const SM_DATA_KEY = 'rijal_sm_data_v1';
   const SM_TASHKEEL_KEY = 'rijal_sm_tashkeel_v1';
+  const SM_EXTRA_KEY = 'rijal_sm_extra_v1';
 
   const muslimState = {
     data: null,
@@ -3683,6 +3684,8 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     narrNameNormCache: new Map(),
     appearancesCache: new Map(),
     amToNids: null,
+    extra: null,
+    extraPromise: null,
     searchTimer: null
   };
 
@@ -3834,6 +3837,26 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     if (state.activeDetailIdx >= 0 && document.getElementById('detailMuslimSection')) {
       renderDetailMuslimSection(state.activeDetailIdx);
     }
+    ensureSmExtra().then(extra => {
+      if (!extra) return;
+      if (state.activeTab === 'muslim') rerenderMuslimVisible();
+      if (state.activeDetailIdx >= 0) renderDetailMuslimSection(state.activeDetailIdx);
+    });
+  }
+
+  function ensureSmExtra() {
+    if (muslimState.extra) return Promise.resolve(muslimState.extra);
+    if (muslimState.extraPromise) return muslimState.extraPromise;
+    muslimState.extraPromise = (async () => {
+      const text = await raFetchText('sahih_muslim_extra.json.gz', SM_EXTRA_KEY);
+      muslimState.extra = JSON.parse(text);
+      muslimState.extraPromise = null;
+      return muslimState.extra;
+    })().catch(() => {
+      muslimState.extraPromise = null;
+      return null;
+    });
+    return muslimState.extraPromise;
   }
 
   function enterMuslimTab() {
@@ -3867,7 +3890,10 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     muslimState.loadError = null;
     muslimState.appearancesCache.clear();
     muslimState.narrNameNormCache.clear();
+    muslimState.extra = null;
+    muslimState.extraPromise = null;
     try { await IDB.set(SM_DATA_KEY, ''); } catch (e) {}
+    try { await IDB.set(SM_EXTRA_KEY, ''); } catch (e) {}
     updateMuslimLoadingUI();
     try {
       await ensureMuslimData();
@@ -4164,6 +4190,54 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     muslimState.results = results;
   }
 
+  function smExtraHtml(hi) {
+    const extra = muslimState.extra;
+    if (!extra || !extra.map) return '';
+    const pk = extra.map[hi];
+    if (!pk) return '';
+    const x = extra.x[String(pk)];
+    if (!x) return '';
+    const grading = x[0] || '';
+    const takhreej = x[1] || '';
+    const ur = x[2] || [];
+    const relCount = x[3] || 0;
+    const rels = x[4] || [];
+    const books = extra.books || {};
+    const relChips = rels.map(r => {
+      const b = r[0], num = r[1], g = r[2] || '', tk = r[4];
+      const name = books[String(b)] || (smT('کتاب', 'Book') + ' ' + b);
+      return `<button type="button" class="chip text-[11px] py-0.5" onclick="raOpenHadith(${b}, '${escHtml(String(num))}')" title="${escHtml(g)}">
+        <span>${escHtml(name)} #${escHtml(String(num))}</span>
+        ${tk ? '<span class="badge badge-slate">تخریج</span>' : ''}
+      </button>`;
+    }).join('');
+    return `
+      <div class="p-3 rounded-xl space-y-2 border" style="background: var(--surface); border-color: var(--border);">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] font-bold flex items-center gap-1" style="color: var(--primary);">
+            <i data-lucide="file-text" class="w-3.5 h-3.5"></i> ${smT('اضافی معلومات (ماخذ)', 'Source enrichment')}
+          </span>
+          ${grading ? `<span class="badge badge-emerald badge-nowrap">${escHtml(grading.length > 50 ? grading.slice(0, 50) + '…' : grading)}</span>` : ''}
+          ${relCount ? `<span class="badge badge-slate">${relCount.toLocaleString()} ${smT('روابط', 'links')}</span>` : ''}
+        </div>
+        ${ur.length ? `<details class="rounded-lg p-2" style="background: var(--surface-2);">
+          <summary class="cursor-pointer text-xs font-bold" style="color: var(--primary);">اردو ترجمہ (${ur.length})</summary>
+          <div class="mt-2 space-y-2">${ur.map(t => `<div class="space-y-1">
+            ${t[0] ? `<div class="text-[10px]" style="color: var(--text-subtle);">${escHtml(t[0])}</div>` : ''}
+            <div class="text-xs leading-relaxed" dir="auto">${escHtml(t[1])}</div>
+          </div>`).join('')}</div>
+        </details>` : ''}
+        ${takhreej ? `<details class="rounded-lg p-2" style="background: var(--surface-2);">
+          <summary class="cursor-pointer text-xs font-bold" style="color: var(--accent);">تخریج</summary>
+          <div class="mt-2 text-xs font-ar leading-loose" dir="auto">${escHtml(takhreej)}</div>
+        </details>` : ''}
+        ${relChips ? `<div class="space-y-1">
+          <div class="text-[10px] font-bold" style="color: var(--text-subtle);">کراس ریفرنسز</div>
+          <div class="flex flex-wrap gap-1">${relChips}</div>
+        </div>` : ''}
+      </div>`;
+  }
+
   function buildMuslimHadithCard(hi) {
     const data = muslimState.data;
     const h = data.hadiths[hi];
@@ -4205,6 +4279,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
         <div class="p-3 sm:p-3.5 rounded-xl" style="background: var(--surface-2);">
           <div class="hadith-ar">${textHtml}</div>
         </div>
+        ${smExtraHtml(hi)}
         <div class="p-3 rounded-xl space-y-2 border" style="background: var(--surface); border-color: var(--border);">
           <div class="text-[11px] font-bold flex items-center gap-1.5" style="color: var(--primary);">
             <i data-lucide="git-branch" class="w-3.5 h-3.5"></i>
@@ -4519,6 +4594,18 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
       return;
     }
 
+    const extraNarr = (muslimState.extra && muslimState.extra.narr) || {};
+    let arabicRid = null;
+    for (const nid of nids) {
+      if (extraNarr[nid]) { arabicRid = extraNarr[nid]; break; }
+    }
+    const arabicBtn = arabicRid
+      ? `<button type="button" class="chip chip-soft text-xs w-full justify-center" onclick="openRijalArById(${arabicRid})">
+          <i data-lucide="scroll-text" class="w-3.5 h-3.5"></i>
+          ${smT('عربی پروفائل اور جرح و تعدیل دیکھیں', 'Open Arabic profile & Jarh/Ta\'dil')}
+        </button>`
+      : '';
+
     const seen = new Set();
     const appearanceList = [];
     for (const nid of nids) {
@@ -4566,6 +4653,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     }).join('');
 
     holder.innerHTML = `
+      ${arabicBtn ? `<div class="card p-2.5">${arabicBtn}</div>` : ''}
       <div class="card p-3.5 space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="text-xs font-bold flex items-center gap-1.5" style="color: var(--primary);">
