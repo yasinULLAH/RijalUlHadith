@@ -71,7 +71,7 @@ The application has **no backend and no login**. Every record is stored in the l
 | **Comparison** | Up to 3 narrators side-by-side, pairwise contemporary-overlap estimate, shared cities, demo comparison |
 | **Research tools** | Bookmarks, auto-saving notes per narrator, search history (last 25), JSON backup & restore, export up to 500 result records to TXT |
 | **Analytics** | 4 KPI cards, Chart.js century bar chart, top 14 cities of Hadith |
-| **UI/UX** | 4 themes (Daylight, Compact, Soft Neumorphism, Night), 85–140% font scale, 3 script fonts, Urdu/English toggle with RTL/LTR, fullscreen, mobile bottom nav + desktop side rail, bottom sheets, toasts, confirmation modal |
+| **UI/UX** | 4 themes (Daylight, Compact, Soft Neumorphism, Night), 85–140% font scale, 3 script fonts, Urdu/English toggle with RTL/LTR, fullscreen, mobile bottom nav + desktop side rail, bottom sheets, toasts, confirmation modal, desktop horizontal scrolling for every chip row (chapters, options, sections) |
 | **Offline/PWA** | IndexedDB dataset cache, service worker app-shell cache, installable manifest, graceful fallback file picker when `data.AM` cannot be fetched |
 | **Data formats** | Newline-delimited or `--1--`-delimited records; local `data.AM` (or `.am`, `.txt`, `.json`) upload; optional alternate databases in `?Select` mode |
 

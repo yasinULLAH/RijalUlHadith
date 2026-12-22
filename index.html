@@ -458,6 +458,31 @@
   /* Horizontal scrollbars clean */
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  .no-scrollbar:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 10px; }
+
+  /* Desktop: the horizontal chip rows (search options, operator bar, recent
+     searches, chapters, sections…) must stay reachable with a mouse. Touch
+     devices keep the clean hidden bar, but on a desktop we reveal a slim
+     scrollbar so the overflow is visible and draggable. */
+  @media (hover: hover) and (pointer: fine) {
+    .no-scrollbar::-webkit-scrollbar { display: block; height: 6px; }
+    .no-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .no-scrollbar::-webkit-scrollbar-thumb {
+      background: var(--scrollbar-thumb);
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background-clip: padding-box;
+    }
+    .no-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: var(--scrollbar-thumb-hover);
+      background-clip: padding-box;
+    }
+    .no-scrollbar::-webkit-scrollbar-thumb:active {
+      background: var(--scrollbar-thumb-active);
+      background-clip: padding-box;
+    }
+    .no-scrollbar { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) transparent; }
+  }
 
   /* Toast */
   .toast-wrap {
@@ -6436,6 +6461,41 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     io.observe(sentinel);
   }
 
+  // --- Horizontal chip rows: make them reachable with a mouse on desktop ---
+  // The chip rows (search options, operator bar, recent searches, chapters,
+  // sections…) scroll horizontally, but the scrollbar is hidden on touch
+  // devices, which left desktop users with no way to reach off-screen items.
+  // We therefore (a) reveal a slim scrollbar on desktop (see CSS) and
+  // (b) translate the vertical mouse wheel into a horizontal scroll.
+  function setupHorizontalScroll() {
+    document.querySelectorAll('.no-scrollbar').forEach(el => {
+      if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+    });
+
+    document.addEventListener('wheel', e => {
+      if (e.ctrlKey) return; // leave pinch-zoom alone
+      const t = e.target;
+      const el = (t && t.closest) ? t.closest('.no-scrollbar') : null;
+      if (!el) return;
+      const max = el.scrollWidth - el.clientWidth;
+      if (max <= 1) return;                            // nothing to scroll
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; // native horizontal
+      const dy = e.deltaMode === 1 ? e.deltaY * 16
+        : e.deltaMode === 2 ? e.deltaY * el.clientHeight
+        : e.deltaY;
+      if (!dy) return;
+      // RTL containers report scrollLeft as 0 at the start and negative once
+      // scrolled onward, so "forward" means decreasing scrollLeft there.
+      const rtl = getComputedStyle(el).direction === 'rtl';
+      const cur = el.scrollLeft;
+      let next = rtl ? cur - dy : cur + dy;
+      next = rtl ? Math.max(-max, Math.min(0, next)) : Math.max(0, Math.min(max, next));
+      if (next === cur) return;                       // at the edge → page scrolls
+      e.preventDefault();
+      el.scrollLeft = next;
+    }, { passive: false });
+  }
+
   // --- Keyboard Shortcuts ---
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
@@ -6467,6 +6527,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     renderRegexGuideCards();
     loadSearchHistory();
     setupInfiniteScroll();
+    setupHorizontalScroll();
     renderMuslimTashkeelButton();
     lucide.createIcons();
     bootDatabase();
