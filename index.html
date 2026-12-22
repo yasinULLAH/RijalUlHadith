@@ -5702,9 +5702,26 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     raPopulateControls();
     raApplySearch();
     if (rijalArState.pendingAm !== null) {
-      const rid = rijalArState.byAm.get(rijalArState.pendingAm);
+      const amIdx = rijalArState.pendingAm;
+      const rid = rijalArState.byAm.get(amIdx);
       rijalArState.pendingAm = null;
-      if (rid !== undefined) setTimeout(() => openRijalArDetail(rid), 120);
+      if (rid !== undefined) {
+        setTimeout(() => openRijalArDetail(rid), 120);
+      } else {
+        const rec = state.records && state.records[amIdx];
+        const fallbackName = rec ? (rec.arName || '').replace(/\(.*?\)/g, '').trim().split(/\s+/).slice(0, 3).join(' ') : '';
+        if (fallbackName) {
+          const inp = document.getElementById('raSearchInput');
+          if (inp) inp.value = fallbackName;
+          rijalArState.query = fallbackName;
+          const clr = document.getElementById('raClearSearch');
+          if (clr) clr.classList.remove('hidden');
+          raApplySearch();
+          showToast(raT('براہِ راست لنک موجود نہیں — نام سے تلاش کر دی گئی ہے', 'No direct link found — searching by name'));
+        } else {
+          showToast(raT('اس راوی کی عربی پروفائل منسلک نہیں ملی', 'No linked Arabic Rijal profile found'));
+        }
+      }
     }
     if (rijalArState.pendingRid !== null) {
       const rid = rijalArState.pendingRid;
@@ -6027,8 +6044,21 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
   }
 
   window.requestRijalArForAm = function(amIdx) {
+    closeSheet('detailSheet');
+    if (rijalArState.rows) {
+      const rid = rijalArState.byAm.get(amIdx);
+      if (rid !== undefined) {
+        openRijalArDetail(rid);
+        return;
+      }
+      rijalArState.pendingAm = amIdx;
+      switchTab('rijal');
+      afterRijalArDataLoaded();
+      return;
+    }
     rijalArState.pendingAm = amIdx;
     switchTab('rijal');
+    showToast(raT('عربی رجال کا ڈیٹا لوڈ ہو رہا ہے...', 'Loading Arabic Rijal data...'));
   };
 
   // ============================================================

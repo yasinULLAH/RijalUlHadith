@@ -2276,7 +2276,7 @@
             <i data-lucide="layers" class="w-5 h-5" style="color: var(--md-primary);"></i>
             <span>ڈیٹاسیٹ کا نقشہ (Dataset Map)</span>
           </h2>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs leading-relaxed">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs leading-relaxed">
             <div class="dataset-tile">
               <div class="flex items-center justify-between gap-2">
                 <strong style="color: var(--md-primary);">اردو رجال</strong>
@@ -2290,20 +2290,6 @@
                 <span class="badge badge-amber tabular-nums">34,104</span>
               </div>
               <div style="color: var(--md-text-secondary);">180,868 جرح و تعدیل اقوال، ابن حجر/ذہبی رتبے، اساتذہ و شاگرد اور 58 کتب اسانید۔</div>
-            </div>
-            <div class="dataset-tile">
-              <div class="flex items-center justify-between gap-2">
-                <strong style="color: var(--md-primary);">کتبِ حدیث</strong>
-                <span class="badge badge-slate tabular-nums">36,270</span>
-              </div>
-              <div style="color: var(--md-text-secondary);">صحیح ستہ مع اردو ترجمہ، تخریج، حکم اور اسناد + 49 اضافی مجموعے۔</div>
-            </div>
-            <div class="dataset-tile">
-              <div class="flex items-center justify-between gap-2">
-                <strong style="color: var(--md-primary);">قرآن و دیگر</strong>
-                <span class="badge badge-slate tabular-nums">6,236</span>
-              </div>
-              <div style="color: var(--md-text-secondary);">قرآن مع اردو/انگریزی و تفسیر، سیرت، تاریخ، لغات اور عربی کتب۔</div>
             </div>
           </div>
         </div>
@@ -5463,29 +5449,22 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
 
   window.openMuslimForNarrator = async function(nid) {
     if (!muslimState.data) {
-      try {
-        await ensureMuslimData();
-      } catch (e) {
-        showToast(smT('صحیح مسلم ڈیٹا دستیاب نہیں', 'Sahih Muslim data unavailable'));
-        return;
-      }
+      try { await ensureMuslimData(); } catch (e) { return; }
     }
-    nid = parseInt(nid, 10);
-    closeSheet('detailSheet');
-    muslimState.searchQuery = '';
-    muslimState.narratorFilter = nid;
-    muslimState.activeBook = 'all';
-    muslimState.activeSection = null;
-    muslimState.focusHadith = null;
-    const input = document.getElementById('smSearchInput');
-    if (input) input.value = '';
-    const clearBtn = document.getElementById('smClearSearch');
-    if (clearBtn) clearBtn.classList.add('hidden');
-    switchTab('search');
-    setTimeout(() => {
-      const controls = document.getElementById('smControls');
-      if (controls) controls.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 80);
+    const n = getMuslimNarrator(parseInt(nid, 10));
+    if (!n) return;
+    if (n.am !== undefined && n.am !== null && state.records[n.am]) {
+      openNarratorDetail(n.am);
+      return;
+    }
+    const q = (n.ar || n.en || '').trim();
+    if (q) {
+      closeSheet('detailSheet');
+      switchTab('search');
+      const input = document.getElementById('txt');
+      if (input) input.value = q;
+      executeSearch(true);
+    }
   };
 
   window.openMuslimHadith = async function(hi) {
@@ -5597,9 +5576,6 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
               <span class="badge badge-slate">${smT('کتاب', 'Book')} ${ch}: ${escHtml(bookLabel)}</span>
               ${sec ? `<span class="badge badge-amber" title="${escHtml(sec)}">${escHtml(sec.length > 55 ? sec.slice(0, 55) + '…' : sec)}</span>` : ''}
             </div>
-            <button type="button" class="chip chip-soft text-xs py-1" onclick="openMuslimHadith(${a.h})">
-              <i data-lucide="book-open" class="w-3 h-3"></i> ${smT('حدیث کھولیں', 'Open Hadith')}
-            </button>
           </div>
           <div class="font-ar text-sm leading-relaxed" dir="rtl">${escHtml(snippet)}</div>
           ${chain.length ? buildMuslimChainPills(chain, { compact: true }) : ''}
@@ -5621,10 +5597,6 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
           <span class="text-xs" style="color: var(--text-subtle);">${appearanceList.length > MAX_SHOW
             ? smT(`پہلی ${Math.min(preview.length, MAX_SHOW)} احادیث دکھائی گئی ہیں (کل ${uniqueHadiths} احادیث، ${appearanceList.length} اسانید)`, `Showing first ${preview.length} of ${uniqueHadiths} hadiths (${appearanceList.length} sanad appearances)`)
             : smT('تمام اسانید دکھائی گئی ہیں', 'All sanad appearances shown')}</span>
-          <button type="button" class="chip chip-soft text-xs" onclick="openMuslimForNarrator(${nids[0]})">
-            <i data-lucide="list" class="w-3.5 h-3.5"></i>
-            ${smT('صحیح مسلم میں تمام احادیث دیکھیں', 'View all hadiths in Sahih Muslim')}
-          </button>
         </div>
       </div>`;
     if (window.lucide) lucide.createIcons();
@@ -5664,7 +5636,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
       const n = getMuslimNarrator(nid);
       const name = n ? (n.ar || n.en || ('#' + nid)) : ('#' + nid);
       const shortName = name.length > 42 ? name.slice(0, 42) + '…' : name;
-      return `<button type="button" class="chip chip-soft text-xs" title="${escHtml((n && n.en ? n.en + ' — ' : '') + smT('صحیح مسلم میں احادیث دیکھیں', 'View hadiths in Sahih Muslim'))}" onclick="openMuslimForNarrator(${nid})">
+      return `<button type="button" class="chip chip-soft text-xs" title="${escHtml((n && n.en ? n.en + ' — ' : '') + smT('پروفائل دیکھیں یا تلاش کریں', 'Open narrator profile or search'))}" onclick="openMuslimForNarrator(${nid})">
         <span class="font-ar">${escHtml(shortName)}</span>
         <span class="badge badge-emerald">${cnt.toLocaleString()}</span>
       </button>`;
@@ -6042,9 +6014,26 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     raPopulateControls();
     raApplySearch();
     if (rijalArState.pendingAm !== null) {
-      const rid = rijalArState.byAm.get(rijalArState.pendingAm);
+      const amIdx = rijalArState.pendingAm;
+      const rid = rijalArState.byAm.get(amIdx);
       rijalArState.pendingAm = null;
-      if (rid !== undefined) setTimeout(() => openRijalArDetail(rid), 120);
+      if (rid !== undefined) {
+        setTimeout(() => openRijalArDetail(rid), 120);
+      } else {
+        const rec = state.records && state.records[amIdx];
+        const fallbackName = rec ? (rec.arName || '').replace(/\(.*?\)/g, '').trim().split(/\s+/).slice(0, 3).join(' ') : '';
+        if (fallbackName) {
+          const inp = document.getElementById('raSearchInput');
+          if (inp) inp.value = fallbackName;
+          rijalArState.query = fallbackName;
+          const clr = document.getElementById('raClearSearch');
+          if (clr) clr.classList.remove('hidden');
+          raApplySearch();
+          showToast(raT('براہِ راست لنک موجود نہیں — نام سے تلاش کر دی گئی ہے', 'No direct link found — searching by name'));
+        } else {
+          showToast(raT('اس راوی کی عربی پروفائل منسلک نہیں ملی', 'No linked Arabic Rijal profile found'));
+        }
+      }
     }
     if (rijalArState.pendingRid !== null) {
       const rid = rijalArState.pendingRid;
@@ -6367,8 +6356,21 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
   }
 
   window.requestRijalArForAm = function(amIdx) {
+    closeSheet('detailSheet');
+    if (rijalArState.rows) {
+      const rid = rijalArState.byAm.get(amIdx);
+      if (rid !== undefined) {
+        openRijalArDetail(rid);
+        return;
+      }
+      rijalArState.pendingAm = amIdx;
+      switchTab('rijal');
+      afterRijalArDataLoaded();
+      return;
+    }
     rijalArState.pendingAm = amIdx;
     switchTab('rijal');
+    showToast(raT('عربی رجال کا ڈیٹا لوڈ ہو رہا ہے...', 'Loading Arabic Rijal data...'));
   };
 
   // ============================================================
@@ -6884,7 +6886,6 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
   };
 
   window.bkGoToHadith = async function(bookId, num) {
-    switchTab('search');
     try {
       await ensureBookCatalog();
       const b = bookState.catalog.books.find(x => String(x.id) === String(bookId));
