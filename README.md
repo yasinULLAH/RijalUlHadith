@@ -63,7 +63,7 @@ The application has **no backend and no login**. Every record is stored in the l
 | **Search** | Live search (180 ms debounce), plain text, regex operators, AND (`&`) / OR (`/`) logic, order-independent AND, diacritic/harakat ignoring, English→Urdu dictionary, synonyms, exact-word matching |
 | **Sahih Muslim** | 7,748 hadiths across 57 books and 1,353 chapters, with 14,155 isnad chains; clickable narrator chains, Tashkeel toggle, matn/narrator search, and narrator-detail appearance links — plus grading, takhreej, Urdu translations and cross-references for 7,563 hadiths |
 | **Arabic Rijal (new)** | 34,109 Arabic narrator profiles, 180,868 Jarh & Ta'dil quotes with citations, Ibn Hajar / Dhahabi ranks, tabaqat, 295,874 teacher/student links, and 6.33M isnad appearances across all 58 hadith books |
-| **Hadith Books (new)** | Sahih Sitta reader — 36,270 hadiths across Bukhari, Muslim, Abu Dawud, Tirmidhi, Nasa'i and Ibn Majah, with Arabic (tashkeel toggle), Urdu translations, takhreej, grading, and chain narrators linked to the Arabic Rijal profiles |
+| **Hadith Books (new)** | Sahih Sitta reader — 36,270 hadiths across Bukhari, Muslim, Abu Dawud, Tirmidhi, Nasa'i and Ibn Majah, with Arabic (tashkeel toggle), Urdu translations, takhreej, grading, and chain narrators linked to the Arabic Rijal profiles. **49 further collections** (Muwatta Malik, Musnad Ahmad, Riyad al-Salihin, Bulugh al-Maram, Mishkat, Adab al-Mufrad, …) are listed and load **on demand only** — nothing extra is downloaded until you pick a book |
 | **Alternate scopes (new)** | `?Select` mode now has real data: Qur'an (6,236 ayahs — Arabic + Urdu + English + Maarif tafsir), Seerah, History, Dictionaries and Arabic books |
 | **Filters** | Record type, death-century era (6 ranges), manner of death, 9 city facets, search scope (all / name / family / geo), secondary refinement inside results |
 | **Sorting** | Relevance, shortest, death year ascending, death year descending, alphabetical |
@@ -109,7 +109,7 @@ Deploy the folder to any static host (GitHub Pages, Netlify, Vercel, etc.). Open
 | `sahih_muslim_extra.json.gz` | Enrichment for the Sahih Muslim reader: grading, takhreej, Urdu translations, cross-references and narrator links (1.8 MB gzip) |
 | `tools/build_sm_extra.py` | Builder for the Sahih Muslim enrichment pack |
 | `rijal_ar/` | Arabic Rijal pack (gzip JSON): 34,109 profiles, Jarh & Ta'dil quotes, teacher/student edges, isnad appearances, book list and hadith index |
-| `books/` | Hadith Books pack: `catalog.json` plus per-book gzip shards (Sahih Sitta by default; `--books all` copies all 58) |
+| `books/` | Hadith Books pack: `catalog.json` (all books with a `default` flag and shard size) plus per-book gzip shards. The 6 canonical books are bundled/installed; the other collections are listed and downloaded **only when the user selects them** |
 | `tools/build_rijal_ar.py` | Builder that reads the `islamicurdubooks-scraper` SQLite database and writes the `rijal_ar/` pack |
 | `tools/build_hadith_books.py` | Builder that copies the scraper's per-book shards and generates `books/catalog.json` |
 | `quran.AM`, `seerat.AM`, `tareekh.AM`, `lughat.AM`, `arabi.AM`, `All.AM` | Alternate search scopes for `?Select` mode, built from the Maktaba Jibreel datasets (document records) |
@@ -198,17 +198,18 @@ The **کتب حدیث** tab reads per-book shards exported from the scraper:
 
 | File | Contents |
 |---|---|
-| `catalog.json` | Selected books with author, death year, hadith count, shard name and chapter list `[id, no, title_ar, title_ur, title_en, count]` |
+| `catalog.json` | Every readable book with author, death year, hadith count, shard name, shard `size` (bytes), a `default` flag and the chapter list `[id, no, title_ar, title_ur, title_en, count]` |
 | `book-XX-<slug>.json.gz` | `{book_id, slug, hadiths: [...]}`; each hadith has `pk, num, scheme, chap_id, bab_ar/ur/en, ch_ar/ur/en, ar, ap, notes, takhreej, grading, ur[], en[], narrs[], meta, src` |
 
-The UI decompresses a shard with `DecompressionStream`, caches the raw text in IndexedDB, and builds a normalized in-book search index (Arabic + Urdu + English + number + chapter). Narrator IDs in `narrs[]` are the same `rawy_id`s used by the Arabic Rijal pack, so chain chips open the full Jarh & Ta'dil profile. Appearance chips in the Arabic Rijal tab deep-link into the reader for the six bundled books (other books open the source page).
+**Default vs on-demand books.** The six canonical books (`id` 1–6) are marked `"default": true` and are the only ones offered as *installed*. Every other collection has `"default": false` and appears in the book selector under **مزید کتب (پہلی بار کھولنے پر ڈاؤن لوڈ)** with a `⬇` marker and its approximate size. Such a book is **not fetched by default** — its shard is downloaded the first time the user selects it, then cached in IndexedDB and shown as `✔ محفوظ`. The selector groups the two sets with `<optgroup>`. Books with zero scraped hadiths are omitted by the builder.
+
+The UI decompresses a shard with `DecompressionStream`, caches the raw text in IndexedDB, and builds a normalized in-book search index (Arabic + Urdu + English + number + chapter). Narrator IDs in `narrs[]` are the same `rawy_id`s used by the Arabic Rijal pack, so chain chips open the full Jarh & Ta'dil profile. Appearance chips in the Arabic Rijal tab deep-link into the reader for **any catalogued book** — if it is not yet downloaded it loads on the spot, and only falls back to the source page when the load fails.
 
 **Rebuild / extend**:
 
 ```bash
-python tools/build_hadith_books.py                   # 6 canonical books (~33 MB)
-python tools/build_hadith_books.py --books all       # all 58 books (~245 MB)
-python tools/build_hadith_books.py --books 1,2,23    # custom selection
+python tools/build_hadith_books.py                   # all books (6 default + the rest on-demand, ~245 MB)
+python tools/build_hadith_books.py --books 1,2,3     # a custom selection
 ```
 
 ### 5.7 Alternate Search Scopes (`?Select`)

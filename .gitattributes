@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Pre-compressed hadith book shards must never be normalized
+*.gz binary

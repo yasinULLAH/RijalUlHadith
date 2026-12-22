@@ -7,13 +7,16 @@ Sources (read-only):
   ../islamicurdubooks-scraper/data/books/book-XX-<slug>.json.gz (hadith shards)
 
 Outputs (books/):
-  catalog.json            selected books with chapters
+  catalog.json            all selected books with chapters, a `default` flag
+                          and the shard size (bytes)
   book-XX-<slug>.json.gz  hadith shards copied from the scraper export
 
+The 6 canonical books (ids 1-6) are flagged `"default": true`; every other book
+is `"default": false` and is only loaded when the user picks it in the app.
+
 Run:
-  python tools/build_hadith_books.py                 # 6 canonical books
-  python tools/build_hadith_books.py --books all     # all 58 books (~245 MB)
-  python tools/build_hadith_books.py --books 1,2,3
+  python tools/build_hadith_books.py                 # all 58 books (6 default)
+  python tools/build_hadith_books.py --books 1,2,3   # a custom selection
 """
 
 import argparse
@@ -29,7 +32,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_DB = os.path.join(ROOT, '..', 'islamicurdubooks-scraper', 'data', 'islamic_urdu_books.sqlite3')
 DEFAULT_SRC = os.path.join(ROOT, '..', 'islamicurdubooks-scraper', 'data', 'books')
 OUT_DIR = os.path.join(ROOT, 'books')
-DEFAULT_BOOKS = '1,2,3,4,5,6'
+DEFAULT_BOOKS = 'all'
+# Books always offered as "installed" in the app; the rest download on demand.
+DEFAULT_IDS = {1, 2, 3, 4, 5, 6}
 
 
 def main():
@@ -72,13 +77,20 @@ def main():
         dst = os.path.join(args.out, name)
         count = con.execute('SELECT COUNT(*) FROM hadiths WHERE book_id=?', (b['id'],)).fetchone()[0]
 
+        # Books with no scraped hadiths cannot be read in the app — skip them.
+        if count <= 0:
+            print('  skip empty: %s' % name)
+            continue
+
+        size = 0
         if os.path.exists(src):
             if args.force or not os.path.exists(dst) or os.path.getmtime(src) > os.path.getmtime(dst):
                 shutil.copy2(src, dst)
                 copied += 1
             else:
                 skipped += 1
-            total_bytes += os.path.getsize(dst) if os.path.exists(dst) else 0
+            size = os.path.getsize(dst) if os.path.exists(dst) else 0
+            total_bytes += size
         else:
             missing += 1
             print('  missing shard:', name)
@@ -106,16 +118,22 @@ def main():
             'death': b['death_year_hijri'],
             'declared': b['declared_hadiths'] or 0,
             'count': count,
+            'size': size,
+            'default': b['id'] in DEFAULT_IDS,
             'shard': name,
             'chapters': chapters,
         })
-        print('  book %2d %-38s hadiths=%-6d chapters=%d' % (b['id'], b['slug'], count, len(chapters)))
+        print('  book %2d %-38s hadiths=%-6d chapters=%-3d %s' % (
+            b['id'], b['slug'], count, len(chapters),
+            'default' if b['id'] in DEFAULT_IDS else 'optional'))
 
     catalog = {
-        'version': 1,
+        'version': 2,
         'generated': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
         'source': 'islamicurdubooks.com',
         'source_url': 'https://islamicurdubooks.com/',
+        'book_count': len(catalog_books),
+        'default_count': sum(1 for b in catalog_books if b['default']),
         'books': catalog_books,
     }
     tmp = os.path.join(args.out, 'catalog.json.tmp')

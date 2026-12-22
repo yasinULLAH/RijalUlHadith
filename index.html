@@ -1417,6 +1417,9 @@
                       class="w-full px-3 py-2.5 rounded-xl border outline-none text-sm font-semibold"
                       style="background: var(--surface-2); border-color: var(--border); color: var(--text);"></select>
             </div>
+            <p class="text-[11px] leading-relaxed" style="color: var(--text-subtle);" data-i18n="books_optional_note">
+              بنیادی کتب (صحیح ستہ) پہلے سے شامل ہیں۔ فہرست میں ⬇ والی کتب پہلے سے ڈاؤن لوڈ نہیں ہوتیں — صرف اُسی وقت لوڈ ہوتی ہیں جب آپ اُنہیں منتخب کریں۔
+            </p>
             <div class="space-y-1.5">
               <div class="text-[11px] font-bold" style="color: var(--text-subtle);" data-i18n="books_chapters">ابواب (Chapters)</div>
               <div id="bkChapterList" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
@@ -1649,7 +1652,7 @@
             </div>
             <div class="p-3 rounded-xl space-y-1" style="background: var(--surface-2);">
               <div class="font-bold" style="color: var(--primary);">کتبِ حدیث — صحیح ستہ</div>
-              <div>بخاری، مسلم، ابوداؤد، ترمذی، نسائی، ابن ماجہ: <b>36,270</b> احادیث، اردو ترجمے، تخریج، احکام اور اسناد۔</div>
+              <div>بخاری، مسلم، ابوداؤد، ترمذی، نسائی، ابن ماجہ: <b>36,270</b> احادیث، اردو ترجمے، تخریج، احکام اور اسناد۔ مزید <b>49</b> مجموعے (موطا، مسند احمد، ریاض الصالحین، بلوغ المرام وغیرہ) فہرست میں موجود ہیں اور صرف منتخب کرنے پر ڈاؤن لوڈ ہوتے ہیں۔</div>
             </div>
             <div class="p-3 rounded-xl space-y-1" style="background: var(--surface-2);">
               <div class="font-bold" style="color: var(--primary);">قرآن و دیگر — ?Select</div>
@@ -2549,6 +2552,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
   window.reloadDatabaseFromNetwork = async function() {
     await IDB.clear();
     store.remove('db');
+    store.remove(BK_INSTALLED_KEY);
     showToast('کیشے صاف کر کے دوبارہ لوڈ کیا جا رہا ہے...');
     bootDatabase();
   };
@@ -5568,7 +5572,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
       <div class="text-xs font-bold flex items-center gap-1.5" style="color: var(--primary);">
         <i data-lucide="library" class="w-4 h-4"></i> اسانید میں مقامات — ${list.length.toLocaleString()} احادیث، ${bookIds.length} کتب
       </div>
-      <div class="text-[10px]" style="color: var(--text-subtle);">نمبر پر کلک کر کے حدیث پڑھیں — صحیح ستہ ایپ کے اندر، باقی کتب اصل ماخذ پر کھلیں گی۔</div>`;
+      <div class="text-[10px]" style="color: var(--text-subtle);">نمبر پر کلک کر کے حدیث ایپ کے اندر پڑھیں۔ جو کتاب پہلے سے محفوظ نہ ہو گی وہ پہلی بار کھولنے پر خودبخود ڈاؤن لوڈ ہو جائے گی؛ نہ ہو سکے تو اصل ماخذ پر کھلے گی۔</div>`;
     for (const b of bookIds) {
       const book = rijalArState.bookById.get(b) || [b, '', 'کتاب ' + b, ''];
       const nums = byBook.get(b);
@@ -5591,7 +5595,10 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     try {
       await ensureBookCatalog();
       const b = bookState.catalog.books.find(x => String(x.id) === String(bookId));
-      if (b) { await bkGoToHadith(b.id, num); return; }
+      if (b) {
+        const opened = await bkGoToHadith(b.id, num);
+        if (opened) return;
+      }
     } catch (e) {}
     const url = `https://islamicurdubooks.com/hadith/hadith-.php?bookid=${bookId}&hadith_number=${encodeURIComponent(num)}`;
     window.open(url, '_blank', 'noopener');
@@ -5660,7 +5667,8 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
   // Hadith Books Module — Sahih Sitta reader (books/ shards)
   // ============================================================
   const BK_BASE = 'books/';
-  const BK_CATALOG_KEY = 'rijal_bk_catalog_v1';
+  const BK_CATALOG_KEY = 'rijal_bk_catalog_v2';
+  const BK_INSTALLED_KEY = 'rijal_bk_installed';
   const BK_PAGE = 20;
   const BK_PROGRESS = { wrap: 'bkLoadProgressWrap', bar: 'bkLoadProgressBar', pct: 'bkLoadPercent', detail: 'bkLoadDetail', label: 'bkLoadingText', phase: 'bkLoadPhase' };
 
@@ -5778,6 +5786,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
         (h.en || []).map(x => x.x || '').join(' ')
       ].join(' ')));
       bookState.bookPromise = null;
+      if (catBook.default === false) bkMarkInstalled(id);
       afterBookLoaded();
       return bookState.book;
     })().catch(err => {
@@ -5816,15 +5825,52 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     if (toggle) toggle.classList.toggle('active', bookState.showTashkeel);
   }
 
+  // Optional ("not bundled") books are tracked here once the user opens them.
+  function bkInstalledSet() {
+    const arr = store.getJSON(BK_INSTALLED_KEY, []) || [];
+    return new Set(arr.map(Number));
+  }
+
+  function bkMarkInstalled(id) {
+    const set = bkInstalledSet();
+    id = Number(id);
+    if (!set.has(id)) {
+      set.add(id);
+      store.setJSON(BK_INSTALLED_KEY, Array.from(set));
+    }
+  }
+
+  function bkBookOptionLabel(b, installed) {
+    const name = b.name_ar || b.name_en || ('کتاب ' + b.id);
+    const count = Number(b.count || 0).toLocaleString();
+    const size = b.size ? ' ~' + fmtSize(b.size) : '';
+    let mark = '';
+    if (b.default === false) {
+      mark = installed
+        ? raT('✔ محفوظ', '✔ saved') + ' · '
+        : '⬇ ' + raT('ڈاؤن لوڈ', 'download') + ' · ';
+    }
+    return `${mark}${name} — ${count}${size}`;
+  }
+
   function bkPopulateBookSelect() {
     const sel = document.getElementById('bkBookSelect');
     if (!sel || !bookState.catalog) return;
-    if (sel.dataset.ready !== '1') {
-      sel.innerHTML = bookState.catalog.books.map(b =>
-        `<option value="${b.id}">${escHtml(b.name_ar || b.name_en)} — ${Number(b.count).toLocaleString()}</option>`
-      ).join('');
-      sel.dataset.ready = '1';
+    const installed = bkInstalledSet();
+    const bundled = [];
+    const optional = [];
+    for (const b of bookState.catalog.books) {
+      (b.default === false ? optional : bundled).push(b);
     }
+    const optionHtml = (b) => `<option value="${b.id}" title="${escHtml(b.author_ar || b.name_en || '')}">${escHtml(bkBookOptionLabel(b, installed.has(Number(b.id))))}</option>`;
+    let html = '';
+    if (bundled.length) {
+      html += `<optgroup label="${escHtml(raT('بنیادی کتب (پہلے سے شامل)', 'Core books (installed)'))}">${bundled.map(optionHtml).join('')}</optgroup>`;
+    }
+    if (optional.length) {
+      html += `<optgroup label="${escHtml(raT('مزید کتب (پہلی بار کھولنے پر ڈاؤن لوڈ)', 'More books (download on first open)'))}">${optional.map(optionHtml).join('')}</optgroup>`;
+    }
+    sel.innerHTML = html;
     if (bookState.bookId) sel.value = String(bookState.bookId);
   }
 
@@ -5983,9 +6029,10 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
   window.enterBooksTab = function() {
     ensureBookCatalog()
       .then(cat => {
+        const firstCore = (cat.books.find(b => b.default !== false) || cat.books[0]).id;
         if (!bookState.bookId) {
-          const saved = Number(store.get('rijal_bk_book', '1')) || cat.books[0].id;
-          return loadBook(cat.books.find(b => b.id === saved) ? saved : cat.books[0].id);
+          const saved = Number(store.get('rijal_bk_book', '1')) || firstCore;
+          return loadBook(cat.books.find(b => b.id === saved) ? saved : firstCore);
         }
         return loadBook(bookState.bookId);
       })
@@ -6110,7 +6157,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     try {
       await ensureBookCatalog();
       const b = bookState.catalog.books.find(x => String(x.id) === String(bookId));
-      if (!b) { showToast('یہ کتاب ابھی شامل نہیں'); return; }
+      if (!b) { showToast('یہ کتاب دستیاب نہیں'); return false; }
       await loadBook(b.id);
       const input = document.getElementById('bkSearchInput');
       if (input) input.value = String(num);
@@ -6124,10 +6171,12 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
         if (String(bookState.book.hadiths[bookState.results[k]].num) === String(num)) { idx = bookState.results[k]; break; }
       }
       if (idx === -1) idx = bookState.results[0];
-      if (idx !== undefined && idx !== -1) openBookHadith(idx);
-      else showToast('حدیث نہیں ملی');
+      if (idx !== undefined && idx !== -1) { openBookHadith(idx); return true; }
+      showToast('حدیث نہیں ملی');
+      return false;
     } catch (e) {
       showToast('کتاب لوڈ نہیں ہو سکی');
+      return false;
     }
   };
 
@@ -6220,7 +6269,8 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
       explore_muslim_title: 'صحیح مسلم کے اعداد و شمار (Sahih Muslim Analytics)', explore_muslim_open: 'صحیح مسلم کھولیں',
       sm_kpi_hadiths: 'احادیث', sm_kpi_books: 'کتب', sm_kpi_sanads: 'اسانید', sm_kpi_narrators: 'راویان',
       books_title: 'کتبِ حدیث — صحیح ستہ اور مسانید',
-      books_desc: 'صحیح بخاری، مسلم، ابوداؤد، ترمذی، نسائی، ابن ماجہ — عربی متن (اعراب کے ساتھ)، اردو ترجمہ، تخریج، حکم اور اسناد کے راویوں سے عربی رجال پروفائل تک رسائی۔',
+      books_desc: 'صحیح بخاری، مسلم، ابوداؤد، ترمذی، نسائی، ابن ماجہ صحیح ستہ — عربی متن (اعراب کے ساتھ)، اردو ترجمہ، تخریج، حکم اور اسناد کے راویوں سے عربی رجال پروفائل تک رسائی۔',
+      books_optional_note: 'بنیادی کتب (صحیح ستہ) پہلے سے شامل ہیں۔ فہرست میں ⬇ والی کتب پہلے سے ڈاؤن لوڈ نہیں ہوتیں — صرف اُسی وقت لوڈ ہوتی ہیں جب آپ اُنہیں منتخب کریں۔',
       books_tashkeel: 'اعراب', books_chapters: 'ابواب (Chapters)'
     },
     en: {
@@ -6242,7 +6292,8 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
       explore_muslim_title: 'Sahih Muslim Analytics', explore_muslim_open: 'Open Sahih Muslim',
       sm_kpi_hadiths: 'Hadiths', sm_kpi_books: 'Books', sm_kpi_sanads: 'Asanid', sm_kpi_narrators: 'Narrators',
       books_title: 'Hadith Books — Sahih Sitta & Masanid',
-      books_desc: 'Sahih Bukhari, Muslim, Abu Dawud, Tirmidhi, Nasa\'i and Ibn Majah — Arabic matn with tashkeel, Urdu translations, takhreej, grading and chain narrators linked to Arabic Rijal profiles.',
+      books_desc: 'Sahih Bukhari, Muslim, Abu Dawud, Tirmidhi, Nasa\'i and Ibn Majah (Sahih Sitta) — Arabic matn with tashkeel, Urdu translations, takhreej, grading and chain narrators linked to Arabic Rijal profiles.',
+      books_optional_note: 'The core six (Sahih Sitta) are installed. Books marked with ⬇ in the list are not pre-downloaded — they load only when you select them.',
       books_tashkeel: 'Tashkeel', books_chapters: 'Chapters'
     }
   };
@@ -6282,10 +6333,12 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
   };
 
   window.confirmClearDbCache = function() {
-    openConfirm('آف لائن کیشے صاف کریں؟', 'اس سے IndexedDB میں محفوظ ڈیٹا صاف ہو جائے گا اور دوبارہ لوڈ کرنا ہوگا۔', async () => {
+    openConfirm('آف لائن کیشے صاف کریں؟', 'اس سے IndexedDB میں محفوظ ڈیٹا (ڈاؤن لوڈ شدہ مزید کتب سمیت) صاف ہو جائے گا اور دوبارہ لوڈ کرنا ہوگا۔', async () => {
       await IDB.clear();
       store.remove('db');
+      store.remove(BK_INSTALLED_KEY);
       showToast('آف لائن کیشے صاف ہو گیا');
+      if (bookState.catalog) bkPopulateBookSelect();
       bootDatabase();
     });
   };

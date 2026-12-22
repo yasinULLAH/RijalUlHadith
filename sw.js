@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rijal-ul-hadith-v6';
+const CACHE_NAME = 'rijal-ul-hadith-v7';
 const ASSETS = ['./', './index.html', './help.html', './vid.html', './icon.png', './manifest.webmanifest'];
 
 self.addEventListener('install', e => {
@@ -22,6 +22,11 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return;
+
+  // Hadith book shards (and the books catalog) are cached — decompressed — in
+  // IndexedDB by the app, so let the browser handle them directly instead of
+  // storing a second copy in the service-worker cache.
+  if (url.pathname.includes('/books/')) return;
 
   // Network-first for pages and app shell so updates show up immediately,
   // falling back to the cached copy when offline.
