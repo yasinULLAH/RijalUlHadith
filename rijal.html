@@ -1000,10 +1000,6 @@
       <i data-lucide="scroll-text" class="rail-icon"></i>
       <span class="rail-label" data-i18n="nav_rijal">رجال (عربی)</span>
     </button>
-    <button class="rail-btn" data-tab="books" onclick="switchTab('books')" title="کتب حدیث / Hadith Books">
-      <i data-lucide="library" class="rail-icon"></i>
-      <span class="rail-label" data-i18n="nav_books">کتب حدیث</span>
-    </button>
     <button class="rail-btn" data-tab="explore" onclick="switchTab('explore')" title="دریافت / Explore">
       <i data-lucide="compass" class="rail-icon"></i>
       <span class="rail-label" data-i18n="nav_explore">دریافت</span>
@@ -1102,19 +1098,6 @@
     </div>
     <input type="file" id="localDbFileInput" accept=".AM,.am,.txt,.json" class="hidden" onchange="handleLocalDbFile(event)">
 
-    <!-- Multi-DB Selector Bar (strictly preserved for ?Select URL mode) -->
-    <div id="multiDbBar" class="hidden px-3 pt-2">
-      <div class="max-w-7xl mx-auto card p-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-        <span class="text-xs font-bold px-2 shrink-0" style="color: var(--primary);">دائرہ تلاش:</span>
-        <button class="chip active" data-load="data.AM" onclick="loadAlternateDb(this)">رجال الحدیث (data.AM)</button>
-        <button class="chip" data-load="quran.AM" onclick="loadAlternateDb(this)">قرآن تفسیر</button>
-        <button class="chip" data-load="lughat.AM" onclick="loadAlternateDb(this)">لغات</button>
-        <button class="chip" data-load="seerat.AM" onclick="loadAlternateDb(this)">سیرت</button>
-        <button class="chip" data-load="tareekh.AM" onclick="loadAlternateDb(this)">تاریخ</button>
-        <button class="chip" data-load="arabi.AM" onclick="loadAlternateDb(this)">الکتب العربیۃ</button>
-        <button class="chip" data-load="All.AM" onclick="loadAlternateDb(this)">تمام کتب</button>
-      </div>
-    </div>
 
     <!-- ==================== TAB 1: SEARCH ==================== -->
     <main id="tab-search" class="tab-view active px-3 pt-3 pb-4">
@@ -1231,89 +1214,6 @@
     </main>
 
     <!-- ==================== TAB 2: SAHIH MUSLIM ==================== -->
-    <section id="tab-muslim" class="tab-view px-3 pt-3 pb-4">
-      <div class="max-w-7xl mx-auto space-y-3">
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-          <button class="chip text-xs" data-bkswitch="books" onclick="switchTab('books')"><i data-lucide="library" class="w-3.5 h-3.5"></i> صحیح ستہ / تمام کتب</button>
-          <button class="chip text-xs" data-bkswitch="muslim" onclick="switchTab('muslim')"><i data-lucide="book-open" class="w-3.5 h-3.5"></i> صحیح مسلم (تفصیلی)</button>
-        </div>
-        <div class="card p-3.5 sm:p-4 space-y-3" style="border-inline-start: 4px solid var(--primary);">
-          <div class="flex flex-wrap items-start justify-between gap-2">
-            <div class="min-w-0">
-              <h2 class="font-bold text-base sm:text-lg flex items-center gap-2">
-                <i data-lucide="book-open" class="w-5 h-5 shrink-0" style="color: var(--primary);"></i>
-                <span data-i18n="muslim_title">صحیح مسلم — حدیث، ابواب اور اسانید</span>
-              </h2>
-              <p class="text-xs mt-1 leading-relaxed" style="color: var(--text-subtle);" data-i18n="muslim_desc">
-                امام مسلم کی صحیح کی 7,748 احادیث، 57 کتب، 1,353 ابواب اور 14,155 اسانید — ہر سند کے راوی سے تفصیلی پروفائل منسلک ہے۔
-              </p>
-            </div>
-            <div class="flex items-center gap-1.5 flex-wrap shrink-0">
-              <button id="btnSmTashkeel" class="chip text-xs" onclick="toggleMuslimTashkeel()" title="Toggle Tashkeel / اعراب">
-                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                <span data-i18n="muslim_tashkeel">اعراب (Tashkeel)</span>
-              </button>
-              <button id="btnSmReload" class="icon-btn" onclick="reloadMuslimData()" title="Reload Sahih Muslim data">
-                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-              </button>
-            </div>
-          </div>
-
-          <div id="smLoadingBox" class="p-3 rounded-xl text-xs sm:text-sm flex flex-wrap items-center gap-2" style="background: var(--surface-2); color: var(--text-muted);">
-            <i id="smLoadingIcon" data-lucide="loader-2" class="w-4 h-4 sm-loading-spin shrink-0" style="color: var(--primary);"></i>
-            <span id="smLoadingText" class="flex-1 min-w-0">صحیح مسلم کا ڈیٹا لوڈ ہو رہا ہے...</span>
-            <button id="btnSmRetry" class="hidden chip chip-soft text-xs py-1" onclick="reloadMuslimData()" data-i18n="sm_retry">دوبارہ کوشش</button>
-            <div id="smLoadProgressWrap" class="w-full hidden space-y-1 mt-1">
-              <div class="progress-row"><span>ڈیٹا ڈاؤن لوڈ</span><span id="smLoadPercent">0%</span></div>
-              <div class="progress-track"><div id="smLoadProgressBar" class="progress-fill"></div></div>
-              <div id="smLoadDetail" class="text-[10px]" style="color: var(--text-subtle);"></div>
-            </div>
-          </div>
-
-          <div id="smControls" class="hidden space-y-2.5">
-            <div class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_minmax(200px,300px)] gap-2">
-              <div class="search-box">
-                <i data-lucide="search" class="w-4 h-4 shrink-0" style="color: var(--primary);"></i>
-                <input type="text" id="smSearchInput" class="search-input" dir="auto" autocomplete="off"
-                       data-i18n-placeholder="muslim_search_placeholder"
-                       placeholder="حدیث کا متن یا راوی تلاش کریں..."
-                       oninput="onMuslimSearchInput()" onkeydown="if(event.key==='Escape')clearMuslimSearch()">
-                <button id="smClearSearch" class="hidden p-1.5 rounded-lg cursor-pointer" style="color: var(--text-subtle);" onclick="clearMuslimSearch()" title="Clear">
-                  <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-              </div>
-              <select id="smBookSelect" onchange="onMuslimBookChange(this.value)"
-                      class="w-full px-3 py-2.5 rounded-xl border outline-none text-sm font-semibold"
-                      style="background: var(--surface-2); border-color: var(--border); color: var(--text);"></select>
-            </div>
-            <div id="smNarratorFilterBar" class="hidden flex-wrap items-center gap-2 p-2.5 rounded-xl text-xs" style="background: var(--accent-soft); color: var(--accent);"></div>
-            <div id="smSectionsWrap" class="space-y-1.5">
-              <div class="text-[11px] font-bold" style="color: var(--text-subtle);" data-i18n="muslim_sections">ابواب (Sections)</div>
-              <div id="smSectionsList" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs" style="color: var(--text-subtle);">
-              <span id="smResultsSummary"></span>
-              <span class="flex items-center gap-1.5">
-                <span id="smExtraStatus" class="badge badge-slate badge-nowrap hidden"></span>
-                <span id="smDataStatus" class="badge badge-emerald badge-nowrap"></span>
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div id="smHadithList" class="space-y-3"></div>
-        <div id="smLoadMoreWrap" class="hidden text-center">
-          <button id="btnSmLoadMore" class="chip chip-soft text-sm" onclick="loadMoreMuslimHadiths()">مزید احادیث دکھائیں</button>
-        </div>
-        <div id="smEmptyBox" class="hidden card p-8 text-center space-y-2">
-          <i data-lucide="search-x" class="w-9 h-9 mx-auto" style="color: var(--text-subtle);"></i>
-          <div class="font-bold text-base" data-i18n="muslim_empty_title">کوئی حدیث نہیں ملی</div>
-          <p class="text-xs" style="color: var(--text-subtle);" data-i18n="muslim_empty_desc">تلاش کا فقرہ بدلیں یا کتاب/باب منتخب کریں۔</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB: ARABIC RIJAL / JARH & TA'DIL ==================== -->
     <section id="tab-rijal" class="tab-view px-3 pt-3 pb-4">
       <div class="max-w-7xl mx-auto space-y-3">
         <div class="card p-3.5 sm:p-4 space-y-3" style="border-inline-start: 4px solid var(--accent);">
@@ -1418,88 +1318,6 @@
     </section>
 
     <!-- ==================== TAB: HADITH BOOKS (SAHIH SITTA) ==================== -->
-    <section id="tab-books" class="tab-view px-3 pt-3 pb-4">
-      <div class="max-w-7xl mx-auto space-y-3">
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-          <button class="chip text-xs" data-bkswitch="books" onclick="switchTab('books')"><i data-lucide="library" class="w-3.5 h-3.5"></i> صحیح ستہ / تمام کتب</button>
-          <button class="chip text-xs" data-bkswitch="muslim" onclick="switchTab('muslim')"><i data-lucide="book-open" class="w-3.5 h-3.5"></i> صحیح مسلم (تفصیلی)</button>
-        </div>
-        <div class="card p-3.5 sm:p-4 space-y-3" style="border-inline-start: 4px solid var(--primary);">
-          <div class="flex flex-wrap items-start justify-between gap-2">
-            <div class="min-w-0">
-              <h2 class="font-bold text-base sm:text-lg flex items-center gap-2">
-                <i data-lucide="library" class="w-5 h-5 shrink-0" style="color: var(--primary);"></i>
-                <span data-i18n="books_title">کتبِ حدیث — صحیح ستہ اور مسانید</span>
-              </h2>
-              <p class="text-xs mt-1 leading-relaxed" style="color: var(--text-subtle);" data-i18n="books_desc">
-                صحیح بخاری، مسلم، ابوداؤد، ترمذی، نسائی، ابن ماجہ — عربی متن (اعراب کے ساتھ)، اردو ترجمہ، تخریج، حکم اور اسناد کے راویوں سے عربی رجال پروفائل تک رسائی۔
-              </p>
-            </div>
-            <div class="flex items-center gap-1.5 flex-wrap shrink-0">
-              <button id="btnBkTashkeel" class="chip text-xs" onclick="toggleBooksTashkeel()" title="Toggle Tashkeel / اعراب">
-                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                <span data-i18n="books_tashkeel">اعراب</span>
-              </button>
-              <span id="bkDataStatus" class="badge badge-emerald badge-nowrap hidden"></span>
-              <button class="icon-btn" onclick="reloadBooksData()" title="Reload books data">
-                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-              </button>
-            </div>
-          </div>
-
-          <div id="bkLoadingBox" class="p-3 rounded-xl text-xs sm:text-sm flex flex-wrap items-center gap-2" style="background: var(--surface-2); color: var(--text-muted);">
-            <i id="bkLoadingIcon" data-lucide="loader-2" class="w-4 h-4 sm-loading-spin shrink-0" style="color: var(--primary);"></i>
-            <span id="bkLoadingText" class="flex-1 min-w-0">کتب کا ڈیٹا لوڈ ہو رہا ہے...</span>
-            <button id="btnBkRetry" class="hidden chip chip-soft text-xs py-1" onclick="reloadBooksData()">دوبارہ کوشش</button>
-            <div id="bkLoadProgressWrap" class="w-full hidden space-y-1 mt-1">
-              <div class="progress-row"><span id="bkLoadPhase">کتاب</span><span id="bkLoadPercent">0%</span></div>
-              <div class="progress-track"><div id="bkLoadProgressBar" class="progress-fill"></div></div>
-              <div id="bkLoadDetail" class="text-[10px]" style="color: var(--text-subtle);"></div>
-            </div>
-          </div>
-
-          <div id="bkControls" class="hidden space-y-2.5">
-            <div class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_minmax(200px,320px)] gap-2">
-              <div class="search-box">
-                <i data-lucide="search" class="w-4 h-4 shrink-0" style="color: var(--primary);"></i>
-                <input type="text" id="bkSearchInput" class="search-input" dir="auto" autocomplete="off"
-                       placeholder="عربی متن، اردو ترجمہ، حدیث نمبر یا باب تلاش کریں..."
-                       oninput="onBookSearchInput()" onkeydown="if(event.key==='Escape')clearBookSearch()">
-                <button id="bkClearSearch" class="hidden p-1.5 rounded-lg cursor-pointer" style="color: var(--text-subtle);" onclick="clearBookSearch()" title="Clear">
-                  <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-              </div>
-              <select id="bkBookSelect" onchange="onBookChange(this.value)"
-                      class="w-full px-3 py-2.5 rounded-xl border outline-none text-sm font-semibold"
-                      style="background: var(--surface-2); border-color: var(--border); color: var(--text);"></select>
-            </div>
-            <p class="text-[11px] leading-relaxed" style="color: var(--text-subtle);" data-i18n="books_optional_note">
-              بنیادی کتب (صحیح ستہ) پہلے سے شامل ہیں۔ فہرست میں ⬇ والی کتب پہلے سے ڈاؤن لوڈ نہیں ہوتیں — صرف اُسی وقت لوڈ ہوتی ہیں جب آپ اُنہیں منتخب کریں۔
-            </p>
-            <div class="space-y-1.5">
-              <div class="text-[11px] font-bold" style="color: var(--text-subtle);" data-i18n="books_chapters">ابواب (Chapters)</div>
-              <div id="bkChapterList" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs" style="color: var(--text-subtle);">
-              <span id="bkResultsSummary"></span>
-              <span id="bkSourceNote" class="badge badge-slate badge-nowrap">islamicurdubooks.com</span>
-            </div>
-          </div>
-        </div>
-
-        <div id="bkList" class="space-y-2.5"></div>
-        <div id="bkLoadMoreWrap" class="hidden text-center">
-          <button class="chip chip-soft text-sm" onclick="bkLoadMore()">مزید احادیث دکھائیں</button>
-        </div>
-        <div id="bkEmptyBox" class="hidden card p-8 text-center space-y-2">
-          <i data-lucide="search-x" class="w-9 h-9 mx-auto" style="color: var(--text-subtle);"></i>
-          <div class="font-bold text-base">کوئی حدیث نہیں ملی</div>
-          <p class="text-xs" style="color: var(--text-subtle);">تلاش کا فقرہ بدلیں یا دوسری کتاب منتخب کریں۔</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 3: EXPLORE & ANALYTICS ==================== -->
     <section id="tab-explore" class="tab-view px-3 pt-3 pb-4">
       <div class="max-w-7xl mx-auto space-y-4">
         <!-- KPI Strip -->
@@ -1529,7 +1347,6 @@
               <i data-lucide="book-open" class="w-4 h-4" style="color: var(--accent);"></i>
               <span data-i18n="explore_muslim_title">صحیح مسلم کے اعداد و شمار (Sahih Muslim Analytics)</span>
             </h2>
-            <button class="chip chip-soft text-xs" onclick="switchTab('muslim')">
               <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
               <span data-i18n="explore_muslim_open">صحیح مسلم کھولیں</span>
             </button>
@@ -1795,10 +1612,6 @@
   <button class="nav-tab" data-tab="rijal" onclick="switchTab('rijal')">
     <div class="nav-pill"><i data-lucide="scroll-text" class="w-5 h-5"></i></div>
     <span data-i18n="nav_rijal_short">رجال</span>
-  </button>
-  <button class="nav-tab" data-tab="books" onclick="switchTab('books')">
-    <div class="nav-pill"><i data-lucide="library" class="w-5 h-5"></i></div>
-    <span data-i18n="nav_books_short">کتب</span>
   </button>
   <button class="nav-tab" data-tab="explore" onclick="switchTab('explore')">
     <div class="nav-pill"><i data-lucide="compass" class="w-5 h-5"></i></div>
@@ -4847,7 +4660,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     if (input) input.value = '';
     const clearBtn = document.getElementById('smClearSearch');
     if (clearBtn) clearBtn.classList.add('hidden');
-    switchTab('muslim');
+    switchTab('search');
     setTimeout(() => {
       const controls = document.getElementById('smControls');
       if (controls) controls.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -4876,7 +4689,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     if (input) input.value = '';
     const clearBtn = document.getElementById('smClearSearch');
     if (clearBtn) clearBtn.classList.add('hidden');
-    switchTab('muslim');
+    switchTab('search');
     const pos = muslimState.results.indexOf(hi);
     if (pos >= SM_PAGE_SIZE) {
       renderMuslimResults(true, pos + 1);
@@ -6243,7 +6056,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
   };
 
   window.bkGoToHadith = async function(bookId, num) {
-    switchTab('books');
+    switchTab('search');
     try {
       await ensureBookCatalog();
       const b = bookState.catalog.books.find(x => String(x.id) === String(bookId));
