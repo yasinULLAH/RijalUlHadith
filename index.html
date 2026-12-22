@@ -311,6 +311,7 @@
   }
   .nav-tab {
     flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -325,6 +326,11 @@
     cursor: pointer;
     position: relative;
     transition: color 0.15s;
+  }
+  @media (max-width: 400px) {
+    .nav-tab { font-size: 9.5px; gap: 2px; }
+    .nav-tab .nav-pill { width: 40px; height: 26px; }
+    .nav-tab .nav-pill svg { width: 17px; height: 17px; }
   }
   .nav-tab .nav-pill {
     width: 48px;
@@ -904,6 +910,10 @@
       <i data-lucide="book-open" class="rail-icon"></i>
       <span class="rail-label" data-i18n="nav_muslim">صحیح مسلم</span>
     </button>
+    <button class="rail-btn" data-tab="rijal" onclick="switchTab('rijal')" title="عربی رجال و جرح و تعدیل / Arabic Rijal">
+      <i data-lucide="scroll-text" class="rail-icon"></i>
+      <span class="rail-label" data-i18n="nav_rijal">رجال (عربی)</span>
+    </button>
     <button class="rail-btn" data-tab="explore" onclick="switchTab('explore')" title="دریافت / Explore">
       <i data-lucide="compass" class="rail-icon"></i>
       <span class="rail-label" data-i18n="nav_explore">دریافت</span>
@@ -1198,6 +1208,100 @@
       </div>
     </section>
 
+    <!-- ==================== TAB: ARABIC RIJAL / JARH & TA'DIL ==================== -->
+    <section id="tab-rijal" class="tab-view px-3 pt-3 pb-4">
+      <div class="max-w-7xl mx-auto space-y-3">
+        <div class="card p-3.5 sm:p-4 space-y-3" style="border-inline-start: 4px solid var(--accent);">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div class="min-w-0">
+              <h2 class="font-bold text-base sm:text-lg flex items-center gap-2">
+                <i data-lucide="scroll-text" class="w-5 h-5 shrink-0" style="color: var(--accent);"></i>
+                <span data-i18n="rijal_title">عربی رجال — جرح و تعدیل، طبقات اور اساتذہ و شاگرد</span>
+              </h2>
+              <p class="text-xs mt-1 leading-relaxed" style="color: var(--text-subtle);" data-i18n="rijal_desc">
+                34,109 عربی راوی پروفائلز، 180,868 جرح و تعدیل کے اقوال (حوالہ جات کے ساتھ)، ابن حجر و ذہبی کے رتبے، طبقات، اساتذہ و شاگرد، اور 58 کتبِ حدیث کی اسانید میں مقامات۔
+              </p>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap shrink-0">
+              <span id="raDataStatus" class="badge badge-emerald badge-nowrap hidden"></span>
+              <button class="icon-btn" onclick="reloadRijalArData()" title="Reload Arabic Rijal data">
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <div id="raLoadingBox" class="p-3 rounded-xl text-xs sm:text-sm flex flex-wrap items-center gap-2" style="background: var(--surface-2); color: var(--text-muted);">
+            <i id="raLoadingIcon" data-lucide="loader-2" class="w-4 h-4 sm-loading-spin shrink-0" style="color: var(--accent);"></i>
+            <span id="raLoadingText" class="flex-1 min-w-0">عربی رجال کا ڈیٹا لوڈ ہو رہا ہے...</span>
+            <button id="btnRaRetry" class="hidden chip chip-soft text-xs py-1" onclick="reloadRijalArData()">دوبارہ کوشش</button>
+          </div>
+
+          <div id="raControls" class="hidden space-y-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_minmax(190px,260px)_minmax(150px,210px)] gap-2">
+              <div class="search-box">
+                <i data-lucide="search" class="w-4 h-4 shrink-0" style="color: var(--accent);"></i>
+                <input type="text" id="raSearchInput" class="search-input" dir="auto" autocomplete="off"
+                       placeholder="عربی نام، کنیت، نسب، شہر، طبقہ یا رتبہ تلاش کریں..."
+                       oninput="onRaSearchInput()" onkeydown="if(event.key==='Escape')clearRaSearch()">
+                <button id="raClearSearch" class="hidden p-1.5 rounded-lg cursor-pointer" style="color: var(--text-subtle);" onclick="clearRaSearch()" title="Clear">
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <select id="raTabaqahSelect" onchange="onRaTabaqahChange(this.value)"
+                      class="w-full px-3 py-2.5 rounded-xl border outline-none text-sm font-semibold"
+                      style="background: var(--surface-2); border-color: var(--border); color: var(--text);">
+                <option value="">— تمام طبقات (All Tabaqat) —</option>
+                <option value="grp:sahaba">صحابہ کرام (Companions)</option>
+                <option value="grp:mukhadram">مخضرمون (Mukhadramun)</option>
+                <option value="ord:الأولى">پہلی طبقہ</option>
+                <option value="ord:الثانية">دوسری طبقہ</option>
+                <option value="ord:الثالثة">تیسری طبقہ</option>
+                <option value="ord:الرابعة">چوتھی طبقہ</option>
+                <option value="ord:الخامسة">پانچویں طبقہ</option>
+                <option value="ord:السادسة">چھٹی طبقہ</option>
+                <option value="ord:السابعة">ساتویں طبقہ</option>
+                <option value="ord:الثامنة">آٹھویں طبقہ</option>
+                <option value="ord:التاسعة">نویں طبقہ</option>
+                <option value="ord:العاشرة">دسویں طبقہ</option>
+                <option value="ord:عشرة">گیارہویں / بارہویں طبقہ</option>
+              </select>
+              <select id="raSortSelect" onchange="onRaSortChange(this.value)"
+                      class="w-full px-3 py-2.5 rounded-xl border outline-none text-sm font-semibold"
+                      style="background: var(--surface-2); border-color: var(--border); color: var(--text);">
+                <option value="narr">ترتیب: زیادہ روایات</option>
+                <option value="quotes">ترتیب: زیادہ اقوال</option>
+                <option value="appear">ترتیب: زیادہ اسانید</option>
+                <option value="name">ترتیب: نام (ا ب ج)</option>
+                <option value="death">ترتیب: وفات (قدیم اول)</option>
+              </select>
+            </div>
+            <div id="raFilterChips" class="flex flex-wrap items-center gap-1.5 text-xs">
+              <button class="chip" data-ra-filter="quotes" onclick="toggleRaFilter('quotes')">جرح و تعدیل موجود</button>
+              <button class="chip" data-ra-filter="edges" onclick="toggleRaFilter('edges')">اساتذہ / شاگرد موجود</button>
+              <button class="chip" data-ra-filter="appear" onclick="toggleRaFilter('appear')">اسناد میں موجود</button>
+              <button class="chip" data-ra-filter="sahabi" onclick="toggleRaFilter('sahabi')">صحابہ کرام</button>
+              <button class="chip" data-ra-filter="thiqa" onclick="toggleRaFilter('thiqa')">ثقات</button>
+              <button class="chip" data-ra-filter="daif" onclick="toggleRaFilter('daif')">ضعفاء / متروک</button>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs" style="color: var(--text-subtle);">
+              <span id="raResultsSummary"></span>
+              <span id="raLinkNote" class="hidden badge badge-slate badge-nowrap"></span>
+            </div>
+          </div>
+        </div>
+
+        <div id="raList" class="grid grid-cols-1 lg:grid-cols-2 gap-2.5"></div>
+        <div id="raLoadMoreWrap" class="hidden text-center">
+          <button class="chip chip-soft text-sm" onclick="raLoadMore()">مزید پروفائلز دکھائیں</button>
+        </div>
+        <div id="raEmptyBox" class="hidden card p-8 text-center space-y-2">
+          <i data-lucide="search-x" class="w-9 h-9 mx-auto" style="color: var(--text-subtle);"></i>
+          <div class="font-bold text-base">کوئی راوی نہیں ملا</div>
+          <p class="text-xs" style="color: var(--text-subtle);">تلاش کا فقرہ بدلیں یا فلٹر ہٹائیں۔</p>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== TAB 3: EXPLORE & ANALYTICS ==================== -->
     <section id="tab-explore" class="tab-view px-3 pt-3 pb-4">
       <div class="max-w-7xl mx-auto space-y-4">
@@ -1467,7 +1571,11 @@
   </button>
   <button class="nav-tab" data-tab="muslim" onclick="switchTab('muslim')">
     <div class="nav-pill"><i data-lucide="book-open" class="w-5 h-5"></i></div>
-    <span data-i18n="nav_muslim">صحیح مسلم</span>
+    <span data-i18n="nav_muslim_short">مسلم</span>
+  </button>
+  <button class="nav-tab" data-tab="rijal" onclick="switchTab('rijal')">
+    <div class="nav-pill"><i data-lucide="scroll-text" class="w-5 h-5"></i></div>
+    <span data-i18n="nav_rijal_short">رجال</span>
   </button>
   <button class="nav-tab" data-tab="explore" onclick="switchTab('explore')">
     <div class="nav-pill"><i data-lucide="compass" class="w-5 h-5"></i></div>
@@ -1577,6 +1685,21 @@
       <button class="icon-btn shrink-0" onclick="closeSheet('detailSheet')" title="Close"><i data-lucide="x" class="w-4 h-4"></i></button>
     </div>
     <div id="detailBody" class="p-3.5 sm:p-5 sheet-scroll space-y-3.5"></div>
+  </div>
+</div>
+
+<!-- ==================== BOTTOM SHEET: ARABIC RIJAL PROFILE ==================== -->
+<div id="rijalSheet" class="sheet-backdrop" onclick="if(event.target===this)closeSheet('rijalSheet')">
+  <div class="sheet-panel">
+    <div class="sheet-handle"></div>
+    <div class="px-4 py-3 border-b flex items-center justify-between gap-2" style="border-color: var(--border);">
+      <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+        <span class="badge badge-nowrap badge-emerald" data-i18n="rijal_badge">عربی راوی</span>
+        <span id="raDetailEraBadge" class="badge badge-nowrap badge-slate hidden"></span>
+      </div>
+      <button class="icon-btn shrink-0" onclick="closeSheet('rijalSheet')" title="Close"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+    <div id="raDetailBody" class="p-3.5 sm:p-5 sheet-scroll space-y-3.5"></div>
   </div>
 </div>
 
@@ -2778,6 +2901,9 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
         </div>`;
     }
 
+    // Arabic Rijal cross-link (enriched asynchronously once its module is loaded)
+    bodyHtml += `<div id="detailRijalArSection"></div>`;
+
     // Sahih Muslim appearances (enriched asynchronously if data isn't ready yet)
     bodyHtml += `<div id="detailMuslimSection" class="space-y-2"></div>`;
 
@@ -2808,6 +2934,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     const detailBodyEl = document.getElementById('detailBody');
     if (detailBodyEl) detailBodyEl.scrollTop = 0;
     renderDetailMuslimSection(idx);
+    renderRijalArLink(idx);
     lucide.createIcons();
   };
 
@@ -4379,6 +4506,647 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     if (window.lucide) lucide.createIcons();
   }
 
+  // ============================================================
+  // Arabic Rijal Module — Jarh & Ta'dil, tabaqat, teachers/students, appearances
+  // Data: rijal_ar/ (gzip JSON built by tools/build_rijal_ar.py)
+  // ============================================================
+  const RA_BASE = 'rijal_ar/';
+  const RA_PROFILES_KEY = 'rijal_ra_profiles_v1';
+  const RA_INDEX_KEY = 'rijal_ra_index_v1';
+  const RA_PAGE = 40;
+  // Fixed field order of profiles.json rows (keep in sync with build_rijal_ar.py).
+  const RA_ID = 0, RA_NAME = 1, RA_KUNYAH = 2, RA_NASAB = 3, RA_TABAQAH = 4, RA_RESIDENCE = 5,
+        RA_DEATH = 6, RA_COUNTRY = 7, RA_KINSHIP = 8, RA_TRAVEL = 9, RA_RANK_IH = 10,
+        RA_RANK_DH = 11, RA_NARR = 12, RA_AM = 13, RA_FULL = 14, RA_LAQAB = 15,
+        RA_QN = 16, RA_TN = 17, RA_SN = 18, RA_AN = 19, RA_YEAR = 20;
+  const RA_QUOTE_TABS = { quotes: 'أقوال الأئمة (جرح و تعديل)', sch315035: 'الألباني', sch315075: 'الأعظمي' };
+
+  const rijalArState = {
+    meta: null,
+    rows: null,
+    hadithIndex: null,
+    bookById: null,
+    byId: null,
+    byAm: null,
+    norm: null,
+    loadingPromise: null,
+    loadError: null,
+    query: '',
+    tabaqah: '',
+    filter: '',
+    sort: 'narr',
+    results: [],
+    rendered: 0,
+    orders: {},
+    shards: new Map(),
+    pendingAm: null,
+    activeRid: null,
+    searchTimer: null
+  };
+
+  function raT(ur, en) { return state.lang === 'en' ? en : ur; }
+
+  function raUpdateLoadingUI() {
+    const box = document.getElementById('raLoadingBox');
+    const controls = document.getElementById('raControls');
+    const text = document.getElementById('raLoadingText');
+    const retry = document.getElementById('btnRaRetry');
+    const icon = document.getElementById('raLoadingIcon');
+    if (!box || !controls) return;
+    if (rijalArState.rows) {
+      box.classList.add('hidden');
+      controls.classList.remove('hidden');
+      return;
+    }
+    box.classList.remove('hidden');
+    controls.classList.add('hidden');
+    if (rijalArState.loadError) {
+      if (icon) icon.classList.add('hidden');
+      if (retry) retry.classList.remove('hidden');
+      if (text) text.textContent = raT(
+        'عربی رجال کا ڈیٹا لوڈ نہیں ہو سکا۔ ایپ کو HTTP سرور سے کھولیں اور دوبارہ کوشش کریں۔',
+        'Could not load the Arabic Rijal data. Open the app over HTTP and retry.'
+      );
+    } else {
+      if (icon) icon.classList.remove('hidden');
+      if (retry) retry.classList.add('hidden');
+      if (text) text.textContent = raT(
+        'عربی رجال کا ڈیٹا لوڈ ہو رہا ہے... (پہلی بار تقریباً 12 MB)',
+        'Loading Arabic Rijal data... (first load ~12 MB)'
+      );
+    }
+  }
+
+  async function raDecompressResponse(resp, label) {
+    if (typeof DecompressionStream === 'function' && resp.body) {
+      const stream = resp.body.pipeThrough(new DecompressionStream('gzip'));
+      const text = await new Response(stream).text();
+      if (!text || text.trim().startsWith('<')) throw new Error('Invalid data file: ' + label);
+      return text;
+    }
+    // Older browser: try an uncompressed sibling if one is deployed.
+    const plainUrl = label.replace(/\.gz$/, '');
+    if (plainUrl !== label) {
+      const r2 = await fetch(plainUrl);
+      if (r2.ok) {
+        const t2 = await r2.text();
+        if (t2 && !t2.trim().startsWith('<')) return t2;
+      }
+    }
+    throw new Error('GZIP_UNSUPPORTED');
+  }
+
+  async function raFetchText(path, cacheKey) {
+    if (cacheKey) {
+      const cached = await IDB.get(cacheKey);
+      if (cached && typeof cached === 'string' && cached.length > 100) return cached;
+    }
+    const resp = await fetch(path);
+    if (!resp.ok) throw new Error('HTTP ' + resp.status + ' — ' + path);
+    const text = await raDecompressResponse(resp, path);
+    if (cacheKey) IDB.set(cacheKey, text).catch(() => {});
+    return text;
+  }
+
+  async function raFetchJson(path) {
+    return JSON.parse(await raFetchText(path, null));
+  }
+
+  function ensureRijalArData() {
+    if (rijalArState.rows) return Promise.resolve(rijalArState.rows);
+    if (rijalArState.loadingPromise) return rijalArState.loadingPromise;
+    rijalArState.loadError = null;
+    raUpdateLoadingUI();
+
+    rijalArState.loadingPromise = (async () => {
+      if (location.protocol !== 'http:' && location.protocol !== 'https:') {
+        throw new Error('Arabic Rijal data requires an HTTP server');
+      }
+      const metaResp = await fetch(RA_BASE + 'meta.json');
+      if (!metaResp.ok) throw new Error('HTTP ' + metaResp.status + ' — meta.json');
+      const meta = await metaResp.json();
+
+      const [profText, indexText] = await Promise.all([
+        raFetchText(RA_BASE + 'profiles.json.gz', RA_PROFILES_KEY),
+        raFetchText(RA_BASE + 'hadith_index.json.gz', RA_INDEX_KEY)
+      ]);
+      const prof = JSON.parse(profText);
+      const rows = (prof && prof.p) || [];
+      if (!rows.length) throw new Error('Empty Arabic Rijal dataset');
+
+      rijalArState.meta = meta;
+      rijalArState.rows = rows;
+      rijalArState.hadithIndex = JSON.parse(indexText);
+      rijalArState.bookById = new Map((meta.books || []).map(b => [b[0], b]));
+      rijalArState.byId = new Map();
+      rijalArState.byAm = new Map();
+      rijalArState.norm = new Array(rows.length);
+      const normals = new Array(rows.length);
+      for (let i = 0; i < rows.length; i++) {
+        const r = rows[i];
+        rijalArState.byId.set(r[RA_ID], i);
+        if (r[RA_AM] >= 0 && !rijalArState.byAm.has(r[RA_AM])) rijalArState.byAm.set(r[RA_AM], r[RA_ID]);
+        normals[i] = normalizeArabicUrdu([
+          r[RA_NAME], r[RA_FULL], r[RA_KUNYAH], r[RA_NASAB], r[RA_TABAQAH],
+          r[RA_RESIDENCE], r[RA_COUNTRY], r[RA_RANK_IH], r[RA_RANK_DH], r[RA_LAQAB]
+        ].join(' '));
+      }
+      rijalArState.norm = normals;
+      rijalArState.loadingPromise = null;
+      rijalArState.loadError = null;
+      afterRijalArDataLoaded();
+      return rows;
+    })().catch(err => {
+      rijalArState.loadingPromise = null;
+      rijalArState.loadError = err;
+      raUpdateLoadingUI();
+      throw err;
+    });
+
+    return rijalArState.loadingPromise;
+  }
+
+  function buildRijalArOrder(key) {
+    if (rijalArState.orders[key]) return rijalArState.orders[key];
+    const rows = rijalArState.rows || [];
+    const idx = rows.map((_, i) => i);
+    if (key === 'name') {
+      idx.sort((a, b) => String(rows[a][RA_NAME]).localeCompare(String(rows[b][RA_NAME]), 'ar'));
+    } else if (key === 'death') {
+      idx.sort((a, b) => {
+        const ya = rows[a][RA_YEAR] || 99999, yb = rows[b][RA_YEAR] || 99999;
+        return ya - yb || String(rows[a][RA_NAME]).localeCompare(String(rows[b][RA_NAME]), 'ar');
+      });
+    } else {
+      const field = key === 'quotes' ? RA_QN : key === 'appear' ? RA_AN : RA_NARR;
+      idx.sort((a, b) => (rows[b][field] || 0) - (rows[a][field] || 0) || (rows[b][RA_AN] || 0) - (rows[a][RA_AN] || 0));
+    }
+    rijalArState.orders[key] = idx;
+    return idx;
+  }
+
+  function raMatchesFilter(row) {
+    const f = rijalArState.filter;
+    if (!f) return true;
+    if (f === 'quotes') return row[RA_QN] > 0;
+    if (f === 'edges') return (row[RA_TN] + row[RA_SN]) > 0;
+    if (f === 'appear') return row[RA_AN] > 0;
+    if (f === 'sahabi') return /صحاب|أدرك النبي|له صحبة|لها صحبة|له رؤية|لها رؤية/.test((row[RA_TABAQAH] || '') + ' ' + (row[RA_RANK_IH] || ''));
+    if (f === 'thiqa') return /ثقة|ثقه|حافظ|ثبت/.test((row[RA_RANK_IH] || '') + ' ' + (row[RA_RANK_DH] || ''));
+    if (f === 'daif') return /ضعيف|ضعف|متروك|كذاب|وضاع|منكر|مجهول|لين/.test((row[RA_RANK_IH] || '') + ' ' + (row[RA_RANK_DH] || ''));
+    return true;
+  }
+
+  function raMatchesTabaqah(row) {
+    const sel = rijalArState.tabaqah;
+    if (!sel) return true;
+    const tab = row[RA_TABAQAH] || '';
+    if (sel === 'grp:sahaba') {
+      return /صحاب|أدرك النبي|له صحبة|لها صحبة|له رؤية|لها رؤية/.test(tab + ' ' + (row[RA_RANK_IH] || ''));
+    }
+    if (sel === 'grp:tabiin') return /تابع/.test(tab);
+    if (sel === 'grp:atba') return /تبع/.test(tab);
+    if (sel === 'grp:mukhadram') return /مخضرم/.test(tab);
+    if (sel.indexOf('ord:') === 0) return tab.indexOf(sel.slice(4)) !== -1;
+    return tab === sel;
+  }
+
+  function computeRijalArResults() {
+    const rows = rijalArState.rows || [];
+    const tokens = normalizeArabicUrdu(rijalArState.query || '').split(/\s+/).filter(Boolean);
+    const order = buildRijalArOrder(rijalArState.sort);
+    const out = [];
+    for (let k = 0; k < order.length; k++) {
+      const i = order[k];
+      const row = rows[i];
+      const name = row[RA_NAME] || '';
+      if (!name || name.charAt(0) === '[') continue; // skip "unknown narrator" placeholders
+      if (!raMatchesTabaqah(row)) continue;
+      if (!raMatchesFilter(row)) continue;
+      if (tokens.length) {
+        const n = rijalArState.norm[i] || '';
+        let ok = true;
+        for (let t = 0; t < tokens.length; t++) {
+          if (n.indexOf(tokens[t]) === -1) { ok = false; break; }
+        }
+        if (!ok) continue;
+      }
+      out.push(i);
+    }
+    rijalArState.results = out;
+    rijalArState.rendered = 0;
+  }
+
+  function raName(row) { return row[RA_NAME] || row[RA_FULL] || ('#' + row[RA_ID]); }
+
+  function raRankBadges(row) {
+    const out = [];
+    if (row[RA_RANK_IH] && row[RA_RANK_IH] !== 'غير مدونة في البيانات') out.push(['ابن حجر', row[RA_RANK_IH]]);
+    if (row[RA_RANK_DH] && row[RA_RANK_DH] !== 'غير مدونة في البيانات') out.push(['ذہبی', row[RA_RANK_DH]]);
+    return out;
+  }
+
+  function raCardHtml(row) {
+    const id = row[RA_ID];
+    const ranks = raRankBadges(row).slice(0, 2).map(([who, txt]) =>
+      `<span class="badge badge-amber badge-nowrap" title="${escHtml(who)}">${escHtml(txt.length > 34 ? txt.slice(0, 34) + '…' : txt)}</span>`).join('');
+    const metaBits = [
+      row[RA_KUNYAH] ? `<span>کنیت: ${escHtml(row[RA_KUNYAH])}</span>` : '',
+      row[RA_TABAQAH] ? `<span>${escHtml(row[RA_TABAQAH])}</span>` : '',
+      row[RA_DEATH] ? `<span>وفات: ${escHtml(row[RA_DEATH])}</span>` : ''
+    ].filter(Boolean).join('<span style="opacity:.4;">·</span>');
+    const counts = [
+      row[RA_NARR] ? `<span class="badge badge-slate">روایات ${Number(row[RA_NARR]).toLocaleString()}</span>` : '',
+      row[RA_QN] ? `<span class="badge badge-emerald">اقوال ${row[RA_QN]}</span>` : '',
+      (row[RA_TN] + row[RA_SN]) ? `<span class="badge badge-slate">اساتذہ/شاگرد ${row[RA_TN]}/${row[RA_SN]}</span>` : '',
+      row[RA_AN] ? `<span class="badge badge-amber">اسانید ${Number(row[RA_AN]).toLocaleString()}</span>` : ''
+    ].filter(Boolean).join('');
+    return `<article class="card p-3 cursor-pointer transition hover:shadow-md" onclick="openRijalArDetail(${id})">
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <h3 class="font-ar font-bold text-base leading-snug break-words">${escHtml(raName(row))}</h3>
+          <div class="text-[11px] mt-1 flex flex-wrap items-center gap-1" style="color: var(--text-subtle);">${metaBits}</div>
+        </div>
+        <i data-lucide="chevron-${document.documentElement.dir === 'ltr' ? 'right' : 'left'}" class="w-4 h-4 shrink-0 mt-0.5" style="color: var(--text-subtle);"></i>
+      </div>
+      <div class="flex flex-wrap gap-1 mt-2">${ranks}</div>
+      <div class="flex flex-wrap gap-1 mt-2">${counts}</div>
+    </article>`;
+  }
+
+  function renderRijalArResults(reset) {
+    const list = document.getElementById('raList');
+    const empty = document.getElementById('raEmptyBox');
+    const moreWrap = document.getElementById('raLoadMoreWrap');
+    if (!list) return;
+    if (reset) { list.innerHTML = ''; rijalArState.rendered = 0; }
+    const results = rijalArState.results;
+    const target = Math.min(results.length, rijalArState.rendered + RA_PAGE);
+    if (reset) {
+      const chunk = results.slice(0, target);
+      list.innerHTML = chunk.map(i => raCardHtml(rijalArState.rows[i])).join('');
+      rijalArState.rendered = chunk.length;
+    } else {
+      const chunk = results.slice(rijalArState.rendered, target);
+      list.insertAdjacentHTML('beforeend', chunk.map(i => raCardHtml(rijalArState.rows[i])).join(''));
+      rijalArState.rendered = target;
+    }
+    if (moreWrap) moreWrap.classList.toggle('hidden', rijalArState.rendered >= results.length);
+    if (empty) empty.classList.toggle('hidden', results.length > 0);
+    const summary = document.getElementById('raResultsSummary');
+    if (summary) {
+      summary.textContent = raT(
+        `${results.length.toLocaleString()} راوی — ${rijalArState.rendered.toLocaleString()} دکھائے گئے`,
+        `${results.length.toLocaleString()} narrators — showing ${rijalArState.rendered.toLocaleString()}`
+      );
+    }
+    if (window.lucide) lucide.createIcons();
+  }
+
+  function raApplySearch() {
+    if (!rijalArState.rows) return;
+    computeRijalArResults();
+    renderRijalArResults(true);
+  }
+
+  window.raLoadMore = function() {
+    renderRijalArResults(false);
+  };
+
+  window.onRaSearchInput = function() {
+    const input = document.getElementById('raSearchInput');
+    const clearBtn = document.getElementById('raClearSearch');
+    rijalArState.query = input ? input.value.trim() : '';
+    if (clearBtn) clearBtn.classList.toggle('hidden', !rijalArState.query);
+    clearTimeout(rijalArState.searchTimer);
+    rijalArState.searchTimer = setTimeout(raApplySearch, 160);
+  };
+
+  window.clearRaSearch = function() {
+    const input = document.getElementById('raSearchInput');
+    if (input) input.value = '';
+    rijalArState.query = '';
+    const clearBtn = document.getElementById('raClearSearch');
+    if (clearBtn) clearBtn.classList.add('hidden');
+    raApplySearch();
+  };
+
+  window.onRaTabaqahChange = function(val) {
+    rijalArState.tabaqah = val || '';
+    raApplySearch();
+  };
+
+  window.onRaSortChange = function(val) {
+    rijalArState.sort = val || 'narr';
+    raApplySearch();
+  };
+
+  window.toggleRaFilter = function(key) {
+    rijalArState.filter = rijalArState.filter === key ? '' : key;
+    document.querySelectorAll('#raFilterChips .chip').forEach(c => {
+      c.classList.toggle('active', c.getAttribute('data-ra-filter') === rijalArState.filter);
+    });
+    raApplySearch();
+  };
+
+  function raPopulateControls() {
+    const status = document.getElementById('raDataStatus');
+    const c = (rijalArState.meta && rijalArState.meta.counts) || {};
+    if (status) {
+      status.textContent = `${(c.profiles || 0).toLocaleString()} ${raT('پروفائلز', 'profiles')}`;
+      status.classList.remove('hidden');
+    }
+    const linkNote = document.getElementById('raLinkNote');
+    if (linkNote && c.profilesLinked) {
+      linkNote.textContent = raT(
+        `${Number(c.profilesLinked).toLocaleString()} اردو پروفائلز سے منسلک`,
+        `${Number(c.profilesLinked).toLocaleString()} linked to Urdu profiles`
+      );
+      linkNote.classList.remove('hidden');
+    }
+  }
+
+  function afterRijalArDataLoaded() {
+    raPopulateControls();
+    raApplySearch();
+    if (rijalArState.pendingAm !== null) {
+      const rid = rijalArState.byAm.get(rijalArState.pendingAm);
+      rijalArState.pendingAm = null;
+      if (rid !== undefined) setTimeout(() => openRijalArDetail(rid), 120);
+    }
+  }
+
+  window.enterRijalTab = function() {
+    ensureRijalArData().catch(() => {});
+    raUpdateLoadingUI();
+  };
+
+  window.reloadRijalArData = async function() {
+    await IDB.set(RA_PROFILES_KEY, '');
+    await IDB.set(RA_INDEX_KEY, '');
+    rijalArState.rows = null;
+    rijalArState.shards.clear();
+    rijalArState.orders = {};
+    rijalArState.loadingPromise = null;
+    rijalArState.loadError = null;
+    showToast(raT('کیشے صاف کر کے دوبارہ لوڈ کیا جا رہا ہے...', 'Cache cleared — reloading...'));
+    ensureRijalArData().catch(() => {});
+  };
+
+  function raLoadShard(kind, rid) {
+    const shards = (rijalArState.meta && rijalArState.meta.shards) || 16;
+    const bucket = rid % shards;
+    const key = kind + ':' + rid;
+    if (rijalArState.shards.has(key)) return rijalArState.shards.get(key);
+    const name = `${kind}_${String(bucket).padStart(2, '0')}.json.gz`;
+    const p = raFetchJson(RA_BASE + name).then(obj => {
+      const rec = (obj && obj[String(rid)]) || null;
+      rijalArState.shards.set(key, Promise.resolve(rec));
+      return rec;
+    }).catch(err => {
+      rijalArState.shards.delete(key);
+      throw err;
+    });
+    rijalArState.shards.set(key, p);
+    return p;
+  }
+
+  window.openRijalArDetail = async function(rid) {
+    const i = rijalArState.byId ? rijalArState.byId.get(Number(rid)) : undefined;
+    if (i === undefined) { showToast('پروفائل نہیں ملا'); return; }
+    const row = rijalArState.rows[i];
+    rijalArState.activeRid = row[RA_ID];
+    const body = document.getElementById('raDetailBody');
+    if (!body) return;
+    const eraBadge = document.getElementById('raDetailEraBadge');
+    if (eraBadge) {
+      if (row[RA_YEAR]) {
+        eraBadge.textContent = `وفات ${row[RA_YEAR]} AH · صدی ${Math.max(1, Math.ceil(row[RA_YEAR] / 100))}`;
+        eraBadge.classList.remove('hidden');
+      } else {
+        eraBadge.classList.add('hidden');
+      }
+    }
+
+    const ranks = raRankBadges(row);
+    const kpis = [
+      [row[RA_NARR], 'روایات کی تعداد', false],
+      [row[RA_QN], 'جرح و تعدیل اقوال', false],
+      [row[RA_TN], 'اساتذہ', false],
+      [row[RA_SN], 'شاگرد', false],
+      [row[RA_AN], 'احادیث (اسانید)', false],
+      [row[RA_TABAQAH] || '—', 'طبقہ', true]
+    ];
+    const kpiHtml = kpis.map(([n, label, isText]) => `
+      <div class="card p-2.5 text-center">
+        <div class="${isText ? 'text-[11px] font-bold leading-tight' : 'text-lg font-extrabold'}" style="color: var(--primary);">${isText ? escHtml(String(n).slice(0, 18)) : Number(n || 0).toLocaleString()}</div>
+        <div class="text-[10px] font-semibold leading-tight" style="color: var(--text-subtle);">${label}</div>
+      </div>`).join('');
+
+    const infoRows = [
+      ['کنیت', row[RA_KUNYAH]], ['لقب', row[RA_LAQAB]], ['نسب', row[RA_NASAB]],
+      ['طبقہ', row[RA_TABAQAH]], ['قیام', row[RA_RESIDENCE]], ['وفات', row[RA_DEATH]],
+      ['مقامِ وفات', row[RA_COUNTRY]], ['نسبت/خاندان', row[RA_KINSHIP]], ['سفر', row[RA_TRAVEL]]
+    ].filter(x => x[1]);
+
+    body.innerHTML = `
+      <div class="p-3.5 sm:p-4 rounded-2xl space-y-1.5" style="background: var(--surface-2);">
+        <h2 class="font-ar font-bold text-xl sm:text-2xl leading-snug break-words">${escHtml(raName(row))}</h2>
+        ${row[RA_FULL] && row[RA_FULL] !== row[RA_NAME] ? `<div class="font-ar text-sm leading-relaxed" style="color: var(--text-muted);">${escHtml(row[RA_FULL])}</div>` : ''}
+        <div class="flex flex-wrap gap-1 pt-1">
+          ${ranks.map(([who, txt]) => `<span class="badge badge-amber" title="${escHtml(who)}">${escHtml(who)}: ${escHtml(txt)}</span>`).join('')}
+          ${row[RA_TABAQAH] ? `<span class="badge badge-slate">${escHtml(row[RA_TABAQAH])}</span>` : ''}
+          ${row[RA_DEATH] ? `<span class="badge badge-emerald">وفات: ${escHtml(row[RA_DEATH])}</span>` : ''}
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">${kpiHtml}</div>
+
+      ${row[RA_AM] >= 0 ? `<button class="chip chip-soft text-xs w-full justify-center" onclick="raOpenUrduProfile(${row[RA_AM]})">
+        <i data-lucide="link" class="w-3.5 h-3.5"></i> اردو پروفائل (data.AM) کھولیں
+      </button>` : `<button class="chip chip-soft text-xs w-full justify-center" onclick="raSearchUrduData()">
+        <i data-lucide="search" class="w-3.5 h-3.5"></i> اردو ڈیٹا (data.AM) میں یہ نام تلاش کریں
+      </button>`}
+
+      ${infoRows.length ? `<div class="card p-3.5 space-y-2">
+        <div class="text-xs font-bold flex items-center gap-1.5" style="color: var(--primary);"><i data-lucide="id-card" class="w-4 h-4"></i> تعارف و نسب</div>
+        ${infoRows.map(([label, val]) => `<div class="text-xs font-ar leading-relaxed" dir="auto">
+          <span class="font-bold" style="color: var(--text-subtle);">${label}:</span>
+          <span style="color: var(--text);">${escHtml(val)}</span>
+        </div>`).join('')}
+      </div>` : ''}
+
+      <div id="raSecQuotes" class="space-y-2"></div>
+      <div id="raSecEdges" class="space-y-2"></div>
+      <div id="raSecAppear" class="space-y-2"></div>
+    `;
+    openSheet('rijalSheet');
+    const scrollBody = document.getElementById('raDetailBody');
+    if (scrollBody) scrollBody.scrollTop = 0;
+    if (window.lucide) lucide.createIcons();
+
+    const quotesBox = document.getElementById('raSecQuotes');
+    const edgesBox = document.getElementById('raSecEdges');
+    const appearBox = document.getElementById('raSecAppear');
+    if (quotesBox) quotesBox.innerHTML = raSectionLoading('جرح و تعدیل کے اقوال');
+    if (edgesBox) edgesBox.innerHTML = raSectionLoading('اساتذہ و شاگرد');
+    if (appearBox) appearBox.innerHTML = raSectionLoading('اسناد میں مقامات');
+
+    raLoadShard('quotes', row[RA_ID]).then(q => { if (quotesBox) quotesBox.innerHTML = raQuotesHtml(q); if (window.lucide) lucide.createIcons(); }).catch(() => { if (quotesBox) quotesBox.innerHTML = raSectionError('اقوال'); });
+    raLoadShard('edges', row[RA_ID]).then(e => { if (edgesBox) edgesBox.innerHTML = raEdgesHtml(e); if (window.lucide) lucide.createIcons(); }).catch(() => { if (edgesBox) edgesBox.innerHTML = raSectionError('اساتذہ و شاگرد'); });
+    raLoadShard('appear', row[RA_ID]).then(a => { if (appearBox) appearBox.innerHTML = raAppearHtml(a); if (window.lucide) lucide.createIcons(); }).catch(() => { if (appearBox) appearBox.innerHTML = raSectionError('اسانید'); });
+  };
+
+  function raSectionLoading(label) {
+    return `<div class="p-3 rounded-xl text-xs flex items-center gap-2" style="background: var(--surface-2); color: var(--text-muted);">
+      <i data-lucide="loader-2" class="w-4 h-4 sm-loading-spin"></i> ${label} لوڈ ہو رہے ہیں...
+    </div>`;
+  }
+
+  function raSectionError(label) {
+    return `<div class="p-3 rounded-xl text-xs" style="background: var(--surface-2); color: var(--danger);">${label} لوڈ نہیں ہو سکے (شاید آف لائن نہیں کیش ہوئے).</div>`;
+  }
+
+  function raQuotesHtml(list) {
+    if (!list || !list.length) {
+      return `<div class="card p-3 text-xs" style="color: var(--text-subtle);">اس راوی کے لیے جرح و تعدیل کا کوئی قول محفوظ نہیں۔</div>`;
+    }
+    const groups = new Map();
+    for (const q of list) {
+      const tab = q[0] || 'quotes';
+      if (!groups.has(tab)) groups.set(tab, []);
+      groups.get(tab).push(q);
+    }
+    let html = `<div class="card p-3.5 space-y-2">
+      <div class="text-xs font-bold flex items-center gap-1.5" style="color: var(--primary);">
+        <i data-lucide="scale" class="w-4 h-4"></i> جرح و تعدیل — ${list.length.toLocaleString()} اقوال
+      </div>`;
+    for (const [tab, arr] of groups) {
+      const label = RA_QUOTE_TABS[tab] || tab;
+      html += `<details ${groups.size === 1 ? 'open' : ''} class="rounded-xl p-2" style="background: var(--surface-2);">
+        <summary class="cursor-pointer text-xs font-bold">${escHtml(label)} <span class="badge badge-slate">${arr.length}</span></summary>
+        <div class="mt-2 space-y-2">${arr.map(q => `
+          <div class="p-2 rounded-lg" style="background: var(--surface);">
+            ${q[1] ? `<span class="badge badge-emerald mb-1">${escHtml(q[1])}</span>` : ''}
+            <div class="font-ar text-sm leading-loose" dir="auto">${escHtml(q[2] || '')}</div>
+            ${q[3] ? `<div class="text-[10px] mt-1" style="color: var(--text-subtle);">${escHtml(q[3])}</div>` : ''}
+          </div>`).join('')}</div>
+      </details>`;
+    }
+    return html + `</div>`;
+  }
+
+  function raEdgesHtml(obj) {
+    const teachers = (obj && obj.t) || [];
+    const students = (obj && obj.s) || [];
+    if (!teachers.length && !students.length) {
+      return `<div class="card p-3 text-xs" style="color: var(--text-subtle);">اساتذہ و شاگرد کی معلومات دستیاب نہیں۔</div>`;
+    }
+    const block = (title, icon, arr, emptyLabel) => `
+      <div class="card p-3.5 space-y-2">
+        <div class="text-xs font-bold flex items-center gap-1.5" style="color: var(--primary);">
+          <i data-lucide="${icon}" class="w-4 h-4"></i> ${title} <span class="badge badge-slate">${arr.length}</span>
+        </div>
+        ${arr.length ? `<div class="flex flex-wrap gap-1">${arr.map(e => {
+          const known = rijalArState.byId.has(e[0]);
+          return `<button class="chip chip-soft text-[11px] ${known ? '' : 'opacity-70'}" onclick="${known ? `openRijalArDetail(${e[0]})` : `showToast('اس راوی کی تفصیلی پروفائل دستیاب نہیں')`}">
+            <span class="font-ar">${escHtml(e[1] || ('#' + e[0]))}</span></button>`;
+        }).join('')}</div>` : `<div class="text-xs" style="color: var(--text-subtle);">${emptyLabel}</div>`}
+      </div>`;
+    return block('اساتذہ (Teachers)', 'graduation-cap', teachers, 'کوئی استاذ درج نہیں') +
+           block('شاگرد (Students)', 'users', students, 'کوئی شاگرد درج نہیں');
+  }
+
+  function raAppearHtml(list) {
+    if (!list || !list.length) {
+      return `<div class="card p-3 text-xs" style="color: var(--text-subtle);">58 کتبِ حدیث کی اسانید میں اس راوی کا کوئی مقام محفوظ نہیں۔</div>`;
+    }
+    const byBook = new Map();
+    for (const gi of list) {
+      const ref = rijalArState.hadithIndex[gi];
+      if (!ref) continue;
+      const b = ref[0];
+      if (!byBook.has(b)) byBook.set(b, []);
+      byBook.get(b).push(ref[1]);
+    }
+    const bookIds = Array.from(byBook.keys()).sort((a, b) => a - b);
+    let html = `<div class="card p-3.5 space-y-2">
+      <div class="text-xs font-bold flex items-center gap-1.5" style="color: var(--primary);">
+        <i data-lucide="library" class="w-4 h-4"></i> اسانید میں مقامات — ${list.length.toLocaleString()} احادیث، ${bookIds.length} کتب
+      </div>
+      <div class="text-[10px]" style="color: var(--text-subtle);">ہر نمبر پر کلک کر کے اصل حدیث islamicurdubooks.com پر کھلیں گی۔</div>`;
+    for (const b of bookIds) {
+      const book = rijalArState.bookById.get(b) || [b, '', 'کتاب ' + b, ''];
+      const nums = byBook.get(b);
+      const preview = nums.slice(0, 24);
+      html += `<details class="rounded-xl p-2" style="background: var(--surface-2);">
+        <summary class="cursor-pointer text-xs font-bold flex items-center justify-between gap-2">
+          <span>${escHtml(book[2] || book[1] || ('کتاب ' + b))}</span>
+          <span class="badge badge-emerald">${nums.length.toLocaleString()}</span>
+        </summary>
+        <div class="mt-2 flex flex-wrap gap-1">
+          ${preview.map(n => `<button class="chip text-[11px]" onclick="raOpenHadith(${b}, '${escHtml(String(n)).replace(/'/g, '&#39;')}')" title="islamicurdubooks.com">${escHtml(String(n))}</button>`).join('')}
+          ${nums.length > preview.length ? `<span class="text-[10px] self-center" style="color: var(--text-subtle);">+${(nums.length - preview.length).toLocaleString()} مزید</span>` : ''}
+        </div>
+      </details>`;
+    }
+    return html + `</div>`;
+  }
+
+  window.raOpenHadith = function(bookId, num) {
+    const url = `https://islamicurdubooks.com/hadith/hadith-.php?bookid=${bookId}&hadith_number=${encodeURIComponent(num)}`;
+    window.open(url, '_blank', 'noopener');
+  };
+
+  window.raOpenUrduProfile = function(amIdx) {
+    if (!state.records || amIdx >= state.records.length) {
+      closeSheet('rijalSheet');
+      showToast('پہلے data.AM کا مکمل ڈیٹا لوڈ کریں');
+      return;
+    }
+    closeSheet('rijalSheet');
+    openNarratorDetail(amIdx);
+  };
+
+  window.raSearchUrduData = function() {
+    const i = rijalArState.activeRid !== null && rijalArState.byId ? rijalArState.byId.get(rijalArState.activeRid) : undefined;
+    const name = i !== undefined ? raName(rijalArState.rows[i]) : '';
+    closeSheet('rijalSheet');
+    switchTab('search');
+    const input = document.getElementById('txt');
+    if (input) input.value = name;
+    if (typeof onSearchInput === 'function') onSearchInput();
+    setTimeout(() => { try { executeSearch(true); } catch (e) {} }, 80);
+  };
+
+  // Reverse link shown inside the existing Urdu narrator detail sheet.
+  function renderRijalArLink(amIdx) {
+    const el = document.getElementById('detailRijalArSection');
+    if (!el) return;
+    if (!rijalArState.rows) {
+      el.innerHTML = `<button class="chip chip-soft text-xs w-full justify-center" onclick="requestRijalArForAm(${amIdx})">
+        <i data-lucide="scroll-text" class="w-3.5 h-3.5"></i> عربی پروفائل و جرح و تعدیل دیکھیں
+      </button>`;
+      if (window.lucide) lucide.createIcons();
+      return;
+    }
+    const rid = rijalArState.byAm.get(amIdx);
+    if (rid === undefined) { el.innerHTML = ''; return; }
+    const i = rijalArState.byId.get(rid);
+    const row = i !== undefined ? rijalArState.rows[i] : null;
+    el.innerHTML = `<button class="chip chip-soft text-xs w-full justify-center" onclick="openRijalArDetail(${rid})">
+      <i data-lucide="scroll-text" class="w-3.5 h-3.5"></i>
+      عربی پروفائل: ${escHtml(row ? raName(row) : ('#' + rid))}
+      ${row && row[RA_QN] ? `<span class="badge badge-emerald">${row[RA_QN]} اقوال</span>` : ''}
+    </button>`;
+    if (window.lucide) lucide.createIcons();
+  }
+
+  window.requestRijalArForAm = function(amIdx) {
+    rijalArState.pendingAm = amIdx;
+    switchTab('rijal');
+  };
+
   // --- Navigation, Sheets, Themes, Typography, Language ---
   window.switchTab = function(tab) {
     state.activeTab = tab;
@@ -4387,6 +5155,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     if (tab === 'compare') renderCompareTab();
     if (tab === 'saved') renderSavedTab();
     if (tab === 'muslim') enterMuslimTab();
+    if (tab === 'rijal') enterRijalTab();
     if (tab === 'explore' && state.centuryChart) state.centuryChart.resize();
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
@@ -4442,7 +5211,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
 
   const I18N = {
     ur: {
-      nav_search: 'تلاش', nav_muslim: 'صحیح مسلم', nav_explore: 'دریافت', nav_compare: 'موازنہ', nav_saved: 'محفوظ', nav_tools: 'ٹولز',
+      nav_search: 'تلاش', nav_muslim: 'صحیح مسلم', nav_muslim_short: 'مسلم', nav_rijal: 'رجال (عربی)', nav_rijal_short: 'رجال', nav_explore: 'دریافت', nav_compare: 'موازنہ', nav_saved: 'محفوظ', nav_tools: 'ٹولز',
       btn_search: 'تلاش', opt_diacritics: 'اعراب نظرانداز', opt_order: 'ترتیب آزاد', opt_synonyms: 'مترادف الفاظ',
       opt_engdict: 'انگریزی→اردو', recent_label: 'حالیہ:', btn_random: 'منتخب راوی', btn_export: 'ایکسپورٹ',
       kpi_total: 'کل اندراجات', kpi_structured: 'منظم راوی پروفائلز', kpi_usd: 'أسد الغابة (صحابہ)', kpi_martyrs: 'شہداء کرام',
@@ -4461,7 +5230,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
       sm_kpi_hadiths: 'احادیث', sm_kpi_books: 'کتب', sm_kpi_sanads: 'اسانید', sm_kpi_narrators: 'راویان'
     },
     en: {
-      nav_search: 'Search', nav_muslim: 'Sahih Muslim', nav_explore: 'Explore', nav_compare: 'Compare', nav_saved: 'Saved', nav_tools: 'Tools',
+      nav_search: 'Search', nav_muslim: 'Sahih Muslim', nav_muslim_short: 'Muslim', nav_rijal: 'Arabic Rijal', nav_rijal_short: 'Rijal', nav_explore: 'Explore', nav_compare: 'Compare', nav_saved: 'Saved', nav_tools: 'Tools',
       btn_search: 'Search', opt_diacritics: 'Ignore Harakat', opt_order: 'Any Order', opt_synonyms: 'Synonyms',
       opt_engdict: 'Eng→Urdu', recent_label: 'Recent:', btn_random: 'Discover', btn_export: 'Export',
       kpi_total: 'Total Entries', kpi_structured: 'Structured Profiles', kpi_usd: 'Usd al-Ghabah', kpi_martyrs: 'Martyrs (Shuhada)',

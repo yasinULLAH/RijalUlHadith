@@ -48,6 +48,7 @@
 - **Compare** up to 3 narrators side-by-side and calculate chronological **Mu'asarah** (contemporary overlap) and shared cities.
 - Explore **analytics**: KPI cards, a daily/featured narrator spotlight, quick collections, a century distribution chart, and top centers of Hadith.
 - Save **bookmarks**, write **research notes**, review **search history**, and **back up / restore** all personal research as JSON.
+- Study the **Arabic rijal corpus**: 34,109 Arabic narrator profiles with Jarh & Ta'dil quotes, tabaqat, Ibn Hajar / Dhahabi ranks, teacher/student links, and isnad appearances across 58 hadith books.
 - Work **offline** after the first load through IndexedDB caching and a service worker, with 4 visual themes, adjustable Arabic/Urdu font size and script style, and an Urdu/English interface toggle.
 
 The application has **no backend and no login**. Every record is stored in the local `data.AM` file; personal research data (bookmarks, notes, history) is stored only in the browser on the user's device.
@@ -61,6 +62,7 @@ The application has **no backend and no login**. Every record is stored in the l
 | **Data** | 33,018 entries in `data.AM` — 25,251 structured narrator profiles + 7,767 *Usd al-Ghabah* classical biographies; 317 martyrs identified; 55 rich records embedded as an instant preview |
 | **Search** | Live search (180 ms debounce), plain text, regex operators, AND (`&`) / OR (`/`) logic, order-independent AND, diacritic/harakat ignoring, English→Urdu dictionary, synonyms, exact-word matching |
 | **Sahih Muslim** | 7,748 hadiths across 57 books and 1,353 chapters, with 14,155 isnad chains; clickable narrator chains, Tashkeel toggle, matn/narrator search, and narrator-detail appearance links |
+| **Arabic Rijal (new)** | 34,109 Arabic narrator profiles, 180,868 Jarh & Ta'dil quotes with citations, Ibn Hajar / Dhahabi ranks, tabaqat, 295,874 teacher/student links, and 6.33M isnad appearances across all 58 hadith books |
 | **Filters** | Record type, death-century era (6 ranges), manner of death, 9 city facets, search scope (all / name / family / geo), secondary refinement inside results |
 | **Sorting** | Relevance, shortest, death year ascending, death year descending, alphabetical |
 | **Discovery** | Random featured narrators, daily narrator spotlight, 8 curated quick collections, clickable family tree, clickable city pills |
@@ -102,6 +104,8 @@ Deploy the folder to any static host (GitHub Pages, Netlify, Vercel, etc.). Open
 | `data.AM` | Full database — 33,018 narrator records (~7.2 MB UTF-8, line-delimited) |
 | `sahih_muslim.json` | Generated Sahih Muslim dataset — 7,748 hadiths, 57 books, 1,353 chapters, 14,155 chains, 1,996 mapped narrators (~5.3 MB) |
 | `sahih_muslim_tashkeel.json` | Lazy-loaded vocalized (Tashkeel) matn array for the Sahih Muslim reader (~7.4 MB) |
+| `rijal_ar/` | Arabic Rijal pack (gzip JSON): 34,109 profiles, Jarh & Ta'dil quotes, teacher/student edges, isnad appearances, book list and hadith index |
+| `tools/build_rijal_ar.py` | Builder that reads the `islamicurdubooks-scraper` SQLite database and writes the `rijal_ar/` pack |
 | `tools/build_sahih_muslim.py` | Build script that converts the two Sahih Muslim Excel files into the compact JSON datasets and resolves narrator IDs to `data.AM` record indices |
 | `eng_ur_db.js` | Companion English→Urdu dictionary (~9,970 mappings) used by the "Eng→Urdu" search option |
 | `fatawa.js` | Companion synonym groups (271 groups) used by the "Synonyms" search option |
@@ -157,6 +161,29 @@ The header has the form `Arabic Name..English Name`, followed by labeled Urdu fi
 - **Tools → Reload data.AM**: clears the cache and re-fetches from the network.
 - **Tools → Clear Offline IndexedDB Cache**: wipes cached datasets (bookmarks and notes are kept in `localStorage` and are not touched).
 - **?Select URL mode**: open the app with `Select` in the URL (e.g. `index.html?Select`) to show the **دائرہ تلاش** bar with alternative dataset chips: `data.AM` (رجال الحدیث), `quran.AM` (قرآن تفسیر), `lughat.AM` (لغات), `seerat.AM` (سیرت), `tareekh.AM` (تاریخ), `arabi.AM` (الکتب العربیۃ), `All.AM` (تمام کتب). Each file is cached separately in IndexedDB; if a file is missing, a toast explains that it is not available.
+
+### 5.5 Arabic Rijal Pack (`rijal_ar/`)
+The **رجال (عربی)** tab is fed by gzip-compressed JSON built from the `islamicurdubooks-scraper` database:
+
+| File | Contents |
+|---|---|
+| `meta.json` | Counts, 58-book list (`id, slug, name_ar, name_en, death`), shard count |
+| `profiles.json.gz` | 34,109 rows: `[rawy_id, name_short, kunyah, nasab, tabaqah, residence, death_text, country, kinship, travel, rank_ibn_hajar, rank_dhahabi, narrations, data.AM index, name_full, laqab, quotesCount, teachersCount, studentsCount, appearancesCount, deathYear]` |
+| `hadith_index.json.gz` | Global hadith index → `[book_id, hadith_number]` (337,440 entries) |
+| `quotes_00..15.json.gz` | Jarh & Ta'dil quotes per narrator: `[tab_key, scholar, quote, citation]`, sharded by `rawy_id % 16` |
+| `edges_00..15.json.gz` | `{t: [[rawy_id, name]], s: [...]}` teachers/students, sharded by `rawy_id % 16` |
+| `appear_00..15.json.gz` | Sorted global hadith indexes per narrator (isnad appearances), sharded by `rawy_id % 16` |
+
+The browser decompresses these with the native `DecompressionStream` API. `profiles` and `hadith_index` are cached in IndexedDB; the quote/edge/appearance shards are fetched lazily only when a profile is opened.
+
+**Rebuild** (requires the scraper database):
+
+```bash
+python tools/build_rijal_ar.py
+python tools/build_rijal_ar.py --db "C:/path/to/islamic_urdu_books.sqlite3"
+```
+
+Name links to `data.AM` are conservative: a profile is linked only when the normalized Arabic name has a single best candidate, optionally confirmed by kunyah, death year or residence. Unlinked profiles still offer a “search in data.AM” button.
 
 ---
 
