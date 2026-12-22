@@ -64,6 +64,7 @@ The application has **no backend and no login**. Every record is stored in the l
 | **Sahih Muslim** | 7,748 hadiths across 57 books and 1,353 chapters, with 14,155 isnad chains; clickable narrator chains, Tashkeel toggle, matn/narrator search, and narrator-detail appearance links |
 | **Arabic Rijal (new)** | 34,109 Arabic narrator profiles, 180,868 Jarh & Ta'dil quotes with citations, Ibn Hajar / Dhahabi ranks, tabaqat, 295,874 teacher/student links, and 6.33M isnad appearances across all 58 hadith books |
 | **Hadith Books (new)** | Sahih Sitta reader — 36,270 hadiths across Bukhari, Muslim, Abu Dawud, Tirmidhi, Nasa'i and Ibn Majah, with Arabic (tashkeel toggle), Urdu translations, takhreej, grading, and chain narrators linked to the Arabic Rijal profiles |
+| **Alternate scopes (new)** | `?Select` mode now has real data: Qur'an (6,236 ayahs — Arabic + Urdu + English + Maarif tafsir), Seerah, History, Dictionaries and Arabic books |
 | **Filters** | Record type, death-century era (6 ranges), manner of death, 9 city facets, search scope (all / name / family / geo), secondary refinement inside results |
 | **Sorting** | Relevance, shortest, death year ascending, death year descending, alphabetical |
 | **Discovery** | Random featured narrators, daily narrator spotlight, 8 curated quick collections, clickable family tree, clickable city pills |
@@ -109,6 +110,8 @@ Deploy the folder to any static host (GitHub Pages, Netlify, Vercel, etc.). Open
 | `books/` | Hadith Books pack: `catalog.json` plus per-book gzip shards (Sahih Sitta by default; `--books all` copies all 58) |
 | `tools/build_rijal_ar.py` | Builder that reads the `islamicurdubooks-scraper` SQLite database and writes the `rijal_ar/` pack |
 | `tools/build_hadith_books.py` | Builder that copies the scraper's per-book shards and generates `books/catalog.json` |
+| `quran.AM`, `seerat.AM`, `tareekh.AM`, `lughat.AM`, `arabi.AM`, `All.AM` | Alternate search scopes for `?Select` mode, built from the Maktaba Jibreel datasets (document records) |
+| `tools/build_alt_datasets.py` | Builder for the alternate `.AM` scopes (Qur'an parallel corpus + Maktaba Jibreel book datasets) |
 | `tools/build_sahih_muslim.py` | Build script that converts the two Sahih Muslim Excel files into the compact JSON datasets and resolves narrator IDs to `data.AM` record indices |
 | `eng_ur_db.js` | Companion English→Urdu dictionary (~9,970 mappings) used by the "Eng→Urdu" search option |
 | `fatawa.js` | Companion synonym groups (271 groups) used by the "Synonyms" search option |
@@ -163,7 +166,7 @@ The header has the form `Arabic Name..English Name`, followed by labeled Urdu fi
 - **Tools → Load Local data.AM** (or the banner button): accepts `.AM`, `.am`, `.txt`, `.json`; loaded records are cached in IndexedDB.
 - **Tools → Reload data.AM**: clears the cache and re-fetches from the network.
 - **Tools → Clear Offline IndexedDB Cache**: wipes cached datasets (bookmarks and notes are kept in `localStorage` and are not touched).
-- **?Select URL mode**: open the app with `Select` in the URL (e.g. `index.html?Select`) to show the **دائرہ تلاش** bar with alternative dataset chips: `data.AM` (رجال الحدیث), `quran.AM` (قرآن تفسیر), `lughat.AM` (لغات), `seerat.AM` (سیرت), `tareekh.AM` (تاریخ), `arabi.AM` (الکتب العربیۃ), `All.AM` (تمام کتب). Each file is cached separately in IndexedDB; if a file is missing, a toast explains that it is not available.
+- **?Select URL mode**: open the app with `Select` in the URL (e.g. `index.html?Select`) to show the **دائرہ تلاش** bar with alternative dataset chips: `data.AM` (رجال الحدیث), `quran.AM` (قرآن تفسیر), `lughat.AM` (لغات), `seerat.AM` (سیرت), `tareekh.AM` (تاریخ), `arabi.AM` (الکتب العربیۃ), `All.AM` (تمام کتب). Each file is cached separately in IndexedDB. All six alternate scopes ship with real data — see §5.7.
 
 ### 5.5 Arabic Rijal Pack (`rijal_ar/`)
 The **رجال (عربی)** tab is fed by gzip-compressed JSON built from the `islamicurdubooks-scraper` database:
@@ -204,6 +207,31 @@ The UI decompresses a shard with `DecompressionStream`, caches the raw text in I
 python tools/build_hadith_books.py                   # 6 canonical books (~33 MB)
 python tools/build_hadith_books.py --books all       # all 58 books (~245 MB)
 python tools/build_hadith_books.py --books 1,2,23    # custom selection
+```
+
+### 5.7 Alternate Search Scopes (`?Select`)
+The `?Select` chips load real line-delimited datasets. Every record is one line:
+
+```
+@@ <title / heading> | <text>
+```
+
+The `@@` prefix marks a **document record**: the app shows a `مستند / Document` badge and renders the full text in the detail sheet (instead of the narrator field parser).
+
+| File | Records | Contents |
+|---|---|---|
+| `quran.AM` | 6,236 | One record per ayah: Arabic + Urdu (Jalandhari) + English (Pickthall) + Maarif al-Qur'an tafsir excerpt |
+| `seerat.AM` | 2,527 | Seerah / Shama'il / Companions pages (top 25 text-rich books) |
+| `tareekh.AM` | 2,309 | History pages (Tabari, Ibn Kathir, Ibn Khaldun and others) |
+| `lughat.AM` | 1,476 | Dictionaries and Qur'anic glossaries |
+| `arabi.AM` | 3,252 | Arabic originals (fiqh / language reference works) |
+| `All.AM` | 7,887 | Combined book scopes (size-capped) |
+
+Text is cleaned of inline book markup, whitespace-collapsed and capped per page (`--per-page-chars`, default 4,000) so the files stay searchable on mobile. Rebuild:
+
+```bash
+python tools/build_alt_datasets.py
+python tools/build_alt_datasets.py --quran-budget-mb 13 --all-budget-mb 26
 ```
 
 ---

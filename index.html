@@ -2090,12 +2090,14 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
 
   function parseRecord(raw, idx) {
     const clean = raw.replace(/\uFEFF/g, '').trim();
-    const isStructured = clean.includes('..') || clean.includes('وفات-') || clean.includes('قیام-') || clean.includes('والد۔');
+    const isDoc = clean.startsWith('@@');
+    const body = isDoc ? clean.slice(2).trim() : clean;
+    const isStructured = !isDoc && (clean.includes('..') || clean.includes('وفات-') || clean.includes('قیام-') || clean.includes('والد۔'));
     const rec = {
       idx,
       key: recordKey(clean),
       raw: clean,
-      type: isStructured ? 'structured' : 'usd',
+      type: isDoc ? 'doc' : (isStructured ? 'structured' : 'usd'),
       arName: '',
       enName: '',
       father: '',
@@ -2121,7 +2123,12 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
       normGeo: ''
     };
 
-    if (isStructured) {
+    if (isDoc) {
+      // Alternate-dataset document record: "@@ <title> | <full text>"
+      const sep = body.indexOf(' | ');
+      rec.arName = (sep > 0 ? body.slice(0, sep) : body.slice(0, 80)).trim();
+      rec.usdBody = body;
+    } else if (isStructured) {
       if (clean.includes('کیسے-شہید') || clean.includes('شہید-')) {
         rec.manner = 'martyr';
       } else if (clean.includes('طبعی وفات')) {
@@ -2186,7 +2193,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     }
 
     // Precompute normalized search strings for ultra-fast filtering across 33,018 records
-    rec.normAll = normalizeArabicUrdu(clean);
+    rec.normAll = normalizeArabicUrdu(isDoc ? body : clean);
     rec.normArName = normalizeArabicUrdu(rec.arName);
     rec.normEnName = normalizeArabicUrdu(rec.enName);
     rec.normKunyah = normalizeArabicUrdu(rec.kunyah);
@@ -2218,9 +2225,10 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
 
   function updateDbStatusUI() {
     const total = state.records.length;
+    const isDocDb = total > 0 && state.records[0].type === 'doc';
     const badge = document.getElementById('dbStatusBadge');
-    badge.textContent = total.toLocaleString() + (state.isFullDb ? ' راوی' : ' Preview');
-    badge.className = 'badge text-[11px] ' + (state.isFullDb ? 'badge-emerald' : 'badge-amber');
+    badge.textContent = total.toLocaleString() + (isDocDb ? ' مستند' : (state.isFullDb ? ' راوی' : ' Preview'));
+    badge.className = 'badge text-[11px] ' + (state.isFullDb || isDocDb ? 'badge-emerald' : 'badge-amber');
 
     document.getElementById('toolDbSource').textContent = state.dbSourceName;
     document.getElementById('toolDbCount').textContent = total.toLocaleString();
@@ -2740,7 +2748,9 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     const hasNote = !!state.notes[rec.key];
 
     let statusBadge = '';
-    if (rec.type === 'usd') {
+    if (rec.type === 'doc') {
+      statusBadge = `<span class="badge badge-emerald">مستند</span>`;
+    } else if (rec.type === 'usd') {
       const siglaText = rec.usdSigla.length ? ` (${rec.usdSigla.join(' ')})` : '';
       statusBadge = `<span class="badge badge-amber">أسد الغابة${escHtml(siglaText)}</span>`;
     } else if (rec.manner === 'martyr') {
@@ -2754,7 +2764,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     if (rec.death) metaPills.push(`<span class="badge badge-slate">وفات: ${highlightSafe(rec.death)}</span>`);
     if (rec.residence) metaPills.push(`<span class="badge badge-slate">قیام: ${highlightSafe(rec.residence)}</span>`);
 
-    const snippet = rec.type === 'usd'
+    const snippet = (rec.type === 'usd' || rec.type === 'doc')
       ? rec.usdBody.slice(0, 175) + (rec.usdBody.length > 175 ? '…' : '')
       : [
           rec.father ? `والد: ${rec.father}` : '',
@@ -2814,15 +2824,20 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     const total = state.records.length;
     const pickCount = Math.min(20, total);
     const picked = new Set();
-    // Prioritize rich records first when sampling
-    let attempts = 0;
-    while (picked.size < pickCount && attempts < pickCount * 8) {
-      attempts++;
-      const idx = Math.floor(Math.random() * total);
-      if (state.records[idx].raw.length > 70 || total <= 60) picked.add(idx);
-    }
-    while (picked.size < pickCount) {
-      picked.add(Math.floor(Math.random() * total));
+    const isDocDb = state.records[0] && state.records[0].type === 'doc';
+    if (isDocDb) {
+      for (let i = 0; i < pickCount; i++) picked.add(i);
+    } else {
+      // Prioritize rich records first when sampling
+      let attempts = 0;
+      while (picked.size < pickCount && attempts < pickCount * 8) {
+        attempts++;
+        const idx = Math.floor(Math.random() * total);
+        if (state.records[idx].raw.length > 70 || total <= 60) picked.add(idx);
+      }
+      while (picked.size < pickCount) {
+        picked.add(Math.floor(Math.random() * total));
+      }
     }
     state.filteredIds = Array.from(picked);
     state.displayIds = state.filteredIds.slice();
@@ -2832,9 +2847,11 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     document.getElementById('btnExportResults').classList.add('hidden');
 
     const countEl = document.getElementById('resultCountText');
-    countEl.textContent = state.lang === 'ur'
-      ? `منتخب راوی (${pickCount} از ${total.toLocaleString()})`
-      : `Featured Sample (${pickCount} of ${total.toLocaleString()})`;
+    countEl.textContent = isDocDb
+      ? `پہلے مستندات (${pickCount} از ${total.toLocaleString()})`
+      : (state.lang === 'ur'
+        ? `منتخب راوی (${pickCount} از ${total.toLocaleString()})`
+        : `Featured Sample (${pickCount} of ${total.toLocaleString()})`);
 
     const listEl = document.getElementById('resultsList');
     listEl.innerHTML = '';
@@ -2887,7 +2904,10 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     const isCmp = state.compareList.includes(rec.key);
 
     const typeBadge = document.getElementById('detailTypeBadge');
-    if (rec.type === 'usd') {
+    if (rec.type === 'doc') {
+      typeBadge.textContent = 'مستند / Document';
+      typeBadge.className = 'badge badge-emerald';
+    } else if (rec.type === 'usd') {
       typeBadge.textContent = 'أسد الغابة (Usd al-Ghabah)';
       typeBadge.className = 'badge badge-amber';
     } else if (rec.manner === 'martyr') {
@@ -2984,6 +3004,11 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
               </div>`).join('')}
           </div>`;
       }
+    } else if (rec.type === 'doc') {
+      bodyHtml += `
+        <div class="card p-4">
+          <div class="font-ar reader-text leading-loose whitespace-pre-wrap" dir="auto" style="color: var(--text);">${escHtml(rec.usdBody || rec.raw)}</div>
+        </div>`;
     } else {
       // Usd al-Ghabah Classical Biography View
       if (rec.usdSigla.length) {
