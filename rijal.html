@@ -4,12 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
 <meta name="theme-color" content="#0b6e4f">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="description" content="Rijal al-Hadith Studio (رجال الحدیث) — Scholarly Hadith Narrator, Genealogy &amp; Jarh wa Ta'dil Research Workbench.">
 <title>رجال الحدیث — Rijal Narrator Studio</title>
-<link rel="icon" type="image/png" href="icon.png">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest-rijal.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Amiri:ital,wght@0,400;0,700;1,400&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet">
@@ -1289,6 +1291,8 @@
     scrollbar-width: none;
     min-width: 0;
     max-width: 100%;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
   }
 
   .no-scrollbar::-webkit-scrollbar {
@@ -1563,13 +1567,78 @@
     flex-shrink: 0;
   }
 
+  .install-btn {
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--md-primary) 35%, transparent);
+    background: var(--md-primary-container);
+    color: var(--md-on-primary-container);
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: filter 0.15s var(--md-ease), transform 0.1s var(--md-ease);
+  }
+
+  .install-btn.hidden {
+    display: none;
+  }
+
+  .install-btn:hover {
+    filter: brightness(0.96);
+  }
+
+  .install-btn:active {
+    transform: scale(0.95);
+  }
+
+  .install-btn-label {
+    display: none;
+  }
+
+  .status-dot.offline {
+    background: #d97706;
+    box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.22);
+  }
+
+  @media (max-width: 639px) {
+    .top-bar {
+      padding-inline-start: max(12px, env(safe-area-inset-left, 0px));
+      padding-inline-end: max(12px, env(safe-area-inset-right, 0px));
+    }
+    .bottom-nav {
+      padding-inline-start: max(4px, env(safe-area-inset-left, 0px));
+      padding-inline-end: max(4px, env(safe-area-inset-right, 0px));
+    }
+    input[type="text"],
+    input[type="search"],
+    select,
+    textarea {
+      font-size: 16px;
+    }
+    .topbar-tools {
+      gap: 4px;
+    }
+    .install-btn {
+      width: 34px;
+      padding: 0;
+    }
+  }
+
   @media (max-width: 399px) {
     .nav-tab { font-size: 10.5px; }
     .nav-tab .nav-pill { width: 38px; height: 24px; }
     .nav-tab > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #dbStatusBadge { display: none; }
   }
 
   @media (min-width: 640px) {
+    .install-btn-label { display: inline; }
     .theme-group { display: inline-flex; }
     .theme-cycle-btn { display: none; }
     .top-bar { padding: 10px 20px; }
@@ -1775,10 +1844,10 @@
 
     <div class="rail-footer">
       <div class="rail-status">
-        <span class="status-dot"></span>
+        <span id="railStatusDot" class="status-dot"></span>
         <div>
-          <strong>آف لائن تیار</strong>
-          <span>IndexedDB Ready</span>
+          <strong id="railStatusTitle">آف لائن تیار</strong>
+          <span id="railStatusSub">IndexedDB Ready</span>
         </div>
       </div>
       <button type="button" class="rail-help" onclick="openHelpModal()" title="Regex Help / رہنمائی">
@@ -1803,6 +1872,10 @@
         </div>
 
         <div class="topbar-tools">
+          <button type="button" class="install-btn hidden" id="btnInstallPwa" onclick="installPwa()" title="Install App / ایپ انسٹال کریں" aria-label="Install App">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span class="install-btn-label" data-i18n="btn_install">Install</span>
+          </button>
           <button type="button" class="lang-btn" id="btnLangToggle" onclick="toggleLanguage()" title="Switch Urdu / English UI">
             <span id="langBadge">EN</span>
           </button>
@@ -2314,6 +2387,15 @@
             </button>
             <button type="button" class="btn-danger-soft text-xs sm:col-span-2" onclick="confirmClearDbCache()">
               <i data-lucide="trash-2" class="w-4 h-4"></i> Clear Offline IndexedDB Cache
+            </button>
+          </div>
+          <div class="pt-3 border-t flex flex-wrap items-center justify-between gap-2" style="border-color: var(--md-outline);">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="offlineStateBadge" class="badge badge-emerald badge-nowrap">Online</span>
+              <span id="pwaInstallStatus" class="text-xs" style="color: var(--md-text-muted);">Offline-ready PWA</span>
+            </div>
+            <button type="button" id="btnToolsInstallPwa" class="btn-primary text-xs min-h-[34px] px-4 hidden" onclick="installPwa()">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Install App
             </button>
           </div>
         </div>
@@ -7017,7 +7099,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
   const I18N = {
     ur: {
       app_subtitle: 'اسماء الرجال اور جرح و تعدیل کا تحقیقی اسٹوڈیو', nav_search: 'تلاش', nav_muslim: 'صحیح مسلم', nav_muslim_short: 'مسلم', nav_rijal: 'رجال (عربی)', nav_rijal_short: 'رجال', nav_books: 'کتب حدیث', nav_books_short: 'کتب', nav_explore: 'دریافت', nav_compare: 'موازنہ', nav_saved: 'محفوظ', nav_tools: 'ٹولز',
-      btn_search: 'تلاش', opt_diacritics: 'اعراب نظرانداز', opt_order: 'ترتیب آزاد', opt_synonyms: 'مترادف الفاظ',
+      btn_search: 'تلاش', btn_install: 'انسٹال', opt_diacritics: 'اعراب نظرانداز', opt_order: 'ترتیب آزاد', opt_synonyms: 'مترادف الفاظ',
       opt_engdict: 'انگریزی→اردو', recent_label: 'حالیہ:', btn_random: 'منتخب راوی', btn_export: 'ایکسپورٹ',
       kpi_total: 'کل اندراجات', kpi_structured: 'منظم راوی پروفائلز', kpi_usd: 'أسد الغابة (صحابہ)', kpi_martyrs: 'شہداء کرام',
       spotlight_title: 'راویِ خصوصی', btn_another: 'اگلا راوی', collections_title: 'موضوعاتی مجموعے (Quick Collections)',
@@ -7040,7 +7122,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     },
     en: {
       app_subtitle: 'Asma al-Rijal & Jarh wa Ta\'dil Research Studio', nav_search: 'Search', nav_muslim: 'Sahih Muslim', nav_muslim_short: 'Muslim', nav_rijal: 'Arabic Rijal', nav_rijal_short: 'Rijal', nav_books: 'Hadith Books', nav_books_short: 'Books', nav_explore: 'Explore', nav_compare: 'Compare', nav_saved: 'Saved', nav_tools: 'Tools',
-      btn_search: 'Search', opt_diacritics: 'Ignore Harakat', opt_order: 'Any Order', opt_synonyms: 'Synonyms',
+      btn_search: 'Search', btn_install: 'Install', opt_diacritics: 'Ignore Harakat', opt_order: 'Any Order', opt_synonyms: 'Synonyms',
       opt_engdict: 'Eng→Urdu', recent_label: 'Recent:', btn_random: 'Discover', btn_export: 'Export',
       kpi_total: 'Total Entries', kpi_structured: 'Structured Profiles', kpi_usd: 'Usd al-Ghabah', kpi_martyrs: 'Martyrs (Shuhada)',
       spotlight_title: 'Narrator Spotlight', btn_another: 'Next Narrator', collections_title: 'Quick Collections',
@@ -7111,6 +7193,11 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
   function openConfirm(title, message, onOk) {
     document.getElementById('confirmTitle').textContent = title;
     document.getElementById('confirmMessage').textContent = message;
+    const okBtn = document.getElementById('confirmOkBtn');
+    if (okBtn) {
+      okBtn.textContent = 'Confirm';
+      okBtn.style.background = 'var(--danger)';
+    }
     state.confirmResolver = onOk;
     openSheet('confirmModal');
   }
@@ -7222,7 +7309,105 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
 
   // --- Register PWA Service Worker when hosted over http(s) ---
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    navigator.serviceWorker.register('sw.js').then(reg => {
+      reg.update().catch(() => {});
+    }).catch(() => {});
+  }
+
+  let deferredInstallPrompt = null;
+
+  function isStandalonePwa() {
+    return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  }
+
+  function isIosSafari() {
+    const ua = navigator.userAgent || '';
+    return /iphone|ipad|ipod/i.test(ua) && !window.MSStream && !isStandalonePwa();
+  }
+
+  function updatePwaInstallUI() {
+    const topBtn = document.getElementById('btnInstallPwa');
+    const toolsBtn = document.getElementById('btnToolsInstallPwa');
+    const statusEl = document.getElementById('pwaInstallStatus');
+    const standalone = isStandalonePwa();
+    const canPrompt = !!deferredInstallPrompt || isIosSafari();
+    if (topBtn) topBtn.classList.toggle('hidden', standalone || !canPrompt);
+    if (toolsBtn) toolsBtn.classList.toggle('hidden', standalone || !canPrompt);
+    if (statusEl) {
+      if (standalone) statusEl.textContent = state.lang === 'ur' ? 'ایپ انسٹال شدہ ہے' : 'App installed';
+      else if (deferredInstallPrompt) statusEl.textContent = state.lang === 'ur' ? 'انسٹال کے لیے تیار' : 'Ready to install';
+      else if (isIosSafari()) statusEl.textContent = state.lang === 'ur' ? 'ہوم اسکرین پر شامل کریں' : 'Add to Home Screen';
+      else statusEl.textContent = state.lang === 'ur' ? 'آف لائن PWA تیار' : 'Offline-ready PWA';
+    }
+  }
+
+  window.installPwa = async function() {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      const res = await deferredInstallPrompt.userChoice.catch(() => null);
+      deferredInstallPrompt = null;
+      updatePwaInstallUI();
+      if (res && res.outcome === 'accepted') {
+        showToast(state.lang === 'ur' ? 'ایپ انسٹال ہو رہی ہے...' : 'Installing app...');
+      }
+      return;
+    }
+    if (isIosSafari()) {
+      openConfirm(
+        state.lang === 'ur' ? 'ایپ انسٹال کریں (iPhone / iPad)' : 'Install App (iPhone / iPad)',
+        state.lang === 'ur'
+          ? 'Safari کے Share بٹن پر ٹیپ کریں اور پھر "Add to Home Screen" منتخب کریں تاکہ ایپ آف لائن بھی استعمال ہو سکے۔'
+          : 'Tap the Share button in Safari, then choose "Add to Home Screen" to install and use offline.',
+        () => {}
+      );
+      const okBtn = document.getElementById('confirmOkBtn');
+      if (okBtn) {
+        okBtn.textContent = state.lang === 'ur' ? 'ٹھیک ہے' : 'Got it';
+        okBtn.style.background = 'var(--primary)';
+      }
+      return;
+    }
+    showToast(state.lang === 'ur' ? 'براؤزر مینو سے "Install App" یا "Add to Home Screen" منتخب کریں۔' : 'Use your browser menu to Install App or Add to Home Screen.');
+  };
+
+  function updateOnlineStatusUI(notify) {
+    const online = navigator.onLine;
+    const dot = document.getElementById('railStatusDot');
+    const title = document.getElementById('railStatusTitle');
+    const sub = document.getElementById('railStatusSub');
+    const badge = document.getElementById('offlineStateBadge');
+    if (dot) dot.classList.toggle('offline', !online);
+    if (title) title.textContent = online ? (state.lang === 'ur' ? 'آف لائن تیار' : 'Offline Ready') : (state.lang === 'ur' ? 'آف لائن موڈ' : 'Offline Mode');
+    if (sub) sub.textContent = online ? 'Online · IndexedDB Cached' : 'Working from local cache';
+    if (badge) {
+      badge.textContent = online ? 'Online · Cached' : 'Offline Mode';
+      badge.className = online ? 'badge badge-emerald badge-nowrap' : 'badge badge-amber badge-nowrap';
+    }
+    if (notify) {
+      showToast(online
+        ? (state.lang === 'ur' ? 'انٹرنیٹ بحال ہو گیا' : 'Back online')
+        : (state.lang === 'ur' ? 'آف لائن موڈ — کیش شدہ ڈیٹا سے کام جاری ہے' : 'Offline mode — using cached data'));
+    }
+  }
+
+  function setupPwaAndOffline() {
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      updatePwaInstallUI();
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      updatePwaInstallUI();
+      showToast(state.lang === 'ur' ? 'ایپ کامیابی سے انسٹال ہو گئی' : 'App installed successfully');
+    });
+    window.addEventListener('online', () => updateOnlineStatusUI(true));
+    window.addEventListener('offline', () => updateOnlineStatusUI(true));
+    updatePwaInstallUI();
+    updateOnlineStatusUI(false);
+    if (navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
   }
 
   // --- Initialize App ---
@@ -7240,6 +7425,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     setupInfiniteScroll();
     setupHorizontalScroll();
     setupAutoHideBars();
+    setupPwaAndOffline();
     renderMuslimTashkeelButton();
     lucide.createIcons();
     bootDatabase();

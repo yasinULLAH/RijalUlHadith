@@ -1,57 +1,152 @@
-const CACHE_NAME = 'rijal-ul-hadith-v8';
-const ASSETS = ['./', './index.html', './help.html', './vid.html', './icon.png', './manifest.webmanifest'];
+const APP_CACHE = 'rijal-ul-hadith-v9';
+const RUNTIME_CACHE = 'rijal-runtime-v9';
+
+const SHELL_ASSETS = [
+  './',
+  './index.html',
+  './rijal.html',
+  './help.html',
+  './vid.html',
+  './icon.png',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-maskable-512.png',
+  './manifest.webmanifest',
+  './manifest-rijal.webmanifest',
+  './scopes.json',
+  './fatawa.js',
+  './eng_ur_db.js'
+];
+
+const CDN_PRECACHE = [
+  'https://cdn.tailwindcss.com/3.4.17',
+  'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js',
+  'https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js'
+];
+
+const CACHEABLE_HOSTS = new Set([
+  'cdn.tailwindcss.com',
+  'cdn.jsdelivr.net',
+  'unpkg.com',
+  'fonts.googleapis.com',
+  'fonts.gstatic.com'
+]);
+
+const PAGE_FILES = new Set(['', 'index.html', 'rijal.html', 'help.html', 'vid.html']);
 
 self.addEventListener('install', e => {
-  e.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(c => c.addAll(ASSETS.map(url => new Request(url, { cache: 'reload' }))))
-      .catch(() => {})
-      .then(() => self.skipWaiting())
-  );
+  e.waitUntil((async () => {
+    const appCache = await caches.open(APP_CACHE);
+    await Promise.allSettled(
+      SHELL_ASSETS.map(url => appCache.add(new Request(url, { cache: 'reload' })))
+    );
+    const runtimeCache = await caches.open(RUNTIME_CACHE);
+    await Promise.allSettled(
+      CDN_PRECACHE.map(async url => {
+        try {
+          const res = await fetch(new Request(url, { mode: 'cors' }));
+          if (res && (res.ok || res.type === 'opaque')) {
+            await runtimeCache.put(url, res);
+          }
+        } catch (err) {
+          try {
+            const opaqueRes = await fetch(new Request(url, { mode: 'no-cors' }));
+            if (opaqueRes && opaqueRes.type === 'opaque') {
+              await runtimeCache.put(url, opaqueRes);
+            }
+          } catch (_) {}
+        }
+      })
+    );
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(
+      keys
+        .filter(k => k !== APP_CACHE && k !== RUNTIME_CACHE)
+        .map(k => caches.delete(k))
+    );
+    await self.clients.claim();
+  })());
 });
+
+function isSkippableLocal(pathname) {
+  if (pathname.includes('/books/')) return true;
+  if (pathname.includes('/rijal_ar/') && pathname.endsWith('.json.gz')) return true;
+  if (/\.(am|xlsx|zip)$/i.test(pathname)) return true;
+  return false;
+}
+
+async function networkFirstPage(request, pageFile) {
+  const cache = await caches.open(APP_CACHE);
+  try {
+    const res = await fetch(request);
+    if (res && res.ok) {
+      cache.put(request, res.clone()).catch(() => {});
+    }
+    return res;
+  } catch (_) {
+    const exact = await cache.match(request, { ignoreSearch: true });
+    if (exact) return exact;
+    if (pageFile === 'rijal.html') {
+      const rijal = await cache.match('./rijal.html');
+      if (rijal) return rijal;
+    }
+    const home = await cache.match('./index.html');
+    if (home) return home;
+    return new Response('Offline — please reconnect once to finish caching.', {
+      status: 503,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+    });
+  }
+}
+
+async function staleWhileRevalidate(request, cacheName) {
+  const cache = await caches.open(cacheName);
+  const cached = await cache.match(request);
+  const fetchPromise = fetch(request)
+    .then(res => {
+      if (res && (res.ok || res.type === 'opaque')) {
+        cache.put(request, res.clone()).catch(() => {});
+      }
+      return res;
+    })
+    .catch(() => null);
+  if (cached) return cached;
+  const net = await fetchPromise;
+  if (net) return net;
+  return new Response('', { status: 504 });
+}
 
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
-  const url = new URL(e.request.url);
-  if (url.origin !== self.location.origin) return;
-
-  // Hadith book shards (and the books catalog) are cached — decompressed — in
-  // IndexedDB by the app, so let the browser handle them directly instead of
-  // storing a second copy in the service-worker cache.
-  if (url.pathname.includes('/books/')) return;
-
-  // Network-first for pages and app shell so updates show up immediately,
-  // falling back to the cached copy when offline.
-  const pageFile = url.pathname.split('/').pop();
-  const isPage = e.request.mode === 'navigate' || pageFile === '' || ['index.html', 'help.html', 'vid.html'].includes(pageFile);
-
-  if (isPage) {
-    e.respondWith(
-      fetch(e.request)
-        .then(res => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then(c => c.put(e.request, copy)).catch(() => {});
-          }
-          return res;
-        })
-        .catch(() => caches.match(e.request).then(r => r || caches.match('./index.html')))
-    );
+  let url;
+  try {
+    url = new URL(e.request.url);
+  } catch (_) {
     return;
   }
 
-  e.respondWith(
-    caches.match(e.request).then(cached => {
-      if (cached) return cached;
-      return fetch(e.request);
-    })
-  );
+  if (url.origin !== self.location.origin) {
+    if (CACHEABLE_HOSTS.has(url.hostname)) {
+      e.respondWith(staleWhileRevalidate(e.request, RUNTIME_CACHE));
+    }
+    return;
+  }
+
+  if (isSkippableLocal(url.pathname)) return;
+
+  const pageFile = url.pathname.split('/').pop() || '';
+  const isPage = e.request.mode === 'navigate' || PAGE_FILES.has(pageFile);
+
+  if (isPage) {
+    e.respondWith(networkFirstPage(e.request, pageFile));
+    return;
+  }
+
+  e.respondWith(staleWhileRevalidate(e.request, RUNTIME_CACHE));
 });
