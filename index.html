@@ -315,6 +315,7 @@
     align-items: center;
     padding: 6px 4px calc(6px + var(--safe-bottom));
     box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08);
+    will-change: transform, opacity;
   }
   .nav-tab {
     flex: 1;
@@ -7151,34 +7152,56 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
   }
 
   function setupAutoHideBars() {
-    const applyBarOffset = (el, offset, maxH) => {
+    const applyBarOffset = (el, offset, maxH, dir = -1, fade = 0.92) => {
       const clamped = Math.max(0, Math.min(maxH, offset));
       const ratio = maxH > 0 ? clamped / maxH : 0;
-      el.style.transform = `translate3d(0, ${-clamped}px, 0)`;
-      el.style.opacity = String(Math.max(0, 1 - ratio * 0.92).toFixed(3));
+      el.style.transform = `translate3d(0, ${clamped * dir}px, 0)`;
+      el.style.opacity = String(Math.max(0, 1 - ratio * fade).toFixed(3));
       el.style.pointerEvents = ratio >= 0.96 ? 'none' : '';
       return clamped;
     };
 
     const topBar = document.querySelector('.top-bar');
-    if (topBar) {
+    const bottomNav = document.querySelector('.bottom-nav');
+    if (topBar || bottomNav) {
       let lastY = Math.max(0, window.scrollY);
       let topOffset = 0;
+      let bottomOffset = 0;
       let ticking = false;
       window.addEventListener('scroll', () => {
         if (ticking) return;
         ticking = true;
         requestAnimationFrame(() => {
           ticking = false;
-          const y = Math.max(0, window.scrollY);
-          const h = topBar.offsetHeight || 60;
+          const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+          const y = Math.min(maxScroll, Math.max(0, window.scrollY));
           const dy = y - lastY;
           lastY = y;
-          if (y <= 8) topOffset = 0;
-          else topOffset = topOffset + dy;
-          topOffset = applyBarOffset(topBar, topOffset, h);
+          if (topBar) {
+            const h = topBar.offsetHeight || 60;
+            topOffset = y <= 8 ? 0 : topOffset + dy;
+            topOffset = applyBarOffset(topBar, topOffset, h, -1, 0.92);
+          }
+          if (bottomNav) {
+            const bh = bottomNav.offsetHeight;
+            if (bh > 0) {
+              bottomOffset = y <= 8 ? 0 : bottomOffset + dy;
+              bottomOffset = applyBarOffset(bottomNav, bottomOffset, bh, 1, 1);
+            } else if (bottomOffset !== 0) {
+              bottomOffset = 0;
+              bottomNav.style.transform = '';
+              bottomNav.style.opacity = '';
+              bottomNav.style.pointerEvents = '';
+            }
+          }
         });
       }, { passive: true });
+      if (bottomNav) {
+        bottomNav.addEventListener('focusin', () => {
+          const bh = bottomNav.offsetHeight;
+          if (bh > 0) bottomOffset = applyBarOffset(bottomNav, 0, bh, 1, 1);
+        });
+      }
     }
 
     const sheetControllers = new WeakMap();
