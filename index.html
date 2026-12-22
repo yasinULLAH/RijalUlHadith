@@ -1961,31 +1961,42 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
       });
     },
     async get(key) {
+      // Primary store: the app's own IndexedDB. localforage is only a mirror.
+      try {
+        const db = await this.open();
+        const v = await new Promise((resolve, reject) => {
+          const tx = db.transaction(this.storeName, 'readonly');
+          const req = tx.objectStore(this.storeName).get(key);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+        if (v !== null && v !== undefined && v !== '') return v;
+      } catch (e) { /* fall through to localforage */ }
       try {
         if (window.localforage) {
           const v = await window.localforage.getItem(key);
-          if (v) return v;
+          if (v !== null && v !== undefined && v !== '') return v;
         }
-        const db = await this.open();
-        return await new Promise((resolve, reject) => {
-          const tx = db.transaction(this.storeName, 'readonly');
-          const req = tx.objectStore(this.storeName).get(key);
-          req.onsuccess = () => resolve(req.result || null);
-          req.onerror = () => reject(req.error);
-        });
-      } catch (e) { return null; }
+      } catch (e) {}
+      return null;
     },
     async set(key, value) {
+      let ok = false;
       try {
-        if (window.localforage) { await window.localforage.setItem(key, value); }
         const db = await this.open();
-        return await new Promise((resolve, reject) => {
+        ok = await new Promise((resolve, reject) => {
           const tx = db.transaction(this.storeName, 'readwrite');
           tx.objectStore(this.storeName).put(value, key);
           tx.oncomplete = () => resolve(true);
           tx.onerror = () => reject(tx.error);
         });
-      } catch (e) { return false; }
+      } catch (e) { ok = false; }
+      // Mirror to localforage if present, but never let a localforage failure
+      // skip the primary IndexedDB write above (that bug broke book caching).
+      if (window.localforage) {
+        try { await window.localforage.setItem(key, value); } catch (e) {}
+      }
+      return ok;
     },
     async clear() {
       try {
@@ -5766,15 +5777,36 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     bookState.bookError = null;
     bookState.activeChapter = 'all';
     bookState.norm = null;
-    bkUpdateLoadingUI();
+
+    const cacheKey = 'rijal_bk_book_v2_' + id;
+    const bookLabel = catBook.name_ar || catBook.slug || ('کتاب ' + id);
 
     bookState.bookPromise = (async () => {
-      const text = await raFetchText(BK_BASE + catBook.shard, 'rijal_bk_book_v1_' + id, (pct, got, total) => {
-        setLoadProgress(BK_PROGRESS, pct, got, total,
-          raT('کتاب ڈاؤن لوڈ ہو رہی ہے: ', 'Downloading book: ') + (catBook.name_ar || catBook.slug || id));
-        const phase = document.getElementById(BK_PROGRESS.phase);
-        if (phase) phase.textContent = catBook.name_ar || catBook.slug || ('کتاب ' + id);
-      });
+      // Cache the small *compressed* shard (~10 MB) rather than the huge
+      // decompressed JSON (Bukhari alone is 48 MB), which was too large to
+      // store reliably and made every reload re-download the book.
+      let bytes = await IDB.get(cacheKey);
+      const isCached = bytes && (
+        (bytes instanceof ArrayBuffer && bytes.byteLength > 64) ||
+        (ArrayBuffer.isView(bytes) && bytes.byteLength > 64)
+      );
+      if (isCached) {
+        bytes = bytes instanceof ArrayBuffer ? new Uint8Array(bytes) : bytes;
+        setLoadProgress(BK_PROGRESS, 100, bytes.byteLength, bytes.byteLength,
+          raT('محفوظ کتاب کھولی جا رہی ہے: ', 'Opening saved book: ') + bookLabel);
+      } else {
+        bkUpdateLoadingUI();
+        bytes = await fetchBytesWithProgress(BK_BASE + catBook.shard, (pct, got, total) => {
+          setLoadProgress(BK_PROGRESS, pct, got, total,
+            raT('کتاب ڈاؤن لوڈ ہو رہی ہے: ', 'Downloading book: ') + bookLabel);
+          const phase = document.getElementById(BK_PROGRESS.phase);
+          if (phase) phase.textContent = bookLabel;
+        });
+        IDB.set(cacheKey, bytes).catch(() => {});
+        // Drop any legacy decompressed-string cache for this book.
+        IDB.set('rijal_bk_book_v1_' + id, '').catch(() => {});
+      }
+      const text = await gunzipBytes(bytes);
       const payload = JSON.parse(text);
       const hadiths = (payload && payload.hadiths) || [];
       if (!hadiths.length) throw new Error('Empty book shard');
@@ -6037,12 +6069,14 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
         return loadBook(bookState.bookId);
       })
       .catch(() => {});
-    bkUpdateLoadingUI();
   };
 
   window.reloadBooksData = async function() {
     await IDB.set(BK_CATALOG_KEY, '');
-    if (bookState.bookId) await IDB.set('rijal_bk_book_v1_' + bookState.bookId, '');
+    if (bookState.bookId) {
+      await IDB.set('rijal_bk_book_v2_' + bookState.bookId, '');
+      await IDB.set('rijal_bk_book_v1_' + bookState.bookId, '');
+    }
     bookState.catalog = null;
     bookState.book = null;
     bookState.bookId = null;
