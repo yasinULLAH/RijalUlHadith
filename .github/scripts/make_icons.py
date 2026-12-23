@@ -30,7 +30,7 @@ def make_android_icons(res_dir):
 
 
 def make_windows_ico(out_path):
-    img = Image.open(SRC).convert("RGBA")
+    img = Image.open(SRC).convert("RGBA").resize((256, 256), Image.LANCZOS)
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     img.save(out_path, format="ICO", sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
     print(f"Generated Windows icon at {out_path}")
