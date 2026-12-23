@@ -4,6 +4,8 @@ sahih_muslim_extra.json.gz
 jquery.min.js
 localforage.js
 fatawa_eng.js
+social-preview.png
+dist-www/*
 *.md
 *.xlsx
 *.am

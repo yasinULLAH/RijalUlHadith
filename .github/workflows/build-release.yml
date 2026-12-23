@@ -1,4 +1,4 @@
-name: Build & Release Offline APK + Windows EXE
+name: Build & Release Offline APK + Live APK + Windows EXE
 
 on:
   push:
@@ -6,7 +6,13 @@ on:
       - main
     paths-ignore:
       - '**.md'
+      - 'social-preview.png'
   workflow_dispatch:
+    inputs:
+      rebuild_live:
+        description: Force rebuild of the Live PWA APK
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -23,16 +29,18 @@ jobs:
       version: ${{ steps.ver.outputs.version }}
       version_code: ${{ steps.ver.outputs.version_code }}
       prev_tag: ${{ steps.ver.outputs.prev_tag }}
+      build_live: ${{ steps.ver.outputs.build_live }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - name: Compute next version
+      - name: Compute next version and live APK status
         id: ver
         env:
           GH_TOKEN: ${{ github.token }}
+          FORCE_LIVE: ${{ github.event.inputs.rebuild_live || 'false' }}
         run: |
           PREV_TAG=$(gh api "repos/${{ github.repository }}/releases/latest" --jq '.tag_name' 2>/dev/null || echo "")
           if [[ "$PREV_TAG" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
@@ -46,14 +54,30 @@ jobs:
             VERSION="1.0.0"
           fi
           TAG="v${VERSION}"
-          COMMIT_COUNT=$(git rev-list --count HEAD)
-          VERSION_CODE=$((100 + COMMIT_COUNT))
+          VERSION_CODE=$((200 + GITHUB_RUN_NUMBER))
+
+          BUILD_LIVE="false"
+          if [ "$FORCE_LIVE" = "true" ] || [ -z "$PREV_TAG" ]; then
+            BUILD_LIVE="true"
+          else
+            HAS_LIVE=$(gh api "repos/${{ github.repository }}/releases/tags/${PREV_TAG}" --jq '.assets[]?.name' 2>/dev/null | grep -Fx "RijalUlHadith-live.apk" || true)
+            if [ -z "$HAS_LIVE" ]; then
+              BUILD_LIVE="true"
+            elif git rev-parse "$PREV_TAG" >/dev/null 2>&1; then
+              if git diff --name-only "${PREV_TAG}..HEAD" | grep -Eq '^(android/|icon\.png$|\.github/scripts/make_icons\.py$)'; then
+                BUILD_LIVE="true"
+              fi
+            else
+              BUILD_LIVE="true"
+            fi
+          fi
 
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "version_code=${VERSION_CODE}" >> "$GITHUB_OUTPUT"
           echo "prev_tag=${PREV_TAG}" >> "$GITHUB_OUTPUT"
-          echo "Next release: ${TAG} (versionCode=${VERSION_CODE}, prev=${PREV_TAG:-none})"
+          echo "build_live=${BUILD_LIVE}" >> "$GITHUB_OUTPUT"
+          echo "Next release: ${TAG} (versionCode=${VERSION_CODE}, prev=${PREV_TAG:-none}, build_live=${BUILD_LIVE})"
 
           if [ -n "$PREV_TAG" ] && git rev-parse "$PREV_TAG" >/dev/null 2>&1; then
             git log "${PREV_TAG}..HEAD" --pretty=format:"- %s (%h)" --no-merges > changelog.txt || true
@@ -65,7 +89,7 @@ jobs:
           fi
 
       - name: Upload changelog
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: changelog
           path: changelog.txt
@@ -74,12 +98,14 @@ jobs:
   build-apk:
     needs: prepare
     runs-on: ubuntu-latest
+    outputs:
+      cert_sha256: ${{ steps.verify.outputs.cert_sha256 }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -95,57 +121,105 @@ jobs:
           "$SDKMANAGER" "platforms;android-34" "build-tools;34.0.0" "platform-tools"
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '8.7'
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.11'
 
-      - name: Install Pillow & generate Android icons
+      - name: Install Pillow and generate Android icons
         run: |
           python3 -m pip install --quiet pillow
           python3 .github/scripts/make_icons.py android android/app/src/main/res
 
-      - name: Bundle full offline index.html & data into Android assets
-        run: python3 .github/scripts/prepare_bundle.py android/app/src/main/assets
+      - name: Update version metadata and prepare bundled assets
+        env:
+          APP_VERSION_NAME: ${{ needs.prepare.outputs.version }}
+          APP_VERSION_CODE: ${{ needs.prepare.outputs.version_code }}
+        run: |
+          python3 -c "import json, os, datetime; data={'version': int(os.environ['APP_VERSION_CODE']), 'versionName': os.environ['APP_VERSION_NAME'], 'built_at': datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}; open('version.json','w',encoding='utf-8').write(json.dumps(data, indent=2)+'\n')"
+          python3 .github/scripts/prepare_bundle.py android/app/src/bundled/assets
 
       - name: Decode Android signing keystore
         env:
-          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_BASE64 || secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD || secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS || secrets.ANDROID_KEY_ALIAS }}
         run: |
           if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
-            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
-            echo "Using release signing keystore."
+            KS_FILE="$RUNNER_TEMP/release.keystore"
+            echo "$KEYSTORE_B64" | tr -d '\r\n ' | base64 -d > "$KS_FILE"
+            echo "KEYSTORE_PATH=$KS_FILE" >> "$GITHUB_ENV"
+            EXPECTED_SHA=$(keytool -list -v -keystore "$KS_FILE" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" 2>/dev/null | grep -i "SHA256:" | head -n1 | sed 's/.*SHA256:[[:space:]]*//; s/://g' | tr '[:upper:]' '[:lower:]')
+            echo "EXPECTED_CERT_SHA256=$EXPECTED_SHA" >> "$GITHUB_ENV"
+            echo "Using release signing keystore (SHA-256: $EXPECTED_SHA)"
           else
             echo "No release keystore secret found; falling back to debug signing."
           fi
 
-      - name: Build release APK
+      - name: Build release APK flavors
         env:
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          GH_TOKEN: ${{ github.token }}
+          APP_VERSION_CODE: ${{ needs.prepare.outputs.version_code }}
+          APP_VERSION_NAME: ${{ needs.prepare.outputs.version }}
+          BUILD_LIVE: ${{ needs.prepare.outputs.build_live }}
+          PREV_TAG: ${{ needs.prepare.outputs.prev_tag }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD || secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS || secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          gradle -p android assembleRelease --no-daemon \
-            -PappVersionCode="${{ needs.prepare.outputs.version_code }}" \
-            -PappVersionName="${{ needs.prepare.outputs.version }}"
           mkdir -p out-apk
-          cp android/app/build/outputs/apk/release/app-release.apk out-apk/RijalUlHadith-Android.apk
-          ls -lh out-apk/RijalUlHadith-Android.apk
+          if [ "$BUILD_LIVE" = "true" ]; then
+            gradle -p android assembleBundledRelease assembleLiveRelease --no-daemon
+            cp android/app/build/outputs/apk/live/release/app-live-release.apk out-apk/RijalUlHadith-live.apk
+          else
+            gradle -p android assembleBundledRelease --no-daemon
+            gh release download "$PREV_TAG" -p "RijalUlHadith-live.apk" -D out-apk
+            echo "Reused RijalUlHadith-live.apk from ${PREV_TAG}"
+          fi
+          cp android/app/build/outputs/apk/bundled/release/app-bundled-release.apk "out-apk/RijalUlHadith-v${APP_VERSION_NAME}-offline.apk"
+          ls -lh out-apk/
+
+      - name: Verify APK alignment, signatures, and certificate digest
+        id: verify
+        env:
+          APP_VERSION_NAME: ${{ needs.prepare.outputs.version }}
+          BUILD_LIVE: ${{ needs.prepare.outputs.build_live }}
+        run: |
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          BT="$SDK_ROOT/build-tools/34.0.0"
+          CERT_DIGEST=""
+          for OUT in "out-apk/RijalUlHadith-v${APP_VERSION_NAME}-offline.apk" "out-apk/RijalUlHadith-live.apk"; do
+            echo "Verifying $OUT"
+            "$BT/zipalign" -c 4 "$OUT"
+            VERIFY_OUT=$("$BT/apksigner" verify --verbose --print-certs "$OUT")
+            echo "$VERIFY_OUT"
+            ACTUAL_SHA=$(echo "$VERIFY_OUT" | grep -i "SHA-256 digest:" | head -n1 | sed 's/.*SHA-256 digest:[[:space:]]*//; s/://g' | tr '[:upper:]' '[:lower:]')
+            if [ -n "${EXPECTED_CERT_SHA256:-}" ] && [ "$ACTUAL_SHA" != "$EXPECTED_CERT_SHA256" ]; then
+              echo "Certificate SHA-256 mismatch for $OUT: expected $EXPECTED_CERT_SHA256, got $ACTUAL_SHA"
+              exit 1
+            fi
+            if [ -n "$CERT_DIGEST" ] && [ "$ACTUAL_SHA" != "$CERT_DIGEST" ]; then
+              echo "Certificate SHA-256 mismatch between APK flavors: $CERT_DIGEST vs $ACTUAL_SHA"
+              exit 1
+            fi
+            CERT_DIGEST="$ACTUAL_SHA"
+          done
+          echo "cert_sha256=${CERT_DIGEST}" >> "$GITHUB_OUTPUT"
+          echo "All APKs passed zipalign, apksigner, and SHA-256 certificate verification: $CERT_DIGEST"
 
       - name: Clean keystore
         if: always()
-        run: rm -f "$RUNNER_TEMP/release.jks"
+        run: rm -f "$RUNNER_TEMP/release.keystore"
 
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@v7
         with:
-          name: android-apk
-          path: out-apk/RijalUlHadith-Android.apk
+          name: android-apks
+          path: out-apk/*.apk
           retention-days: 1
 
   build-exe:
@@ -153,27 +227,32 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
-      - name: Setup Node.js 20
-        uses: actions/setup-node@v4
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v7
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.11'
 
-      - name: Install Pillow & generate Windows icon
+      - name: Install Pillow and generate Windows icon
         shell: pwsh
         run: |
           python -m pip install --quiet pillow
           python .github/scripts/make_icons.py windows desktop/icon.ico
 
-      - name: Bundle full offline index.html & data
+      - name: Update version metadata and bundle full offline app
         shell: pwsh
-        run: python .github/scripts/prepare_bundle.py dist-www
+        env:
+          APP_VERSION_NAME: ${{ needs.prepare.outputs.version }}
+          APP_VERSION_CODE: ${{ needs.prepare.outputs.version_code }}
+        run: |
+          python -c "import json, os, datetime; data={'version': int(os.environ['APP_VERSION_CODE']), 'versionName': os.environ['APP_VERSION_NAME'], 'built_at': datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}; open('version.json','w',encoding='utf-8').write(json.dumps(data, indent=2)+'\n')"
+          python .github/scripts/prepare_bundle.py dist-www
 
       - name: Build portable Windows EXE
         shell: pwsh
@@ -186,13 +265,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           npx electron-builder --win portable --x64 --publish never
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Get-Item dist\RijalUlHadith-Windows-Portable.exe | Select-Object Name, @{N='MB';E={[math]::Round($_.Length/1MB,2)}}
+          Get-Item dist\RijalUlHadith-portable.exe | Select-Object Name, @{N='MB';E={[math]::Round($_.Length/1MB,2)}}
 
       - name: Upload Windows EXE artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: windows-exe
-          path: desktop/dist/RijalUlHadith-Windows-Portable.exe
+          path: desktop/dist/RijalUlHadith-portable.exe
           retention-days: 1
 
   release:
@@ -200,48 +279,80 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Download artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: release-assets
 
-      - name: Create release notes & publish GitHub Release
+      - name: Create checksums, release notes, and publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.prepare.outputs.tag }}
           VERSION: ${{ needs.prepare.outputs.version }}
           VERSION_CODE: ${{ needs.prepare.outputs.version_code }}
+          BUILD_LIVE: ${{ needs.prepare.outputs.build_live }}
+          CERT_SHA256: ${{ needs.build-apk.outputs.cert_sha256 }}
           REPO: ${{ github.repository }}
         run: |
-          APK_PATH="release-assets/android-apk/RijalUlHadith-Android.apk"
-          EXE_PATH="release-assets/windows-exe/RijalUlHadith-Windows-Portable.exe"
-          CHANGELOG_PATH="release-assets/changelog/changelog.txt"
+          OFFLINE_NAME="RijalUlHadith-v${VERSION}-offline.apk"
+          LIVE_NAME="RijalUlHadith-live.apk"
+          EXE_NAME="RijalUlHadith-portable.exe"
 
-          APK_SIZE=$(du -h "$APK_PATH" | cut -f1)
+          OFFLINE_PATH="release-assets/android-apks/${OFFLINE_NAME}"
+          LIVE_PATH="release-assets/android-apks/${LIVE_NAME}"
+          EXE_PATH="release-assets/windows-exe/${EXE_NAME}"
+          CHANGELOG_PATH="release-assets/changelog/changelog.txt"
+          SUMS_PATH="SHA256SUMS.txt"
+
+          OFFLINE_SIZE=$(du -h "$OFFLINE_PATH" | cut -f1)
+          LIVE_SIZE=$(du -h "$LIVE_PATH" | cut -f1)
           EXE_SIZE=$(du -h "$EXE_PATH" | cut -f1)
-          APK_SHA=$(sha256sum "$APK_PATH" | awk '{print $1}')
+          OFFLINE_SHA=$(sha256sum "$OFFLINE_PATH" | awk '{print $1}')
+          LIVE_SHA=$(sha256sum "$LIVE_PATH" | awk '{print $1}')
           EXE_SHA=$(sha256sum "$EXE_PATH" | awk '{print $1}')
           BUILD_DATE=$(date -u +"%Y-%m-%d %H:%M UTC")
+
+          if [ "$BUILD_LIVE" = "true" ]; then
+            LIVE_STATUS="Rebuilt in this release"
+          else
+            LIVE_STATUS="Reused from previous release (Android shell unchanged)"
+          fi
+
+          cat > "$SUMS_PATH" <<EOF
+          ${OFFLINE_SHA}  ${OFFLINE_NAME}
+          ${LIVE_SHA}  ${LIVE_NAME}
+          ${EXE_SHA}  ${EXE_NAME}
+          EOF
 
           cat > notes.md <<EOF
           # رجال الحدیث — Rijal ul Hadith Pro ${TAG}
 
-          Standalone, fullscreen, **100% offline** builds generated from \`index.html\` with the **complete dataset built in** — no internet connection required after download.
+          Standalone fullscreen **Android APKs** (both **Live PWA** and **Full Offline**) and **Portable Windows EXE** built automatically via GitHub Actions.
 
           ## Downloads
 
-          | Platform | File | Size | SHA-256 |
+          | Variant | File | Size | Description |
           |---|---|---|---|
-          | **Android (APK)** | [RijalUlHadith-Android.apk](https://github.com/${REPO}/releases/download/${TAG}/RijalUlHadith-Android.apk) | ${APK_SIZE} | \`${APK_SHA}\` |
-          | **Windows (Portable EXE)** | [RijalUlHadith-Windows-Portable.exe](https://github.com/${REPO}/releases/download/${TAG}/RijalUlHadith-Windows-Portable.exe) | ${EXE_SIZE} | \`${EXE_SHA}\` |
+          | **Android Live APK (Recommended)** | [${LIVE_NAME}](https://github.com/${REPO}/releases/latest/download/${LIVE_NAME}) | ${LIVE_SIZE} | Install once and forget; needs internet only for the first launch, then works offline and updates itself from the web. |
+          | **Android Offline APK** | [${OFFLINE_NAME}](https://github.com/${REPO}/releases/download/${TAG}/${OFFLINE_NAME}) | ${OFFLINE_SIZE} | Full app and complete dataset inside the file; works with zero internet forever. Install newer releases to update (your data is kept). |
+          | **Windows Portable EXE** | [${EXE_NAME}](https://github.com/${REPO}/releases/latest/download/${EXE_NAME}) | ${EXE_SIZE} | Single file for Windows — no installer, runs offline from any folder or USB stick (\`F11\` / \`Alt+Enter\` toggles fullscreen). |
+          | **Checksums** | [SHA256SUMS.txt](https://github.com/${REPO}/releases/download/${TAG}/SHA256SUMS.txt) | — | SHA-256 verification hashes for all release files. |
 
-          ### Always-Latest Direct Links
-          - Android APK: \`https://github.com/${REPO}/releases/latest/download/RijalUlHadith-Android.apk\`
-          - Windows Portable EXE: \`https://github.com/${REPO}/releases/latest/download/RijalUlHadith-Windows-Portable.exe\`
+          ### SHA-256 Checksums
+          - \`${LIVE_NAME}\`: \`${LIVE_SHA}\` (${LIVE_STATUS})
+          - \`${OFFLINE_NAME}\`: \`${OFFLINE_SHA}\`
+          - \`${EXE_NAME}\`: \`${EXE_SHA}\`
+          - Android signing certificate SHA-256: \`${CERT_SHA256}\`
 
-          ## Included Built-In Offline Data
+          ### Important Notes
+          - **Recommended daily driver:** **Live APK** — installs quickly, caches via the app's Service Worker, works offline after first load, and silently updates itself. Because GitHub Pages caches assets for ~10 minutes, fully close and reopen the app once if a new update does not appear immediately.
+          - **Frozen / zero-internet devices:** **Offline APK** — contains every dataset built in (works on first launch in airplane mode).
+          - **Side-by-side install & data separation:** Both APKs are signed with the same permanent keystore so each updates itself cleanly over older versions. However, the Live APK uses a separate Android package ID (\`.live\`), so **app data (bookmarks/notes/caches) is NOT shared between the Offline APK and Live APK**. Use **Tools → Export / Import JSON Backup** inside the app when switching variants.
+          - **OEM installer tip (e.g., Infinix XOS):** If Android's installer hangs on *"Installing..."* for a valid signed APK, temporarily disabling **Google Play Protect** during installation resolves it.
+
+          ## Included Built-In Offline Data (Offline APK & Portable EXE)
           - \`index.html\` (standalone fullscreen app with vendored Tailwind, Chart.js & Lucide)
           - **Urdu Rijal (\`data.AM\`):** 33,018 narrator profiles & *Usd al-Ghabah* biographies
           - **Arabic Rijal (\`rijal_ar/\`):** 34,109 profiles, 180,868 Jarh & Ta'dil quotes, 295,874 teacher/student links & 6.33M isnad appearances (all 48 shards)
@@ -249,10 +360,6 @@ jobs:
           - **Hadith Library (\`books/\`):** All **55 Hadith books** + catalog
           - **Alternate \`.AM\` scopes:** Qur'an, Seerah, Tareekh, Lughat, Arabi & All
           - **Companion dictionaries:** \`fatawa.js\` & \`eng_ur_db.js\`
-
-          ## Install Instructions
-          - **Android:** Download \`RijalUlHadith-Android.apk\`, tap to install (enable *Install unknown apps* if prompted). Launches fullscreen; future signed updates install cleanly over previous versions.
-          - **Windows:** Download \`RijalUlHadith-Windows-Portable.exe\` and double-click to run — no installer needed. Launches fullscreen (\`F11\` or \`Alt+Enter\` toggles fullscreen).
 
           ## What's Changed
           $(cat "$CHANGELOG_PATH")
@@ -262,8 +369,10 @@ jobs:
           EOF
 
           gh release create "$TAG" \
-            "$APK_PATH" \
+            "$OFFLINE_PATH" \
+            "$LIVE_PATH" \
             "$EXE_PATH" \
-            --title "Rijal ul Hadith Pro ${TAG} — Full Offline APK & Windows EXE" \
+            "$SUMS_PATH" \
+            --title "Rijal ul Hadith Pro ${TAG} — Live APK, Offline APK & Portable EXE" \
             --notes-file notes.md \
             --latest

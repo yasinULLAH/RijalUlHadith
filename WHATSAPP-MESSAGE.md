@@ -26,6 +26,11 @@ https://yasinullah.github.io/RijalUlHadith/rijal.html
 3️⃣ *دیگر ذخائر (قرآن و تفسیر، سیرت، تاریخ، لغات):*
 https://yasinullah.github.io/RijalUlHadith/?Select
 
+📲 *ایپ ڈاؤن لوڈ (اینڈرائیڈ و ونڈوز)*
+• *Live APK (تجویز کردہ — خودکار اپڈیٹ):* https://github.com/yasinULLAH/RijalUlHadith/releases/latest/download/RijalUlHadith-live.apk
+• *Offline APK (مکمل ڈیٹا اندر شامل):* https://github.com/yasinULLAH/RijalUlHadith/releases/latest
+• *Windows Portable EXE:* https://github.com/yasinULLAH/RijalUlHadith/releases/latest/download/RijalUlHadith-portable.exe
+
 ━━━━━━━━━━━━━━━━━━
 ✨ *اس ایپ کی نمایاں علمی خصوصیات*
 
@@ -122,6 +127,11 @@ https://yasinullah.github.io/RijalUlHadith/rijal.html
 
 3️⃣ *Extended Scopes (Qur'an + Tafsir, Seerah, History & Lexicons):*
 https://yasinullah.github.io/RijalUlHadith/?Select
+
+📲 *Direct App Downloads (Android & Windows)*
+• *Live APK (Recommended — Self-Updating):* https://github.com/yasinULLAH/RijalUlHadith/releases/latest/download/RijalUlHadith-live.apk
+• *Offline APK (Full Built-In Data):* https://github.com/yasinULLAH/RijalUlHadith/releases/latest
+• *Windows Portable EXE:* https://github.com/yasinULLAH/RijalUlHadith/releases/latest/download/RijalUlHadith-portable.exe
 
 ━━━━━━━━━━━━━━━━━━
 ✨ *Key Features*

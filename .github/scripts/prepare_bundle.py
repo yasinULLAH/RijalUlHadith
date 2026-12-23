@@ -11,6 +11,7 @@ ROOT_FILES = [
     "fatawa.js",
     "eng_ur_db.js",
     "scopes.json",
+    "version.json",
     "icon.png",
     "icon-192.png",
     "icon-512.png",

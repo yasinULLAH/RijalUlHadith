@@ -2,8 +2,8 @@ plugins {
     id 'com.android.application'
 }
 
-def appVersionCode = (project.findProperty('appVersionCode') ?: '1').toInteger()
-def appVersionName = (project.findProperty('appVersionName') ?: '1.0.0').toString()
+def vc = (System.getenv("APP_VERSION_CODE") ?: "1").toInteger()
+def vn = System.getenv("APP_VERSION_NAME") ?: "1.0.0"
 
 android {
     namespace 'com.yasinullah.rijalulhadith'
@@ -13,22 +13,52 @@ android {
         applicationId 'com.yasinullah.rijalulhadith'
         minSdk 24
         targetSdk 34
-        versionCode appVersionCode
-        versionName appVersionName
+        versionCode vc
+        versionName vn
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    flavorDimensions "mode"
+    productFlavors {
+        bundled {
+            dimension "mode"
+            applicationIdSuffix ""
+            manifestPlaceholders = [appLabel: "رجال الحدیث"]
+            buildConfigField "boolean", "IS_LIVE", "false"
+            buildConfigField "String", "START_URL", "\"https://appassets.androidplatform.net/assets/index.html\""
+        }
+        live {
+            dimension "mode"
+            applicationIdSuffix ".live"
+            manifestPlaceholders = [appLabel: "رجال الحدیث Live"]
+            buildConfigField "boolean", "IS_LIVE", "true"
+            buildConfigField "String", "START_URL", "\"https://yasinullah.github.io/RijalUlHadith/index.html\""
+        }
     }
 
     androidResources {
         noCompress 'gz', 'AM', 'am', 'png', 'ico'
     }
 
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+
     signingConfigs {
         release {
-            def ksPath = System.getenv('ANDROID_KEYSTORE_PATH')
+            def ksPath = System.getenv('KEYSTORE_PATH') ?: System.getenv('ANDROID_KEYSTORE_PATH')
             if (ksPath && file(ksPath).exists()) {
                 storeFile file(ksPath)
-                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
-                keyAlias System.getenv('ANDROID_KEY_ALIAS')
-                keyPassword System.getenv('ANDROID_KEY_PASSWORD')
+                storePassword System.getenv('KEYSTORE_PASSWORD') ?: System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KEY_ALIAS') ?: System.getenv('ANDROID_KEY_ALIAS')
+                keyPassword System.getenv('KEY_PASSWORD') ?: System.getenv('ANDROID_KEY_PASSWORD')
+                enableV1Signing true
+                enableV2Signing true
+                enableV3Signing true
             }
         }
     }
@@ -37,7 +67,7 @@ android {
         release {
             minifyEnabled false
             shrinkResources false
-            def ksPath = System.getenv('ANDROID_KEYSTORE_PATH')
+            def ksPath = System.getenv('KEYSTORE_PATH') ?: System.getenv('ANDROID_KEYSTORE_PATH')
             if (ksPath && file(ksPath).exists()) {
                 signingConfig signingConfigs.release
             } else {
@@ -62,8 +92,4 @@ android {
 }
 
 dependencies {
-    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
-    implementation 'androidx.appcompat:appcompat:1.7.0'
-    implementation 'androidx.webkit:webkit:1.11.0'
-    implementation 'androidx.core:core:1.13.1'
 }

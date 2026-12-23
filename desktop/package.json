@@ -1,7 +1,7 @@
 {
   "name": "rijal-ul-hadith",
   "productName": "RijalUlHadith",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Rijal ul Hadith Pro - Complete Offline Hadith Narrators, Jarh wa Ta'dil & 55 Books Encyclopedia",
   "author": "Yasin Ullah",
   "main": "main.js",
@@ -38,10 +38,10 @@
           "arch": ["x64"]
         }
       ],
-      "artifactName": "RijalUlHadith-Windows-Portable.exe"
+      "artifactName": "RijalUlHadith-portable.exe"
     },
     "portable": {
-      "artifactName": "RijalUlHadith-Windows-Portable.exe"
+      "artifactName": "RijalUlHadith-portable.exe"
     }
   }
 }

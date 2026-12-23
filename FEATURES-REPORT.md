@@ -4,12 +4,15 @@
 
 ---
 
-## ⬇️ Standalone Full-Offline Builds (Auto-Built via GitHub Actions)
+## ⬇️ Standalone Builds (Auto-Built via GitHub Actions)
 
-| Platform | Direct Download | Highlights |
+| Variant | Direct Download | Highlights |
 |---|---|---|
-| **Android APK** | [RijalUlHadith-Android.apk](https://github.com/yasinULLAH/RijalUlHadith/releases/latest/download/RijalUlHadith-Android.apk) | Fullscreen signed APK with `index.html`, `data.AM`, all 48 `rijal_ar/` shards, Sahih Muslim, all 55 Hadith books & extra `.AM` scopes built in |
-| **Windows Portable EXE** | [RijalUlHadith-Windows-Portable.exe](https://github.com/yasinULLAH/RijalUlHadith/releases/latest/download/RijalUlHadith-Windows-Portable.exe) | Single portable EXE (zero install), fullscreen (`F11` / `Alt+Enter`), 100% offline from first launch |
+| **Android Live APK** *(Recommended)* | [RijalUlHadith-live.apk](https://github.com/yasinULLAH/RijalUlHadith/releases/latest/download/RijalUlHadith-live.apk) | Thin self-updating WebView APK; internet needed only on first launch, offline afterwards via Service Worker |
+| **Android Offline APK** | [Latest Offline APK](https://github.com/yasinULLAH/RijalUlHadith/releases/latest) (`RijalUlHadith-v<version>-offline.apk`) | Fullscreen signed APK with `index.html`, `data.AM`, all 48 `rijal_ar/` shards, Sahih Muslim, all 55 Hadith books & extra `.AM` scopes built in |
+| **Windows Portable EXE** | [RijalUlHadith-portable.exe](https://github.com/yasinULLAH/RijalUlHadith/releases/latest/download/RijalUlHadith-portable.exe) | Single portable EXE (zero install), fullscreen (`F11` / `Alt+Enter`), 100% offline from first launch |
+
+> Both APKs share the same permanent signing keystore; `.live` is a separate package ID so data is not shared between variants (use JSON Export/Import to migrate). If an OEM installer (e.g. Infinix XOS) stalls on *"Installing..."*, temporarily disable Play Protect during install.
 
 ## 📊 Database at a Glance
 

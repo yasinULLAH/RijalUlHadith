@@ -92,18 +92,19 @@ No server, no login, no tracking — all personal research data stays on the use
 
 | Field | Value |
 |---|---|
-| Image file | `icon.png` (192×192) — GitHub recommends **1280×640** for social preview |
-| Suggested preview text | **رجال الحدیث — Rijal ul Hadith Pro** · 33,000+ Hadith Narrators & Sahabah · Search · Compare · Offline |
-| Where to set | Repository Settings → General → Social preview → Upload image |
+| Image file | `social-preview.png` (**1280×640**) — ready to upload |
+| Suggested preview text | **Rijal ul Hadith Pro** · Offline Hadith Narrators & Sahabah Encyclopedia · Android Live & Offline APKs · Windows Portable EXE |
+| Where to set | Repository Settings → General → Social preview → Edit → Upload `social-preview.png` |
 
 > Tip: create a 1280×640 banner with the app name in Arabic/Urdu and English, the emerald `#047857` theme color, and the line "33,000+ Narrators · Offline Research Studio".
 
 ---
 
 ### Direct Release Downloads (Auto-built via GitHub Actions)
-- **Android APK (Full Offline):** `https://github.com/yasinULLAH/RijalUlHadith/releases/latest/download/RijalUlHadith-Android.apk`
-- **Windows Portable EXE (Full Offline):** `https://github.com/yasinULLAH/RijalUlHadith/releases/latest/download/RijalUlHadith-Windows-Portable.exe`
-- **Releases Page:** `https://github.com/yasinULLAH/RijalUlHadith/releases`
+- **Android Live APK (Recommended):** `https://github.com/yasinULLAH/RijalUlHadith/releases/latest/download/RijalUlHadith-live.apk`
+- **Android Offline APK:** `https://github.com/yasinULLAH/RijalUlHadith/releases/latest` (`RijalUlHadith-v<version>-offline.apk`)
+- **Windows Portable EXE (Full Offline):** `https://github.com/yasinULLAH/RijalUlHadith/releases/latest/download/RijalUlHadith-portable.exe`
+- **Releases Page & SHA256SUMS:** `https://github.com/yasinULLAH/RijalUlHadith/releases`
 
 ## 7. Repository Settings Checklist
 

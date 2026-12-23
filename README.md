@@ -6,20 +6,28 @@
 
 [![PWA Ready](https://img.shields.io/badge/PWA-Ready-047857)](manifest.webmanifest)
 [![Offline](https://img.shields.io/badge/Offline-100%25%20Full%20Data-0d9488)](sw.js)
-[![Android APK](https://img.shields.io/badge/Download-Android%20APK-3DDC84?logo=android&logoColor=white)](https://github.com/yasinULLAH/RijalUlHadith/releases/latest/download/RijalUlHadith-Android.apk)
-[![Windows EXE](https://img.shields.io/badge/Download-Windows%20Portable%20EXE-0078D6?logo=windows&logoColor=white)](https://github.com/yasinULLAH/RijalUlHadith/releases/latest/download/RijalUlHadith-Windows-Portable.exe)
+[![Live APK](https://img.shields.io/badge/Android-Live%20APK%20(Recommended)-047857?logo=android&logoColor=white)](https://github.com/yasinULLAH/RijalUlHadith/releases/latest/download/RijalUlHadith-live.apk)
+[![Offline APK](https://img.shields.io/badge/Android-Offline%20APK-3DDC84?logo=android&logoColor=white)](https://github.com/yasinULLAH/RijalUlHadith/releases/latest)
+[![Windows EXE](https://img.shields.io/badge/Windows-Portable%20EXE-0078D6?logo=windows&logoColor=white)](https://github.com/yasinULLAH/RijalUlHadith/releases/latest/download/RijalUlHadith-portable.exe)
 [![Records](https://img.shields.io/badge/Records-33%2C018-b45309)](data.AM)
 [![Languages](https://img.shields.io/badge/Languages-اردو%20%7C%20English-047857)](#-language-support)
 
-## Direct Downloads (Full Offline — Built-In Data)
+## Direct Downloads (Android Live APK, Offline APK & Windows Portable EXE)
 
-Standalone, fullscreen builds generated automatically from `index.html` via GitHub Actions with **all datasets bundled inside** (`data.AM`, all 48 `rijal_ar/` shards, Sahih Muslim + Tashkeel + extra info, **all 55 Hadith books**, and all alternate `.AM` scopes) — **no internet required even on first launch**.
+Built automatically via GitHub Actions (`.github/workflows/build-release.yml`) with permanent release signing, `zipalign` + `apksigner` verification, and `SHA256SUMS.txt` on every release.
 
-| Platform | Direct Download | Notes |
+| Variant | Direct Download | Notes |
 |---|---|---|
-| **Android (APK)** | **[Download RijalUlHadith-Android.apk](https://github.com/yasinULLAH/RijalUlHadith/releases/latest/download/RijalUlHadith-Android.apk)** | Fullscreen signed APK with built-in offline data (Android 7.0+) |
-| **Windows (Portable EXE)** | **[Download RijalUlHadith-Windows-Portable.exe](https://github.com/yasinULLAH/RijalUlHadith/releases/latest/download/RijalUlHadith-Windows-Portable.exe)** | Single portable EXE — no install needed; `F11` / `Alt+Enter` toggles fullscreen |
-| **All Releases** | [View Releases & Changelog](https://github.com/yasinULLAH/RijalUlHadith/releases) | Auto-versioned builds with SHA-256 checksums |
+| **Android — Live APK** *(Recommended)* | **[Download RijalUlHadith-live.apk](https://github.com/yasinULLAH/RijalUlHadith/releases/latest/download/RijalUlHadith-live.apk)** | Thin WebView APK — install once and forget, needs internet only for the first launch, then works offline and updates itself from the web. |
+| **Android — Offline APK** | **[Get Latest Offline APK](https://github.com/yasinULLAH/RijalUlHadith/releases/latest)** (`RijalUlHadith-v<version>-offline.apk`) | Full app and complete dataset inside the file (`data.AM`, all 48 `rijal_ar/` shards, Sahih Muslim, all 55 Hadith books & alternate `.AM` scopes). Works with zero internet forever; install newer releases to update (your data is kept). |
+| **Windows — Portable EXE** | **[Download RijalUlHadith-portable.exe](https://github.com/yasinULLAH/RijalUlHadith/releases/latest/download/RijalUlHadith-portable.exe)** | Single portable EXE for Windows — no installer, runs offline from any folder or USB stick (`F11` / `Alt+Enter` toggles fullscreen). |
+| **All Releases & Checksums** | [View Releases & SHA256SUMS.txt](https://github.com/yasinULLAH/RijalUlHadith/releases) | Auto-versioned releases with changelogs and SHA-256 verification hashes. |
+
+> **Which Android APK should I pick?**
+> - **Live APK** is the recommended daily driver (tiny download, self-updating via Service Worker, works offline after the first load). Note: GitHub Pages caches assets for ~10 minutes — if an update is not visible yet, fully close and reopen the app once.
+> - **Offline APK** is for frozen/archived deployments or devices that will never see the internet.
+> - **Data separation between variants:** Both APKs are signed with the same permanent keystore so each updates itself cleanly over its own older versions. However, the Live APK uses a separate Android package ID (`.live`) so both can be installed side by side — **saved data (bookmarks, notes, caches) is NOT shared between the Offline APK and Live APK**. Use **Tools → Export / Import JSON Backup** inside the app when switching variants.
+> - **OEM installer tip (e.g., Infinix XOS):** If Android's installer hangs on *"Installing..."* for a valid signed APK, temporarily disabling **Google Play Protect** during installation resolves it.
 
 ---
 
@@ -91,12 +99,12 @@ The application has **no backend and no login**. Every record is stored in the l
 
 ## 3. Running the App
 
-### Option 0 — Standalone Full-Offline App (APK / Portable EXE — Easiest)
-No server, no setup, and no internet needed even on first launch:
-- **Android:** Download and install [RijalUlHadith-Android.apk](https://github.com/yasinULLAH/RijalUlHadith/releases/latest/download/RijalUlHadith-Android.apk)
-- **Windows:** Download and double-click [RijalUlHadith-Windows-Portable.exe](https://github.com/yasinULLAH/RijalUlHadith/releases/latest/download/RijalUlHadith-Windows-Portable.exe)
+### Option 0 — Standalone Apps (Live APK / Offline APK / Portable EXE — Easiest)
+- **Android Live APK *(Recommended)*:** [RijalUlHadith-live.apk](https://github.com/yasinULLAH/RijalUlHadith/releases/latest/download/RijalUlHadith-live.apk) — install once, needs internet only for the first launch, works offline afterwards and updates itself from GitHub Pages.
+- **Android Offline APK:** [Latest Offline APK](https://github.com/yasinULLAH/RijalUlHadith/releases/latest) (`RijalUlHadith-v<version>-offline.apk`) — full app and complete dataset built in; works with zero internet forever.
+- **Windows Portable EXE:** [RijalUlHadith-portable.exe](https://github.com/yasinULLAH/RijalUlHadith/releases/latest/download/RijalUlHadith-portable.exe) — single portable file, no install needed, works offline from any folder or USB stick.
 
-Both builds are generated automatically by GitHub Actions (`.github/workflows/build-release.yml`) from `index.html` with the complete database, Arabic Rijal shards, Sahih Muslim, all 55 Hadith books, alternate `.AM` scopes, and UI libraries built in.
+All builds are generated automatically by GitHub Actions (`.github/workflows/build-release.yml`). Both APKs are signed with the same permanent keystore so each updates itself cleanly in place. Note that `.live` is a separate Android package ID, so data is not shared between the Offline APK and Live APK (use JSON backup Export/Import to move notes and bookmarks).
 
 ### Option A — Quick local preview
 1. Keep all files in the same folder.
@@ -626,6 +634,11 @@ Registered only on HTTPS or `localhost`. Install caches the shell; activate remo
 | **آف لائن/PWA** | IndexedDB کیشے، سروس ورکر، انسٹال ایبل مینی فیسٹ، `data.AM` نہ ملنے پر مقامی فائل چننے کا آپشن |
 
 ## ۳۔ ایپ کیسے چلائیں؟
+
+**0) اسٹینڈ الون ایپس (سب سے آسان):**
+- **اینڈرائیڈ Live APK (تجویز کردہ):** [RijalUlHadith-live.apk](https://github.com/yasinULLAH/RijalUlHadith/releases/latest/download/RijalUlHadith-live.apk) — ایک بار انسٹال کریں؛ پہلی بار انٹرنیٹ، بعد میں آف لائن اور خودکار اپڈیٹ۔
+- **اینڈرائیڈ Offline APK:** [تازہ ترین Offline APK](https://github.com/yasinULLAH/RijalUlHadith/releases/latest) — پورا ڈیٹا اندر شامل، بغیر انٹرنیٹ بھی چلے۔
+- **ونڈوز Portable EXE:** [RijalUlHadith-portable.exe](https://github.com/yasinULLAH/RijalUlHadith/releases/latest/download/RijalUlHadith-portable.exe) — بغیر انسٹالیشن آف لائن۔
 
 **الف) فوری مقامی پری ویو:** تمام فائلیں ایک ہی فولڈر میں رکھیں اور `index.html` کھولیں۔ ایپ فوراً 55 اندراجات دکھاتی ہے۔ مکمل 33,018 ریکارڈز کے لیے بینر میں **Load data.AM (33k+)** دبائیں اور `data.AM` منتخب کریں۔
 

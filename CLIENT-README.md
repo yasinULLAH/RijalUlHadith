@@ -88,12 +88,20 @@
 
 ## 4. ایپ کھولنے کا طریقہ
 
-### مکمل آف لائن ایپ (موبائل APK اور کمپیوٹر EXE — سب سے آسان)
-ان ایپس میں پورا ڈیٹا پہلے سے موجود ہے (33,018 اردو راوی، 34,109 عربی راوی + تمام اقوال/اساتذہ/اسانید، صحیح مسلم، **تمام 55 کتبِ حدیث** اور باقی `.AM` ڈیٹابیس)۔ پہلی بار بھی انٹرنیٹ کی ضرورت نہیں:
+### موبائل ایپس (Live APK و Offline APK) اور کمپیوٹر (Portable EXE — سب سے آسان)
+ایپ کے تینوں ورژن GitHub Actions کے ذریعے خودکار طریقے سے تیار ہوتے ہیں:
 
-- **اینڈرائیڈ فون (APK):** [RijalUlHadith-Android.apk ڈاؤن لوڈ کریں](https://github.com/yasinULLAH/RijalUlHadith/releases/latest/download/RijalUlHadith-Android.apk) — ڈاؤن لوڈ کر کے انسٹال کریں (مکمل فل اسکرین)۔
-- **ونڈوز کمپیوٹر (Portable EXE):** [RijalUlHadith-Windows-Portable.exe ڈاؤن لوڈ کریں](https://github.com/yasinULLAH/RijalUlHadith/releases/latest/download/RijalUlHadith-Windows-Portable.exe) — کسی انسٹالیشن کی ضرورت نہیں، بس ڈبل کلک کر کے چلائیں (`F11` یا `Alt+Enter` سے فل اسکرین)۔
-- **تمام ورژنز اور تفصیلات:** [GitHub Releases](https://github.com/yasinULLAH/RijalUlHadith/releases)
+| ورژن | ڈاؤن لوڈ لنک | وضاحت |
+|---|---|---|
+| **اینڈرائیڈ Live APK (تجویز کردہ)** | [RijalUlHadith-live.apk ڈاؤن لوڈ کریں](https://github.com/yasinULLAH/RijalUlHadith/releases/latest/download/RijalUlHadith-live.apk) | صرف ایک بار انسٹال کریں؛ پہلی بار انٹرنیٹ درکار ہے، اس کے بعد آف لائن چلتی ہے اور خودبخود اپڈیٹ ہوتی رہتی ہے۔ |
+| **اینڈرائیڈ Offline APK** | [تازہ ترین Offline APK حاصل کریں](https://github.com/yasinULLAH/RijalUlHadith/releases/latest) (`RijalUlHadith-v<version>-offline.apk`) | پورا ڈیٹا (33,018 اردو راوی، 34,109 عربی راوی، صحیح مسلم، **تمام 55 کتبِ حدیث** اور باقی `.AM` ڈیٹابیس) فائل کے اندر موجود ہے۔ پہلی بار بھی انٹرنیٹ کی ضرورت نہیں؛ نئی اپڈیٹ کے لیے نیا APK دوبارہ انسٹال کریں (آپ کا ڈیٹا محفوظ رہتا ہے)۔ |
+| **ونڈوز Portable EXE** | [RijalUlHadith-portable.exe ڈاؤن لوڈ کریں](https://github.com/yasinULLAH/RijalUlHadith/releases/latest/download/RijalUlHadith-portable.exe) | کسی انسٹالیشن کی ضرورت نہیں، USB سے بھی آف لائن چلے گی (`F11` یا `Alt+Enter` سے فل اسکرین)۔ |
+| **تمام ورژنز اور چیک سمز** | [GitHub Releases](https://github.com/yasinULLAH/RijalUlHadith/releases) | تمام ریلیزز، تبدیلیاں اور `SHA256SUMS.txt` |
+
+> **اہم نوٹس:**
+> - **روزمرہ استعمال کے لیے Live APK بہترین ہے**؛ اگر نئی اپڈیٹ فوراً نہ دکھائی دے (GitHub Pages ~10 منٹ کیشے کرتا ہے) تو ایپ کو ایک بار مکمل بند کر کے دوبارہ کھولیں۔
+> - دونوں APKs ایک ہی مستقل کی سے سائن ہوتے ہیں تاکہ پرانے ورژن پر بغیر اَن انسٹال کیے اپڈیٹ ہوں، لیکن Live APK کا پیکیج آئی ڈی الگ (`.live`) ہے اس لیے دونوں کا محفوظ ڈیٹا الگ رہتا ہے۔ ڈیٹا منتقل کرنے کے لیے ایپ کے اندر **JSON بیک اپ ایکسپورٹ/امپورٹ** استعمال کریں۔
+> - اگر کسی فون (مثلاً Infinix XOS) میں انسٹالر `"Installing..."` پر رک جائے تو انسٹالیشن کے دوران عارضی طور پر **Play Protect** بند کر دیں۔
 
 ### موبائل پر (ویب / PWA)
 1. ایپ کا لنک (ویب ایڈریس) کھولیں۔
