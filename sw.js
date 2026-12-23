@@ -1,28 +1,49 @@
-const APP_CACHE = 'rijal-ul-hadith-v9';
-const RUNTIME_CACHE = 'rijal-runtime-v9';
-
-const SHELL_ASSETS = [
-  './',
-  './index.html',
-  './rijal.html',
-  './help.html',
-  './vid.html',
-  './icon.png',
-  './icon-192.png',
-  './icon-512.png',
-  './icon-maskable-512.png',
-  './manifest.webmanifest',
-  './manifest-rijal.webmanifest',
-  './scopes.json',
-  './fatawa.js',
-  './eng_ur_db.js'
+const APP_VERSION = '1797997799';
+const PRECACHE_URLS = [
+  "books/catalog.json",
+  "eng_ur_db.js",
+  "fatawa.js",
+  "help.html",
+  "icon-192.png",
+  "icon-512.png",
+  "icon-maskable-512.png",
+  "icon.png",
+  "index.html",
+  "manifest-rijal.webmanifest",
+  "manifest.webmanifest",
+  "rijal.html",
+  "rijal_ar/meta.json",
+  "scopes.json",
+  "vid.html",
+  "manifest.json",
+  "pwa-register.js",
+  "offline.html",
+  "icon-72.png",
+  "icon-96.png",
+  "icon-128.png",
+  "icon-144.png",
+  "icon-152.png",
+  "icon-384.png",
+  "icon-maskable-192.png",
+  "apple-touch-icon.png",
+  "favicon.ico"
 ];
+const CACHE_NAME = 'pwa-cache-' + APP_VERSION;
+const RUNTIME_CACHE = 'pwa-runtime-' + APP_VERSION;
+const OFFLINE_URL = './offline.html';
 
 const CDN_PRECACHE = [
   'https://cdn.tailwindcss.com/3.4.17',
   'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js',
   'https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js'
 ];
+
+const IMMUTABLE_CDN_HOSTS = new Set([
+  'cdn.tailwindcss.com',
+  'cdn.jsdelivr.net',
+  'unpkg.com',
+  'fonts.gstatic.com'
+]);
 
 const CACHEABLE_HOSTS = new Set([
   'cdn.tailwindcss.com',
@@ -32,121 +53,188 @@ const CACHEABLE_HOSTS = new Set([
   'fonts.gstatic.com'
 ]);
 
-const PAGE_FILES = new Set(['', 'index.html', 'rijal.html', 'help.html', 'vid.html']);
+const IDB_ONLY_FILES = new Set([
+  'sahih_muslim.json',
+  'sahih_muslim_tashkeel.json',
+  'sahih_muslim_extra.json.gz'
+]);
 
-self.addEventListener('install', e => {
-  e.waitUntil((async () => {
-    const appCache = await caches.open(APP_CACHE);
-    await Promise.allSettled(
-      SHELL_ASSETS.map(url => appCache.add(new Request(url, { cache: 'reload' })))
-    );
-    const runtimeCache = await caches.open(RUNTIME_CACHE);
-    await Promise.allSettled(
-      CDN_PRECACHE.map(async url => {
-        try {
-          const res = await fetch(new Request(url, { mode: 'cors' }));
-          if (res && (res.ok || res.type === 'opaque')) {
-            await runtimeCache.put(url, res);
-          }
-        } catch (err) {
-          try {
-            const opaqueRes = await fetch(new Request(url, { mode: 'no-cors' }));
-            if (opaqueRes && opaqueRes.type === 'opaque') {
-              await runtimeCache.put(url, opaqueRes);
-            }
-          } catch (_) {}
+self.addEventListener('install', (event) => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await Promise.all(PRECACHE_URLS.map(async (url) => {
+      try {
+        const request = new Request(url, { cache: 'reload' });
+        const response = await fetch(request);
+        if (response && (response.ok || response.type === 'opaque')) {
+          await cache.put(new Request(url), response);
         }
-      })
-    );
+      } catch (error) {}
+    }));
+    const runtime = await caches.open(RUNTIME_CACHE);
+    await Promise.allSettled(CDN_PRECACHE.map(async (url) => {
+      try {
+        const res = await fetch(new Request(url, { mode: 'cors' }));
+        if (res && (res.ok || res.type === 'opaque')) {
+          await runtime.put(url, res);
+        }
+      } catch (error) {
+        try {
+          const opaqueRes = await fetch(new Request(url, { mode: 'no-cors' }));
+          if (opaqueRes && opaqueRes.type === 'opaque') {
+            await runtime.put(url, opaqueRes);
+          }
+        } catch (err) {}
+      }
+    }));
     await self.skipWaiting();
   })());
 });
 
-self.addEventListener('activate', e => {
-  e.waitUntil((async () => {
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(
-      keys
-        .filter(k => k !== APP_CACHE && k !== RUNTIME_CACHE)
-        .map(k => caches.delete(k))
-    );
+    await Promise.all(keys
+      .filter((key) => key !== CACHE_NAME && key !== RUNTIME_CACHE)
+      .map((key) => caches.delete(key)));
     await self.clients.claim();
   })());
 });
 
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+});
+
 function isSkippableLocal(pathname) {
-  if (pathname.includes('/books/')) return true;
+  const file = pathname.split('/').pop() || '';
+  if (file === 'sw.js') return true;
+  if (IDB_ONLY_FILES.has(file)) return true;
+  if (pathname.includes('/books/') && pathname.endsWith('.json.gz')) return true;
   if (pathname.includes('/rijal_ar/') && pathname.endsWith('.json.gz')) return true;
   if (/\.(am|xlsx|zip)$/i.test(pathname)) return true;
   return false;
 }
 
-async function networkFirstPage(request, pageFile) {
-  const cache = await caches.open(APP_CACHE);
+async function fetchWithTimeout(request, ms) {
+  if (typeof AbortController !== 'function') return fetch(request);
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
   try {
-    const res = await fetch(request);
-    if (res && res.ok) {
-      cache.put(request, res.clone()).catch(() => {});
-    }
-    return res;
-  } catch (_) {
-    const exact = await cache.match(request, { ignoreSearch: true });
-    if (exact) return exact;
-    if (pageFile === 'rijal.html') {
-      const rijal = await cache.match('./rijal.html');
-      if (rijal) return rijal;
-    }
-    const home = await cache.match('./index.html');
-    if (home) return home;
-    return new Response('Offline — please reconnect once to finish caching.', {
-      status: 503,
-      headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-    });
+    return await fetch(request, { signal: ctrl.signal });
+  } finally {
+    clearTimeout(timer);
   }
 }
 
-async function staleWhileRevalidate(request, cacheName) {
-  const cache = await caches.open(cacheName);
+async function offlineFallback() {
+  const cache = await caches.open(CACHE_NAME);
+  return (await cache.match(OFFLINE_URL)) || Response.error();
+}
+
+async function matchPage(cache, request) {
+  const direct = await cache.match(request, { ignoreSearch: true });
+  if (direct) return direct;
+  try {
+    const url = new URL(request.url);
+    if (url.pathname.endsWith('/')) {
+      const indexUrl = url.origin + url.pathname + 'index.html';
+      return (await cache.match(indexUrl, { ignoreSearch: true })) || null;
+    }
+    if (url.pathname.endsWith('/rijal.html')) {
+      return (await cache.match('./rijal.html', { ignoreSearch: true })) || null;
+    }
+  } catch (error) {}
+  return null;
+}
+
+async function cacheFirstExternal(request) {
+  const cache = await caches.open(RUNTIME_CACHE);
   const cached = await cache.match(request);
-  const fetchPromise = fetch(request)
-    .then(res => {
-      if (res && (res.ok || res.type === 'opaque')) {
-        cache.put(request, res.clone()).catch(() => {});
-      }
-      return res;
-    })
-    .catch(() => null);
   if (cached) return cached;
-  const net = await fetchPromise;
-  if (net) return net;
+  try {
+    const res = await fetch(request);
+    if (res && (res.ok || res.type === 'opaque')) {
+      cache.put(request, res.clone()).catch(() => {});
+    }
+    return res;
+  } catch (error) {
+    return new Response('', { status: 504 });
+  }
+}
+
+async function swrExternal(request) {
+  const cache = await caches.open(RUNTIME_CACHE);
+  const cached = await cache.match(request);
+  const net = fetch(request).then((res) => {
+    if (res && (res.ok || res.type === 'opaque')) {
+      cache.put(request, res.clone()).catch(() => {});
+    }
+    return res;
+  }).catch(() => null);
+  if (cached) return cached;
+  const fresh = await net;
+  if (fresh) return fresh;
   return new Response('', { status: 504 });
 }
 
-self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
+self.addEventListener('fetch', (event) => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+
   let url;
   try {
-    url = new URL(e.request.url);
-  } catch (_) {
+    url = new URL(request.url);
+  } catch (error) {
     return;
   }
 
   if (url.origin !== self.location.origin) {
-    if (CACHEABLE_HOSTS.has(url.hostname)) {
-      e.respondWith(staleWhileRevalidate(e.request, RUNTIME_CACHE));
+    if (IMMUTABLE_CDN_HOSTS.has(url.hostname)) {
+      event.respondWith(cacheFirstExternal(request));
+    } else if (CACHEABLE_HOSTS.has(url.hostname)) {
+      event.respondWith(swrExternal(request));
     }
     return;
   }
 
   if (isSkippableLocal(url.pathname)) return;
 
-  const pageFile = url.pathname.split('/').pop() || '';
-  const isPage = e.request.mode === 'navigate' || PAGE_FILES.has(pageFile);
-
-  if (isPage) {
-    e.respondWith(networkFirstPage(e.request, pageFile));
+  if (request.mode === 'navigate') {
+    event.respondWith((async () => {
+      try {
+        const response = await fetchWithTimeout(request, 4500);
+        if (response && response.ok) {
+          const cache = await caches.open(CACHE_NAME);
+          cache.put(request, response.clone()).catch(() => {});
+        }
+        return response;
+      } catch (error) {
+        const cache = await caches.open(CACHE_NAME);
+        const cached = await matchPage(cache, request);
+        if (cached) return cached;
+        const scopeIndex = new URL('index.html', self.registration.scope).toString();
+        return (await cache.match(scopeIndex, { ignoreSearch: true }))
+          || (await offlineFallback());
+      }
+    })());
     return;
   }
 
-  e.respondWith(staleWhileRevalidate(e.request, RUNTIME_CACHE));
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await cache.match(request, { ignoreSearch: true });
+    if (cached) {
+      fetch(request).then((response) => {
+        if (response && response.ok) cache.put(request, response.clone()).catch(() => {});
+      }).catch(() => {});
+      return cached;
+    }
+    try {
+      const response = await fetch(request);
+      if (response && response.ok) cache.put(request, response.clone()).catch(() => {});
+      return response;
+    } catch (error) {
+      return new Response('', { status: 504 });
+    }
+  })());
 });

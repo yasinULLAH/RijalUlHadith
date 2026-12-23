@@ -1,0 +1,14 @@
+sahih_muslim.json
+sahih_muslim_tashkeel.json
+sahih_muslim_extra.json.gz
+jquery.min.js
+localforage.js
+fatawa_eng.js
+*.md
+*.xlsx
+*.am
+*.AM
+*.gz
+tools/*
+books/*.json.gz
+rijal_ar/*.json.gz
