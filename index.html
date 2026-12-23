@@ -7275,7 +7275,18 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
   let deferredInstallPrompt = null;
 
   function isStandalonePwa() {
-    return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const ua = navigator.userAgent || '';
+    const ref = document.referrer || '';
+    const isDisplayStandalone = ['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay']
+      .some(m => window.matchMedia && window.matchMedia('(display-mode: ' + m + ')').matches);
+    const isIosStandalone = window.navigator.standalone === true;
+    const isAndroidApp = location.hostname === 'appassets.androidplatform.net'
+      || ref.indexOf('android-app://') === 0
+      || /;\s*wv\)/i.test(ua);
+    const isElectronApp = /Electron\//i.test(ua)
+      || !!(window.process && window.process.versions && window.process.versions.electron);
+    const isIosWebView = /(iPhone|iPod|iPad).*AppleWebKit(?!.*Safari)/i.test(ua);
+    return isDisplayStandalone || isIosStandalone || isAndroidApp || isElectronApp || isIosWebView;
   }
 
   function isIosSafari() {
@@ -7288,9 +7299,15 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     const toolsBtn = document.getElementById('btnToolsInstallPwa');
     const statusEl = document.getElementById('pwaInstallStatus');
     const standalone = isStandalonePwa();
-    const canPrompt = !!deferredInstallPrompt || isIosSafari();
-    if (topBtn) topBtn.classList.toggle('hidden', standalone || !canPrompt);
-    if (toolsBtn) toolsBtn.classList.toggle('hidden', standalone || !canPrompt);
+    const canPrompt = !standalone && (!!deferredInstallPrompt || isIosSafari());
+    if (topBtn) {
+      topBtn.classList.toggle('hidden', !canPrompt);
+      topBtn.style.display = canPrompt ? '' : 'none';
+    }
+    if (toolsBtn) {
+      toolsBtn.classList.toggle('hidden', !canPrompt);
+      toolsBtn.style.display = canPrompt ? '' : 'none';
+    }
     if (statusEl) {
       if (standalone) statusEl.textContent = state.lang === 'ur' ? 'ایپ انسٹال شدہ ہے' : 'App installed';
       else if (deferredInstallPrompt) statusEl.textContent = state.lang === 'ur' ? 'انسٹال کے لیے تیار' : 'Ready to install';
@@ -7674,6 +7691,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
 
   function setupPwaAndOffline() {
     window.addEventListener('beforeinstallprompt', e => {
+      if (isStandalonePwa()) return;
       e.preventDefault();
       deferredInstallPrompt = e;
       updatePwaInstallUI();
