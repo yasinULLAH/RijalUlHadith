@@ -1,12 +1,7 @@
-const APP_VERSION = '1797999528';
+const APP_VERSION = '1797999557';
 const PRECACHE_URLS = [
-  "android/app/src/main/AndroidManifest.xml",
-  "android/app/src/main/res/values/strings.xml",
-  "android/app/src/main/res/values/styles.xml",
   "apple-touch-icon.png",
   "books/catalog.json",
-  "desktop/main.js",
-  "desktop/package.json",
   "eng_ur_db.js",
   "fatawa.js",
   "favicon.ico",

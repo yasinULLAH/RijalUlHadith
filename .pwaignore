@@ -10,5 +10,7 @@ fatawa_eng.js
 *.AM
 *.gz
 tools/*
+android/*
+desktop/*
 books/*.json.gz
 rijal_ar/*.json.gz
