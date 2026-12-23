@@ -5,9 +5,21 @@
 > **ایک جدید ترین حدیث راویوں اور صحابہ کرام کا انسائیکلوپیڈیا — اردو، عربی اور انگریزی میں دقیق تلاش، خاندانی نسب کا انٹرایکٹیو نقشہ، اور راویوں کی معاصرت کا موازنہ۔**
 
 [![PWA Ready](https://img.shields.io/badge/PWA-Ready-047857)](manifest.webmanifest)
-[![Offline](https://img.shields.io/badge/Offline-IndexedDB%20Cache-0d9488)](sw.js)
+[![Offline](https://img.shields.io/badge/Offline-100%25%20Full%20Data-0d9488)](sw.js)
+[![Android APK](https://img.shields.io/badge/Download-Android%20APK-3DDC84?logo=android&logoColor=white)](https://github.com/yasinULLAH/RijalUlHadith/releases/latest/download/RijalUlHadith-Android.apk)
+[![Windows EXE](https://img.shields.io/badge/Download-Windows%20Portable%20EXE-0078D6?logo=windows&logoColor=white)](https://github.com/yasinULLAH/RijalUlHadith/releases/latest/download/RijalUlHadith-Windows-Portable.exe)
 [![Records](https://img.shields.io/badge/Records-33%2C018-b45309)](data.AM)
 [![Languages](https://img.shields.io/badge/Languages-اردو%20%7C%20English-047857)](#-language-support)
+
+## Direct Downloads (Full Offline — Built-In Data)
+
+Standalone, fullscreen builds generated automatically from `index.html` via GitHub Actions with **all datasets bundled inside** (`data.AM`, all 48 `rijal_ar/` shards, Sahih Muslim + Tashkeel + extra info, **all 55 Hadith books**, and all alternate `.AM` scopes) — **no internet required even on first launch**.
+
+| Platform | Direct Download | Notes |
+|---|---|---|
+| **Android (APK)** | **[Download RijalUlHadith-Android.apk](https://github.com/yasinULLAH/RijalUlHadith/releases/latest/download/RijalUlHadith-Android.apk)** | Fullscreen signed APK with built-in offline data (Android 7.0+) |
+| **Windows (Portable EXE)** | **[Download RijalUlHadith-Windows-Portable.exe](https://github.com/yasinULLAH/RijalUlHadith/releases/latest/download/RijalUlHadith-Windows-Portable.exe)** | Single portable EXE — no install needed; `F11` / `Alt+Enter` toggles fullscreen |
+| **All Releases** | [View Releases & Changelog](https://github.com/yasinULLAH/RijalUlHadith/releases) | Auto-versioned builds with SHA-256 checksums |
 
 ---
 
@@ -78,6 +90,13 @@ The application has **no backend and no login**. Every record is stored in the l
 ---
 
 ## 3. Running the App
+
+### Option 0 — Standalone Full-Offline App (APK / Portable EXE — Easiest)
+No server, no setup, and no internet needed even on first launch:
+- **Android:** Download and install [RijalUlHadith-Android.apk](https://github.com/yasinULLAH/RijalUlHadith/releases/latest/download/RijalUlHadith-Android.apk)
+- **Windows:** Download and double-click [RijalUlHadith-Windows-Portable.exe](https://github.com/yasinULLAH/RijalUlHadith/releases/latest/download/RijalUlHadith-Windows-Portable.exe)
+
+Both builds are generated automatically by GitHub Actions (`.github/workflows/build-release.yml`) from `index.html` with the complete database, Arabic Rijal shards, Sahih Muslim, all 55 Hadith books, alternate `.AM` scopes, and UI libraries built in.
 
 ### Option A — Quick local preview
 1. Keep all files in the same folder.

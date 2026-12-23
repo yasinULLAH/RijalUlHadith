@@ -88,7 +88,14 @@
 
 ## 4. ایپ کھولنے کا طریقہ
 
-### موبائل پر
+### مکمل آف لائن ایپ (موبائل APK اور کمپیوٹر EXE — سب سے آسان)
+ان ایپس میں پورا ڈیٹا پہلے سے موجود ہے (33,018 اردو راوی، 34,109 عربی راوی + تمام اقوال/اساتذہ/اسانید، صحیح مسلم، **تمام 55 کتبِ حدیث** اور باقی `.AM` ڈیٹابیس)۔ پہلی بار بھی انٹرنیٹ کی ضرورت نہیں:
+
+- **اینڈرائیڈ فون (APK):** [RijalUlHadith-Android.apk ڈاؤن لوڈ کریں](https://github.com/yasinULLAH/RijalUlHadith/releases/latest/download/RijalUlHadith-Android.apk) — ڈاؤن لوڈ کر کے انسٹال کریں (مکمل فل اسکرین)۔
+- **ونڈوز کمپیوٹر (Portable EXE):** [RijalUlHadith-Windows-Portable.exe ڈاؤن لوڈ کریں](https://github.com/yasinULLAH/RijalUlHadith/releases/latest/download/RijalUlHadith-Windows-Portable.exe) — کسی انسٹالیشن کی ضرورت نہیں، بس ڈبل کلک کر کے چلائیں (`F11` یا `Alt+Enter` سے فل اسکرین)۔
+- **تمام ورژنز اور تفصیلات:** [GitHub Releases](https://github.com/yasinULLAH/RijalUlHadith/releases)
+
+### موبائل پر (ویب / PWA)
 1. ایپ کا لنک (ویب ایڈریس) کھولیں۔
 2. ایپ کھلتے ہی آپ کی اسکرین پر نظر آئے گی۔
 3. **ایپ کو فون کی اسکرین پر رکھنا ہو** تو براؤزر کے مینو میں **"Add to Home screen"** یا **"Install app"** دبائیں۔ اس کے بعد یہ ایک عام موبائل ایپ کی طرح آئیکن سے کھلے گی۔

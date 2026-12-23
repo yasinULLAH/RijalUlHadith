@@ -4,6 +4,13 @@
 
 ---
 
+## ⬇️ Standalone Full-Offline Builds (Auto-Built via GitHub Actions)
+
+| Platform | Direct Download | Highlights |
+|---|---|---|
+| **Android APK** | [RijalUlHadith-Android.apk](https://github.com/yasinULLAH/RijalUlHadith/releases/latest/download/RijalUlHadith-Android.apk) | Fullscreen signed APK with `index.html`, `data.AM`, all 48 `rijal_ar/` shards, Sahih Muslim, all 55 Hadith books & extra `.AM` scopes built in |
+| **Windows Portable EXE** | [RijalUlHadith-Windows-Portable.exe](https://github.com/yasinULLAH/RijalUlHadith/releases/latest/download/RijalUlHadith-Windows-Portable.exe) | Single portable EXE (zero install), fullscreen (`F11` / `Alt+Enter`), 100% offline from first launch |
+
 ## 📊 Database at a Glance
 
 | 📌 Metric | 🔢 Value |

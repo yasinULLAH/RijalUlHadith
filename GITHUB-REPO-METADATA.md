@@ -17,10 +17,10 @@ Alternatives:
 ## 2. Description (About — short, max ~160 characters)
 
 **English:**
-> Offline PWA encyclopedia of 33,000+ Hadith narrators & Sahabah — Urdu/Arabic/English search, genealogy explorer, and Isnad Mu'asarah comparator.
+> Complete offline Hadith narrator & Sahabah encyclopedia (PWA, Android APK & Portable Windows EXE) — 33k+ Urdu & 34k+ Arabic profiles, Jarh wa Ta'dil, and 55 Hadith books built in.
 
 **Urdu:**
-> حدیث کے 33,000+ راویوں اور صحابہ کرام کا مکمل آف لائن انسائیکلوپیڈیا — اردو/عربی/انگریزی تلاش، خاندانی نسب کا نقشہ اور معاصرت کا موازنہ۔
+> حدیث کے راویوں اور صحابہ کرام کا مکمل آف لائن انسائیکلوپیڈیا (PWA، اینڈرائیڈ APK اور ونڈوز پورٹیبل EXE) — اردو و عربی رجال، جرح و تعدیل اور 55 کتبِ حدیث پہلے سے شامل۔
 
 **Short bilingual:**
 > رجال الحدیث — Offline Hadith narrator & Sahabah encyclopedia · 33k+ records · Regex search · Genealogy · Mu'asarah.
@@ -99,6 +99,11 @@ No server, no login, no tracking — all personal research data stays on the use
 > Tip: create a 1280×640 banner with the app name in Arabic/Urdu and English, the emerald `#047857` theme color, and the line "33,000+ Narrators · Offline Research Studio".
 
 ---
+
+### Direct Release Downloads (Auto-built via GitHub Actions)
+- **Android APK (Full Offline):** `https://github.com/yasinULLAH/RijalUlHadith/releases/latest/download/RijalUlHadith-Android.apk`
+- **Windows Portable EXE (Full Offline):** `https://github.com/yasinULLAH/RijalUlHadith/releases/latest/download/RijalUlHadith-Windows-Portable.exe`
+- **Releases Page:** `https://github.com/yasinULLAH/RijalUlHadith/releases`
 
 ## 7. Repository Settings Checklist
 
