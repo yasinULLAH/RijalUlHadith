@@ -698,6 +698,7 @@ const OFFLINE_URL = './offline.html';
 const CDN_PRECACHE = [
   'https://cdn.tailwindcss.com/3.4.17',
   'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js',
+  'https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js',
   'https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js'
 ];
 

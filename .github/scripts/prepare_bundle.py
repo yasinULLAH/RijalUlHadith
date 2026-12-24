@@ -39,6 +39,7 @@ ROOT_DIRS = [
 VENDOR_ASSETS = [
     ("tailwind.js", "https://cdn.tailwindcss.com/3.4.17"),
     ("chart.umd.min.js", "https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"),
+    ("d3.min.js", "https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"),
     ("lucide.min.js", "https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"),
 ]
 
@@ -65,6 +66,7 @@ def patch_index_html(index_path):
     replacements = [
         ("https://cdn.tailwindcss.com/3.4.17", "./vendor/tailwind.js"),
         ("https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js", "./vendor/chart.umd.min.js"),
+        ("https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js", "./vendor/d3.min.js"),
         ("https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js", "./vendor/lucide.min.js"),
     ]
     for old, new in replacements:

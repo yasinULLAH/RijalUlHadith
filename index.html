@@ -17,6 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
 <style>
   :root {
@@ -44,6 +45,8 @@
     --font-ar: 'Amiri', 'Noto Nastaliq Urdu', Georgia, serif;
     --font-ur: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Amiri', serif;
     --reader-scale: 1;
+    --sheet-scale: 1.2;
+    --on-primary: #ffffff;
     --safe-bottom: env(safe-area-inset-bottom, 0px);
     --scrollbar-thumb: rgba(100, 116, 139, 0.42);
     --scrollbar-thumb-hover: rgba(71, 85, 105, 0.68);
@@ -106,6 +109,7 @@
     --scrollbar-thumb: rgba(148, 163, 184, 0.30);
     --scrollbar-thumb-hover: rgba(148, 163, 184, 0.55);
     --scrollbar-thumb-active: rgba(16, 185, 129, 0.65);
+    --on-primary: #042e1f;
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -123,6 +127,78 @@
   .font-ur { font-family: var(--font-ur); line-height: 2.0; }
   .reader-text { font-size: calc(0.97rem * var(--reader-scale)); }
   .reader-title { font-size: calc(1.125rem * var(--reader-scale)); }
+
+  /* View / detail dialog readability & text-size controls */
+  .sheet-text-tools {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    flex-shrink: 0;
+  }
+  .sheet-text-btn {
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, transform 0.12s;
+  }
+  .sheet-text-btn:hover { background: var(--surface-3); color: var(--primary); }
+  .sheet-text-btn:active { transform: scale(0.93); }
+  .sheet-text-btn .lucide, .sheet-text-btn svg { width: 20px; height: 20px; }
+  .sheet-scale-pct {
+    min-width: 42px;
+    height: 36px;
+    padding: 0 4px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--primary);
+    font-size: 12.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .sheet-scale-pct:hover { background: var(--surface-3); }
+
+  .sheet-readable { font-size: calc(1rem * var(--sheet-scale)); }
+  .sheet-readable .chip { font-size: calc(0.8rem * var(--sheet-scale)); }
+  .sheet-readable .badge { font-size: calc(0.75rem * var(--sheet-scale)); line-height: 1.5; }
+  .sheet-readable .family-pill { font-size: calc(0.86rem * var(--sheet-scale)); line-height: 1.55; }
+  .sheet-readable .detail-action-btn { font-size: calc(0.78rem * var(--sheet-scale)); }
+  .sheet-readable .detail-action-btn .lucide,
+  .sheet-readable .detail-action-btn svg { width: 20px; height: 20px; }
+  .sheet-readable .reader-text { font-size: calc(0.97rem * var(--reader-scale) * var(--sheet-scale)); }
+  .sheet-readable .text-xs { font-size: calc(0.75rem * var(--sheet-scale)); line-height: 1.6; }
+  .sheet-readable .text-sm { font-size: calc(0.875rem * var(--sheet-scale)); line-height: 1.65; }
+  .sheet-readable .text-base { font-size: calc(1rem * var(--sheet-scale)); line-height: 1.6; }
+  .sheet-readable .text-lg { font-size: calc(1.125rem * var(--sheet-scale)); line-height: 1.5; }
+  .sheet-readable .text-xl { font-size: calc(1.25rem * var(--sheet-scale)); line-height: 1.45; }
+  .sheet-readable .text-2xl { font-size: calc(1.5rem * var(--sheet-scale)); line-height: 1.35; }
+  @media (min-width: 640px) {
+    .sheet-readable .sm\:text-sm { font-size: calc(0.875rem * var(--sheet-scale)); line-height: 1.65; }
+    .sheet-readable .sm\:text-base { font-size: calc(1rem * var(--sheet-scale)); line-height: 1.6; }
+    .sheet-readable .sm\:text-lg { font-size: calc(1.125rem * var(--sheet-scale)); line-height: 1.5; }
+    .sheet-readable .sm\:text-xl { font-size: calc(1.25rem * var(--sheet-scale)); line-height: 1.45; }
+  }
+  .sheet-readable .font-ar { line-height: 1.85; }
+  .sheet-readable .font-ur { line-height: 2; }
+  .sheet-readable .leading-none { line-height: 1; }
+  .sheet-readable .leading-tight { line-height: 1.25; }
+  .sheet-readable .leading-snug { line-height: 1.375; }
+  .sheet-readable .leading-normal { line-height: 1.5; }
+  .sheet-readable .leading-relaxed { line-height: 1.625; }
+  .sheet-readable .leading-loose { line-height: 2; }
 
   html:has(body.sheet-open) { overflow: hidden; scrollbar-gutter: auto; }
   body.sheet-open { overflow: hidden; }
@@ -719,6 +795,130 @@
     transition: border-color 0.15s, background 0.15s;
   }
   .family-pill:hover { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-text); }
+
+  /* Family & Genealogy view modes (List / Tree) */
+  .ft-view-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    max-width: 100%;
+  }
+  .ft-mode-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 32px;
+    padding: 5px 10px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s, color 0.15s;
+  }
+  .ft-mode-btn:hover { color: var(--text); background: var(--surface-3); }
+  .ft-mode-btn.active,
+  .ft-mode-btn.active:hover { background: var(--primary); color: var(--on-primary); }
+  .ft-mode-btn .lucide, .ft-mode-btn svg { width: 15px; height: 15px; }
+  .ft-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .ft-zoom-group { display: inline-flex; align-items: center; gap: 4px; }
+  .ft-zoom-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.12s;
+  }
+  .ft-zoom-btn:hover { border-color: var(--primary); color: var(--primary); }
+  .ft-zoom-btn:active { transform: scale(0.93); }
+  .ft-zoom-btn .lucide, .ft-zoom-btn svg { width: 18px; height: 18px; }
+  .family-tree-canvas {
+    position: relative;
+    width: 100%;
+    height: 340px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    overflow: hidden;
+    touch-action: none;
+    direction: ltr;
+  }
+  @media (min-width: 640px) { .family-tree-canvas { height: 420px; } }
+  .family-tree-canvas svg { display: block; width: 100%; height: 100%; cursor: grab; }
+  .family-tree-canvas svg:active { cursor: grabbing; }
+  .ft-link { fill: none; stroke: var(--border); stroke-width: 1.8; stroke-linecap: round; }
+  .ft-node { cursor: pointer; outline: none; }
+  .ft-node rect { stroke-width: 1.4; transition: stroke-width 0.12s; }
+  .ft-node:focus-visible rect, .ft-node:hover rect { stroke-width: 2.4; }
+  .ft-node text {
+    font-family: var(--font-ar);
+    font-size: 13px;
+    font-weight: 700;
+    pointer-events: none;
+    user-select: none;
+  }
+  .ft-node-root { cursor: default; }
+  .ft-node-root rect { fill: var(--primary-soft); stroke: var(--primary); stroke-width: 2; }
+  .ft-node-root text { fill: var(--primary-text); font-size: 14px; }
+  .ft-node-group rect { fill: var(--surface); stroke: var(--border); }
+  .ft-node-group text { fill: var(--text-subtle); font-size: 12px; }
+  .ft-node-member[data-rel="parent"] rect { fill: var(--primary-soft); stroke: var(--primary); }
+  .ft-node-member[data-rel="parent"] text { fill: var(--primary-text); }
+  .ft-node-member[data-rel="sibling"] rect { fill: var(--surface-2); stroke: var(--border); }
+  .ft-node-member[data-rel="sibling"] text { fill: var(--text); }
+  .ft-node-member[data-rel="spouse"] rect { fill: var(--accent-soft); stroke: var(--accent); }
+  .ft-node-member[data-rel="spouse"] text { fill: var(--accent); }
+  .ft-node-member[data-rel="child"] rect { fill: var(--surface); stroke: var(--primary); }
+  .ft-node-member[data-rel="child"] text { fill: var(--primary-text); }
+  .ft-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-subtle);
+  }
+  .ft-legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .ft-dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
+  .ft-dot-parent { background: var(--primary-soft); border: 1.5px solid var(--primary); }
+  .ft-dot-sibling { background: var(--surface-2); border: 1.5px solid var(--border); }
+  .ft-dot-spouse { background: var(--accent-soft); border: 1.5px solid var(--accent); }
+  .ft-dot-child { background: var(--surface); border: 1.5px solid var(--primary); }
+  .family-tree-empty {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 16px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-subtle);
+  }
+  .family-tree-empty .chip { font-size: 12.5px; }
 
   /* ============================================================
      Desktop Shell & Polish (mobile styles remain untouched)
@@ -2236,7 +2436,7 @@
         <i data-lucide="sliders" class="w-4 h-4" style="color: var(--primary);"></i>
         <span data-i18n="filter_title">ایڈوانس فلٹرز (Advanced Filters)</span>
       </h3>
-      <button class="icon-btn" onclick="closeSheet('filterSheet')"><i data-lucide="x" class="w-4 h-4"></i></button>
+      <button type="button" class="icon-btn" onclick="closeSheet('filterSheet')" title="Close" aria-label="Close"><i data-lucide="x" class="w-5 h-5"></i></button>
     </div>
     <div class="p-4 sheet-scroll space-y-4 text-sm">
       <div>
@@ -2309,15 +2509,22 @@
     <div class="sheet-handle"></div>
     <div class="sheet-header px-4 py-3 border-b flex items-center justify-between gap-2 shrink-0" style="border-color: var(--border); background: var(--surface);">
       <div class="flex flex-col gap-1 min-w-0 flex-1">
-        <h2 id="detailHeaderName" class="font-ar font-bold text-base sm:text-lg leading-tight truncate" style="color: var(--text);"></h2>
+        <h2 id="detailHeaderName" class="font-ar font-bold text-lg sm:text-xl leading-tight truncate" style="color: var(--text);"></h2>
         <div class="flex items-center gap-1.5 flex-wrap min-w-0">
           <span id="detailTypeBadge" class="badge badge-nowrap badge-emerald">Narrator</span>
           <span id="detailEraBadge" class="badge badge-nowrap badge-slate hidden"></span>
         </div>
       </div>
-      <button class="icon-btn shrink-0" onclick="closeSheet('detailSheet')" title="Close"><i data-lucide="x" class="w-4 h-4"></i></button>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div class="sheet-text-tools" role="group" aria-label="Dialog text size">
+          <button type="button" class="sheet-text-btn" onclick="adjustSheetScale(-10)" title="متن چھوٹا کریں (Decrease text size)" aria-label="Decrease text size"><i data-lucide="zoom-out" class="w-5 h-5"></i></button>
+          <button type="button" class="sheet-scale-pct" onclick="resetSheetScale()" title="پہلے سائز پر واپس (Reset text size)">120%</button>
+          <button type="button" class="sheet-text-btn" onclick="adjustSheetScale(10)" title="متن بڑا کریں (Increase text size)" aria-label="Increase text size"><i data-lucide="zoom-in" class="w-5 h-5"></i></button>
+        </div>
+        <button type="button" class="icon-btn shrink-0" onclick="closeSheet('detailSheet')" title="Close" aria-label="Close"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
     </div>
-    <div id="detailBody" class="p-3.5 sm:p-5 sheet-scroll space-y-3.5"></div>
+    <div id="detailBody" class="p-3.5 sm:p-5 sheet-scroll space-y-3.5 sheet-readable"></div>
   </div>
 </div>
 
@@ -2331,9 +2538,16 @@
         <span id="bkDetailNum" class="badge badge-nowrap badge-slate"></span>
         <span id="bkDetailGrade" class="badge badge-nowrap badge-amber hidden"></span>
       </div>
-      <button class="icon-btn shrink-0" onclick="closeSheet('bookSheet')" title="Close"><i data-lucide="x" class="w-4 h-4"></i></button>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div class="sheet-text-tools" role="group" aria-label="Dialog text size">
+          <button type="button" class="sheet-text-btn" onclick="adjustSheetScale(-10)" title="متن چھوٹا کریں (Decrease text size)" aria-label="Decrease text size"><i data-lucide="zoom-out" class="w-5 h-5"></i></button>
+          <button type="button" class="sheet-scale-pct" onclick="resetSheetScale()" title="پہلے سائز پر واپس (Reset text size)">120%</button>
+          <button type="button" class="sheet-text-btn" onclick="adjustSheetScale(10)" title="متن بڑا کریں (Increase text size)" aria-label="Increase text size"><i data-lucide="zoom-in" class="w-5 h-5"></i></button>
+        </div>
+        <button type="button" class="icon-btn shrink-0" onclick="closeSheet('bookSheet')" title="Close" aria-label="Close"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
     </div>
-    <div id="bkDetailBody" class="p-3.5 sm:p-5 sheet-scroll space-y-3.5"></div>
+    <div id="bkDetailBody" class="p-3.5 sm:p-5 sheet-scroll space-y-3.5 sheet-readable"></div>
     <div class="px-4 py-3 border-t flex items-center justify-between gap-2" style="border-color: var(--border); background: var(--surface-2);">
       <button class="chip chip-soft text-xs" onclick="bkStep(-1)"><i data-lucide="chevron-right" class="w-4 h-4"></i> پچھلی</button>
       <button class="chip chip-soft text-xs" onclick="bkCopyActive()"><i data-lucide="copy" class="w-4 h-4"></i> کاپی</button>
@@ -2348,15 +2562,22 @@
     <div class="sheet-handle"></div>
     <div class="sheet-header px-4 py-3 border-b flex items-center justify-between gap-2 shrink-0" style="border-color: var(--border); background: var(--surface);">
       <div class="flex flex-col gap-1 min-w-0 flex-1">
-        <h2 id="raDetailHeaderName" class="font-ar font-bold text-base sm:text-lg leading-tight truncate" style="color: var(--text);"></h2>
+        <h2 id="raDetailHeaderName" class="font-ar font-bold text-lg sm:text-xl leading-tight truncate" style="color: var(--text);"></h2>
         <div class="flex items-center gap-1.5 flex-wrap min-w-0">
           <span class="badge badge-nowrap badge-emerald" data-i18n="rijal_badge">عربی راوی</span>
           <span id="raDetailEraBadge" class="badge badge-nowrap badge-slate hidden"></span>
         </div>
       </div>
-      <button class="icon-btn shrink-0" onclick="closeSheet('rijalSheet')" title="Close"><i data-lucide="x" class="w-4 h-4"></i></button>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div class="sheet-text-tools" role="group" aria-label="Dialog text size">
+          <button type="button" class="sheet-text-btn" onclick="adjustSheetScale(-10)" title="متن چھوٹا کریں (Decrease text size)" aria-label="Decrease text size"><i data-lucide="zoom-out" class="w-5 h-5"></i></button>
+          <button type="button" class="sheet-scale-pct" onclick="resetSheetScale()" title="پہلے سائز پر واپس (Reset text size)">120%</button>
+          <button type="button" class="sheet-text-btn" onclick="adjustSheetScale(10)" title="متن بڑا کریں (Increase text size)" aria-label="Increase text size"><i data-lucide="zoom-in" class="w-5 h-5"></i></button>
+        </div>
+        <button type="button" class="icon-btn shrink-0" onclick="closeSheet('rijalSheet')" title="Close" aria-label="Close"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
     </div>
-    <div id="raDetailBody" class="p-3.5 sm:p-5 sheet-scroll space-y-3.5"></div>
+    <div id="raDetailBody" class="p-3.5 sm:p-5 sheet-scroll space-y-3.5 sheet-readable"></div>
   </div>
 </div>
 
@@ -2712,6 +2933,8 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     lang: store.get('rijal_lang', 'ur'),
     theme: store.get('rijal_theme', 'daylight'),
     fontScale: parseInt(store.get('rijal_font_scale', '100'), 10) || 100,
+    sheetScale: parseInt(store.get('rijal_sheet_scale', '120'), 10) || 120,
+    familyViewMode: store.get('rijal_family_view', 'list') === 'tree' ? 'tree' : 'list',
     scriptFont: store.get('rijal_script_font', 'amiri'),
     dbSourceName: 'Embedded Preview',
     isFullDb: false,
@@ -3625,12 +3848,46 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
   };
 
   // --- Narrator Detail Sheet (Rich Genealogy & Action Hub) ---
+  const FT_HONORIFIC = new Set(['أم', 'أمّ', 'أبو']);
+  const FT_CONNECTORS = new Set(['بن', 'بنت', 'ابن', 'أبو', 'أبي', 'أم', 'أمّ', 'عبد', 'المؤمنين']);
+  const FT_NAME_STARTS = new Set(['أم', 'أمّ', 'أبو', 'عبد', 'محمد', 'أحمد', 'عمر', 'علي', 'عثمان', 'فاطمة', 'عائشة', 'زينب', 'خديجة', 'حفصة', 'أسماء', 'سعيد', 'زيد', 'خالد', 'إبراهيم', 'رقية', 'القاسم', 'إسماعيل', 'يعقوب', 'يوسف', 'هارون', 'موسى', 'عيسى', 'سليمان', 'داود', 'عمران', 'حسن', 'حسين', 'جعفر', 'حمزة', 'العباس', 'طلحة', 'الزبير', 'سعد', 'سالم', 'مارية', 'صفية', 'ميمونة', 'سودة', 'رملة', 'جويرية', 'لبابة', 'عاتكة', 'أروى', 'هند']);
+
+  function splitFamilyNames(text) {
+    if (!text) return [];
+    const raw = String(text).trim();
+    if (!raw || raw.toLowerCase() === 'none') return [];
+    const out = [];
+    const segments = raw.split(/\s{2,}|[,،;؛|\n]+|\s*\/\s*/);
+    for (const seg of segments) {
+      const tokens = seg.trim().split(/\s+/).filter(Boolean);
+      if (!tokens.length) continue;
+      let chunk = [];
+      const flush = () => { if (chunk.length) { out.push(chunk.join(' ')); chunk = []; } };
+      for (let i = 0; i < tokens.length; i++) {
+        const tok = tokens[i];
+        const prev = i > 0 ? tokens[i - 1] : '';
+        const next = tokens[i + 1] || '';
+        let startNew = false;
+        if (chunk.length && !FT_CONNECTORS.has(prev)) {
+          const prevHonorificStart = FT_HONORIFIC.has(chunk[0]) && chunk.length <= 2;
+          const startsNasab = next === 'بن' || next === 'بنت';
+          if (FT_HONORIFIC.has(tok)) startNew = true;
+          else if (startsNasab && chunk.length > 1 && !prevHonorificStart) startNew = true;
+          else if (FT_NAME_STARTS.has(tok) && !startsNasab && !prevHonorificStart) startNew = true;
+        }
+        if (startNew) flush();
+        chunk.push(tok);
+      }
+      flush();
+    }
+    return out;
+  }
+
   function renderClickableNames(text) {
-    if (!text || text.toLowerCase() === 'none') return `<span style="color:var(--text-subtle);">—</span>`;
-    // Split on Arabic/English name separators heuristically while keeping full names intact
-    const chunks = text.split(/(?:\s{2,}|,|،|\/|\s+(?=أمّ|أم |أبو |عبد |محمد |أحمد |عمر |علي |عثمان |فاطمة |عائشة |زينب |خديجة |حفصة |أسماء |سعيد |زيد |خالد |إبراهيم ))/).map(s => s.trim()).filter(Boolean);
-    if (chunks.length <= 1) {
-      return `<button class="family-pill font-ar" onclick="jumpToName('${escHtml(text).replace(/'/g, "\\'")}')"><i data-lucide="user-search" class="w-3.5 h-3.5" style="color:var(--primary);"></i> ${escHtml(text)}</button>`;
+    const chunks = splitFamilyNames(text);
+    if (!chunks.length) return `<span style="color:var(--text-subtle);">—</span>`;
+    if (chunks.length === 1) {
+      return `<button class="family-pill font-ar" onclick="jumpToName('${escHtml(chunks[0]).replace(/'/g, "\\'")}')"><i data-lucide="user-search" class="w-3.5 h-3.5" style="color:var(--primary);"></i> ${escHtml(chunks[0])}</button>`;
     }
     return `<div class="flex flex-wrap gap-1.5">${chunks.map(c =>
       `<button class="family-pill font-ar" onclick="jumpToName('${escHtml(c).replace(/'/g, "\\'")}')">${escHtml(c)}</button>`
@@ -3658,6 +3915,220 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     executeSearch(false);
     showToast(`شہر: ${city}`);
   };
+
+  // --- Interactive Family Tree (D3 hierarchy, pan/zoom, collapsible groups) ---
+  let _ftSvg = null;
+  let _ftZoom = null;
+  let _ftExtents = null;
+  let _ftResizeTimer = null;
+  const _ftCollapsed = new Set();
+  function ftCollapseKey(id) { return (state.activeDetailKey || state.activeDetailIdx || 0) + ':' + id; }
+
+  function buildFamilyTreeData(rec) {
+    if (!rec) return null;
+    const clean = v => (v && String(v).trim().toLowerCase() !== 'none') ? String(v).trim() : '';
+    const makeMembers = (val, relation) => splitFamilyNames(clean(val)).map((name, idx) => ({
+      id: relation + '-' + idx,
+      type: 'member',
+      relation,
+      name,
+      children: []
+    }));
+    const makeGroup = (id, relation, label, members) => members.length ? {
+      id, type: 'group', relation, label,
+      collapsed: _ftCollapsed.has(ftCollapseKey(id)),
+      children: members
+    } : null;
+    const groups = [
+      makeGroup('g-parents', 'parents', 'والدین', [...makeMembers(rec.father, 'parent'), ...makeMembers(rec.mother, 'parent')]),
+      makeGroup('g-siblings', 'siblings', 'بھائی بہن', makeMembers(rec.siblings, 'sibling')),
+      makeGroup('g-spouses', 'spouses', 'ازواج', makeMembers(rec.spouses, 'spouse')),
+      makeGroup('g-children', 'children', 'اولاد', makeMembers(rec.children, 'child'))
+    ].filter(Boolean);
+    if (!groups.length) return null;
+    return {
+      id: 'root',
+      type: 'root',
+      relation: 'self',
+      name: rec.arName || (state.lang === 'en' ? 'Narrator' : 'راوی'),
+      children: groups
+    };
+  }
+
+  function fitFamilyTree(animate) {
+    const d3 = window.d3;
+    if (!d3 || !_ftSvg || !_ftZoom || !_ftExtents) return;
+    const { minX, maxX, minY, maxY, W, H } = _ftExtents;
+    const pad = 18;
+    const boxW = Math.max(1, maxX - minX);
+    const boxH = Math.max(1, maxY - minY);
+    const k = Math.max(0.2, Math.min(1.15, (W - pad * 2) / boxW, (H - pad * 2) / boxH));
+    const tx = W / 2 - k * ((minX + maxX) / 2);
+    const ty = H / 2 - k * ((minY + maxY) / 2);
+    const transform = d3.zoomIdentity.translate(tx, ty).scale(k);
+    if (animate) _ftSvg.transition().duration(220).call(_ftZoom.transform, transform);
+    else _ftSvg.call(_ftZoom.transform, transform);
+  }
+
+  window.familyTreeFit = function() { fitFamilyTree(true); };
+  window.familyTreeZoom = function(dir) {
+    if (!_ftSvg || !_ftZoom) return;
+    _ftSvg.transition().duration(180).call(_ftZoom.scaleBy, dir > 0 ? 1.28 : 0.78);
+  };
+
+  function renderFamilyTree() {
+    const canvas = document.getElementById('familyTreeCanvas');
+    if (!canvas) return;
+    const rec = state.records[state.activeDetailIdx];
+    const data = buildFamilyTreeData(rec);
+    _ftSvg = null;
+    _ftZoom = null;
+    _ftExtents = null;
+    if (!data) {
+      canvas.innerHTML = `<div class="family-tree-empty">خاندانی معلومات دستیاب نہیں</div>`;
+      return;
+    }
+    const d3 = window.d3;
+    if (!d3 || !d3.hierarchy || !d3.tree || !d3.zoom) {
+      canvas.innerHTML = `<div class="family-tree-empty"><span>شجرہ لائبریری لوڈ نہیں ہو سکی۔</span><button type="button" class="chip chip-soft text-xs" onclick="setFamilyViewMode('list')">فہرست ویو پر جائیں</button></div>`;
+      if (window.lucide) lucide.createIcons();
+      return;
+    }
+    const W = Math.max(260, canvas.clientWidth || 320);
+    const H = Math.max(260, canvas.clientHeight || 340);
+    const rtl = document.documentElement.dir !== 'ltr';
+    const root = d3.hierarchy(data, d => d.collapsed ? null : d.children);
+    const NODE_H = { root: 44, group: 34, member: 34 };
+    const layout = d3.tree()
+      .nodeSize([46, 176])
+      .separation((a, b) => (a.parent === b.parent ? 1 : 1.1));
+    layout(root);
+
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    root.each(d => {
+      const label = d.data.type === 'group'
+        ? `${d.data.label} (${d.data.children.length})`
+        : d.data.name;
+      const h = NODE_H[d.data.type] || 34;
+      const w = Math.min(214, Math.max(d.data.type === 'group' ? 84 : 96, Math.ceil(label.length * 7.4) + 28));
+      d._label = label;
+      d._w = w;
+      d._h = h;
+      d._sx = (rtl ? -1 : 1) * d.y;
+      d._sy = d.x;
+      minX = Math.min(minX, d._sx - w / 2);
+      maxX = Math.max(maxX, d._sx + w / 2);
+      minY = Math.min(minY, d._sy - h / 2);
+      maxY = Math.max(maxY, d._sy + h / 2);
+    });
+
+    canvas.innerHTML = '';
+    const svg = d3.select(canvas).append('svg')
+      .attr('width', W)
+      .attr('height', H)
+      .attr('viewBox', `0 0 ${W} ${H}`)
+      .attr('role', 'img')
+      .attr('aria-label', 'خاندانی شجرہ — ' + (data.name || ''));
+    const viewport = svg.append('g').attr('class', 'ft-viewport');
+
+    viewport.selectAll('path.ft-link')
+      .data(root.links())
+      .enter().append('path')
+      .attr('class', 'ft-link')
+      .attr('d', link => {
+        const s = link.source, t = link.target;
+        const dir = rtl ? -1 : 1;
+        const sx = s._sx + dir * (s._w / 2);
+        const tx = t._sx - dir * (t._w / 2);
+        const mx = (sx + tx) / 2;
+        return `M${sx},${s._sy} C${mx},${s._sy} ${mx},${t._sy} ${tx},${t._sy}`;
+      });
+
+    const nodes = viewport.selectAll('g.ft-node')
+      .data(root.descendants())
+      .enter().append('g')
+      .attr('class', d => `ft-node ft-node-${d.data.type}`)
+      .attr('data-rel', d => d.data.relation || '')
+      .attr('transform', d => `translate(${d._sx},${d._sy})`)
+      .attr('tabindex', d => d.data.type === 'root' ? null : 0)
+      .attr('role', d => d.data.type === 'root' ? 'img' : 'button')
+      .attr('aria-label', d => d.data.type === 'member'
+        ? `تلاش کریں: ${d.data.name}`
+        : (d.data.type === 'group' ? `${d._label} — کھولیں یا بند کریں` : d.data.name));
+
+    nodes.append('rect')
+      .attr('x', d => -d._w / 2)
+      .attr('y', d => -d._h / 2)
+      .attr('width', d => d._w)
+      .attr('height', d => d._h)
+      .attr('rx', d => d.data.type === 'root' ? 14 : 10)
+      .attr('ry', d => d.data.type === 'root' ? 14 : 10);
+
+    nodes.append('text')
+      .attr('text-anchor', 'middle')
+      .attr('dominant-baseline', 'central')
+      .attr('direction', 'rtl')
+      .attr('x', 0)
+      .attr('y', 0)
+      .text(d => d._label.length > 28 ? d._label.slice(0, 26) + '…' : d._label);
+
+    nodes.append('title').text(d => d.data.type === 'group'
+      ? `${d._label} — کلک کریں کھولنے/بند کرنے کے لیے`
+      : (d.data.type === 'member' ? `${d.data.name} — تلاش کے لیے کلک کریں` : d.data.name));
+
+    const activateNode = (d) => {
+      if (d.data.type === 'group') {
+        const key = ftCollapseKey(d.data.id);
+        if (_ftCollapsed.has(key)) _ftCollapsed.delete(key);
+        else _ftCollapsed.add(key);
+        renderFamilyTree();
+      } else if (d.data.type === 'member') {
+        jumpToName(d.data.name);
+      }
+    };
+    nodes.on('click', (event, d) => {
+      event.stopPropagation();
+      activateNode(d);
+    }).on('keydown', (event, d) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        activateNode(d);
+      }
+    });
+
+    _ftSvg = svg;
+    _ftZoom = d3.zoom()
+      .scaleExtent([0.2, 3])
+      .on('zoom', event => { viewport.attr('transform', event.transform); });
+    svg.call(_ftZoom).on('dblclick.zoom', null);
+    _ftExtents = { minX, maxX, minY, maxY, W, H };
+    fitFamilyTree(false);
+  }
+
+  window.setFamilyViewMode = function(mode) {
+    const m = mode === 'tree' ? 'tree' : 'list';
+    state.familyViewMode = m;
+    store.set('rijal_family_view', m);
+    const listEl = document.getElementById('familyListView');
+    const treeEl = document.getElementById('familyTreeView');
+    if (!listEl || !treeEl) return;
+    listEl.classList.toggle('hidden', m === 'tree');
+    treeEl.classList.toggle('hidden', m !== 'tree');
+    document.querySelectorAll('.ft-mode-btn').forEach(b => {
+      const on = b.getAttribute('data-ft-mode') === m;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (m === 'tree') renderFamilyTree();
+  };
+
+  window.addEventListener('resize', () => {
+    if (state.familyViewMode !== 'tree') return;
+    const treeEl = document.getElementById('familyTreeView');
+    if (!treeEl || treeEl.classList.contains('hidden')) return;
+    clearTimeout(_ftResizeTimer);
+    _ftResizeTimer = setTimeout(() => renderFamilyTree(), 180);
+  });
 
   window.openNarratorDetail = function(idx) {
     const rec = state.records[idx];
@@ -3763,16 +4234,47 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
       ].filter(x => x.val && x.val.toLowerCase() !== 'none');
 
       if (famFields.length) {
+        const isTreeMode = state.familyViewMode === 'tree';
         bodyHtml += `
-          <div class="card p-3.5 space-y-3">
-            <div class="text-xs font-bold flex items-center gap-1.5" style="color: var(--primary);">
-              <i data-lucide="users" class="w-4 h-4"></i> خاندان و نسب (Interactive Family Tree — کسی بھی نام پر کلک کریں)
+          <div class="card p-3.5 space-y-3" id="familySectionCard">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-bold flex items-center gap-1.5" style="color: var(--primary);">
+                <i data-lucide="users" class="w-4 h-4"></i>
+                <span>خاندان و نسب (Interactive Family Tree — کسی بھی نام پر کلک کریں)</span>
+              </div>
+              <div class="ft-view-switch" role="group" aria-label="خاندان ویو موڈ (Family view mode)">
+                <button type="button" class="ft-mode-btn ${isTreeMode ? '' : 'active'}" data-ft-mode="list" onclick="setFamilyViewMode('list')" aria-pressed="${isTreeMode ? 'false' : 'true'}">
+                  <i data-lucide="list" class="w-4 h-4"></i><span>فہرست</span>
+                </button>
+                <button type="button" class="ft-mode-btn ${isTreeMode ? 'active' : ''}" data-ft-mode="tree" onclick="setFamilyViewMode('tree')" aria-pressed="${isTreeMode ? 'true' : 'false'}">
+                  <i data-lucide="network" class="w-4 h-4"></i><span>شجرہ (Tree)</span>
+                </button>
+              </div>
             </div>
-            ${famFields.map(f => `
-              <div>
-                <div class="text-xs font-bold mb-1" style="color: var(--text-subtle);">${f.label}</div>
-                ${renderClickableNames(f.val)}
-              </div>`).join('')}
+            <div id="familyListView" class="${isTreeMode ? 'hidden' : ''} space-y-3">
+              ${famFields.map(f => `
+                <div>
+                  <div class="text-xs font-bold mb-1" style="color: var(--text-subtle);">${f.label}</div>
+                  ${renderClickableNames(f.val)}
+                </div>`).join('')}
+            </div>
+            <div id="familyTreeView" class="${isTreeMode ? '' : 'hidden'} space-y-2.5">
+              <div class="ft-toolbar">
+                <span class="text-xs" style="color: var(--text-subtle);">زوم اور گھسیٹ کر شجرہ دیکھیں — گروپ پر کلک کر کے کھولیں/بند کریں</span>
+                <div class="ft-zoom-group">
+                  <button type="button" class="ft-zoom-btn" onclick="familyTreeZoom(-1)" title="Zoom out" aria-label="Zoom out"><i data-lucide="zoom-out" class="w-4 h-4"></i></button>
+                  <button type="button" class="ft-zoom-btn" onclick="familyTreeFit()" title="Fit to view" aria-label="Fit tree"><i data-lucide="maximize-2" class="w-4 h-4"></i></button>
+                  <button type="button" class="ft-zoom-btn" onclick="familyTreeZoom(1)" title="Zoom in" aria-label="Zoom in"><i data-lucide="zoom-in" class="w-4 h-4"></i></button>
+                </div>
+              </div>
+              <div id="familyTreeCanvas" class="family-tree-canvas" role="img" aria-label="خاندانی شجرہ (Family tree)"></div>
+              <div class="ft-legend" aria-hidden="true">
+                <span><i class="ft-dot ft-dot-parent"></i>والدین</span>
+                <span><i class="ft-dot ft-dot-sibling"></i>بھائی بہن</span>
+                <span><i class="ft-dot ft-dot-spouse"></i>ازواج</span>
+                <span><i class="ft-dot ft-dot-child"></i>اولاد</span>
+              </div>
+            </div>
           </div>`;
       }
     } else if (rec.type === 'doc') {
@@ -3832,6 +4334,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     renderDetailMuslimSection(idx);
     renderRijalArLink(idx);
     lucide.createIcons();
+    if (state.familyViewMode === 'tree') renderFamilyTree();
   };
 
   window.saveDetailNote = function() {
@@ -7050,6 +7553,27 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     store.set('rijal_font_scale', String(n));
   };
 
+  window.setSheetScale = function(val, opts) {
+    const n = Math.max(90, Math.min(180, parseInt(val, 10) || 120));
+    state.sheetScale = n;
+    document.documentElement.style.setProperty('--sheet-scale', (n / 100).toFixed(2));
+    document.querySelectorAll('.sheet-scale-pct').forEach(el => {
+      el.textContent = n + '%';
+      el.setAttribute('aria-label', `Reset text size (${n}%)`);
+    });
+    store.set('rijal_sheet_scale', String(n));
+    if (opts && opts.toast) showToast(`متن کا سائز: ${n}%`);
+    return n;
+  };
+
+  window.adjustSheetScale = function(delta) {
+    setSheetScale((state.sheetScale || 120) + (parseInt(delta, 10) || 0), { toast: true });
+  };
+
+  window.resetSheetScale = function() {
+    setSheetScale(120, { toast: true });
+  };
+
   window.setScriptFont = function(val) {
     state.scriptFont = val;
     const map = {
@@ -7721,6 +8245,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     }
     setTheme(state.theme);
     setFontScale(state.fontScale);
+    setSheetScale(state.sheetScale);
     setScriptFont(state.scriptFont);
     applyLanguage();
     renderRegexGuideCards();
