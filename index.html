@@ -907,6 +907,12 @@
   @media (min-width: 640px) { .family-tree-canvas { height: 420px; } }
   .family-tree-canvas svg { display: block; width: 100%; height: 100%; cursor: grab; }
   .family-tree-canvas svg:active { cursor: grabbing; }
+  .family-tree-canvas.ft-fit-pulse { animation: ftFitPulse 0.5s ease-out; }
+  @keyframes ftFitPulse {
+    0% { box-shadow: inset 0 0 0 0 var(--primary); }
+    35% { box-shadow: inset 0 0 0 3px var(--primary); }
+    100% { box-shadow: inset 0 0 0 3px transparent; }
+  }
   .ft-link { fill: none; stroke: var(--border); stroke-width: 1.8; stroke-linecap: round; }
   .ft-node { cursor: pointer; outline: none; }
   .ft-node rect { stroke-width: 1.4; transition: stroke-width 0.12s; }
@@ -4077,11 +4083,28 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     };
   }
 
+  function pulseFamilyTree(viewId) {
+    const view = _ftViews[viewId];
+    const canvas = view && view.canvas;
+    if (!canvas) return;
+    canvas.classList.remove('ft-fit-pulse');
+    void canvas.offsetWidth;
+    canvas.classList.add('ft-fit-pulse');
+  }
+
   function fitFamilyTree(viewId, animate) {
     const d3 = window.d3;
     const view = _ftViews[viewId];
     if (!d3 || !view || !view.svg || !view.zoom || !view.extents) return;
-    const { minX, maxX, minY, maxY, W, H } = view.extents;
+    const ext = view.extents;
+    const liveW = view.canvas ? Math.round(view.canvas.clientWidth) : 0;
+    const liveH = view.canvas ? Math.round(view.canvas.clientHeight) : 0;
+    if (liveW >= 200 && liveH >= 200 && (liveW !== ext.W || liveH !== ext.H)) {
+      ext.W = liveW;
+      ext.H = liveH;
+      view.svg.attr('width', liveW).attr('height', liveH).attr('viewBox', `0 0 ${liveW} ${liveH}`);
+    }
+    const { minX, maxX, minY, maxY, W, H } = ext;
     const pad = 18;
     const boxW = Math.max(1, maxX - minX);
     const boxH = Math.max(1, maxY - minY);
@@ -4089,15 +4112,39 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     const tx = W / 2 - k * ((minX + maxX) / 2);
     const ty = H / 2 - k * ((minY + maxY) / 2);
     const transform = d3.zoomIdentity.translate(tx, ty).scale(k);
-    if (animate) view.svg.transition().duration(220).call(view.zoom.transform, transform);
-    else view.svg.call(view.zoom.transform, transform);
+    const applyDirect = () => {
+      if (typeof view.svg.interrupt === 'function') view.svg.interrupt();
+      view.svg.call(view.zoom.transform, transform);
+    };
+    clearTimeout(view._fitTimer);
+    if (animate) {
+      pulseFamilyTree(viewId);
+      if (typeof view.svg.transition === 'function') {
+        view.svg.interrupt();
+        view.svg.transition().duration(220).call(view.zoom.transform, transform);
+        // Guarantee the final fitted transform even if the transition is interrupted.
+        view._fitTimer = setTimeout(() => {
+          const node = view.svg.node && view.svg.node();
+          if (!node || !d3.zoomTransform) return;
+          const cur = d3.zoomTransform(node);
+          if (Math.abs(cur.k - k) > 0.002 || Math.abs(cur.x - tx) > 0.5 || Math.abs(cur.y - ty) > 0.5) applyDirect();
+        }, 280);
+        return;
+      }
+    }
+    applyDirect();
   }
 
   window.familyTreeFit = function(viewId) { fitFamilyTree(viewId || 'detail', true); };
   window.familyTreeZoom = function(dir, viewId) {
     const view = _ftViews[viewId || 'detail'];
     if (!view || !view.svg || !view.zoom) return;
-    view.svg.transition().duration(180).call(view.zoom.scaleBy, dir > 0 ? 1.28 : 0.78);
+    const factor = dir > 0 ? 1.28 : 0.78;
+    if (typeof view.svg.transition === 'function') {
+      view.svg.interrupt().transition().duration(180).call(view.zoom.scaleBy, factor);
+    } else {
+      view.svg.interrupt().call(view.zoom.scaleBy, factor);
+    }
   };
 
   function renderFamilyTreeInto(viewId, canvasId, rec, fallbackListButton) {
@@ -4225,7 +4272,11 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
       .scaleExtent([0.2, 3])
       .on('zoom', event => { viewport.attr('transform', event.transform); });
     svg.call(zoom).on('dblclick.zoom', null);
-    _ftViews[viewId] = { svg, zoom, extents: { minX, maxX, minY, maxY, W, H } };
+    svg.on('dblclick.ftfit', event => {
+      const target = event.target;
+      if (!target || !target.closest || !target.closest('.ft-node')) fitFamilyTree(viewId, true);
+    });
+    _ftViews[viewId] = { svg, zoom, canvas, extents: { minX, maxX, minY, maxY, W, H } };
     fitFamilyTree(viewId, false);
   }
 
