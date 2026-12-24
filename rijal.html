@@ -3122,8 +3122,9 @@
           <span class="text-xs" style="color: var(--text-subtle);">زوم اور گھسیٹ کر شجرہ دیکھیں — گروپ پر کلک کر کے کھولیں/بند کریں</span>
           <div class="ft-zoom-group">
             <button type="button" class="ft-zoom-btn" onclick="familyTreeZoom(-1, 'sheet')" title="Zoom out" aria-label="Zoom out"><i data-lucide="zoom-out" class="w-4 h-4"></i></button>
-            <button type="button" class="ft-zoom-btn" onclick="familyTreeFit('sheet')" title="Fit to view" aria-label="Fit tree"><i data-lucide="maximize-2" class="w-4 h-4"></i></button>
+            <button type="button" class="ft-zoom-btn" onclick="familyTreeFit('sheet')" title="Fit to view" aria-label="Fit tree"><i data-lucide="scan" class="w-4 h-4"></i></button>
             <button type="button" class="ft-zoom-btn" onclick="familyTreeZoom(1, 'sheet')" title="Zoom in" aria-label="Zoom in"><i data-lucide="zoom-in" class="w-4 h-4"></i></button>
+            <button type="button" class="ft-zoom-btn" onclick="toggleFullscreen()" title="Fullscreen" aria-label="Toggle fullscreen"><i data-lucide="maximize-2" class="w-4 h-4"></i></button>
           </div>
         </div>
         <div id="ftSheetCanvas" class="family-tree-canvas" role="img" aria-label="خاندانی شجرہ (Family tree)"></div>
@@ -4993,8 +4994,9 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
                 <span class="text-xs" style="color: var(--text-subtle);">زوم اور گھسیٹ کر شجرہ دیکھیں — گروپ پر کلک کر کے کھولیں/بند کریں</span>
                 <div class="ft-zoom-group">
                   <button type="button" class="ft-zoom-btn" onclick="familyTreeZoom(-1)" title="Zoom out" aria-label="Zoom out"><i data-lucide="zoom-out" class="w-4 h-4"></i></button>
-                  <button type="button" class="ft-zoom-btn" onclick="familyTreeFit()" title="Fit to view" aria-label="Fit tree"><i data-lucide="maximize-2" class="w-4 h-4"></i></button>
+                  <button type="button" class="ft-zoom-btn" onclick="familyTreeFit()" title="Fit to view" aria-label="Fit tree"><i data-lucide="scan" class="w-4 h-4"></i></button>
                   <button type="button" class="ft-zoom-btn" onclick="familyTreeZoom(1)" title="Zoom in" aria-label="Zoom in"><i data-lucide="zoom-in" class="w-4 h-4"></i></button>
+                  <button type="button" class="ft-zoom-btn" onclick="toggleFullscreen()" title="Fullscreen" aria-label="Toggle fullscreen"><i data-lucide="maximize-2" class="w-4 h-4"></i></button>
                 </div>
               </div>
               <div id="familyTreeCanvas" class="family-tree-canvas" role="img" aria-label="خاندانی شجرہ (Family tree)"></div>
