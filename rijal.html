@@ -1476,6 +1476,66 @@
 
   .ft-zoom-btn .lucide, .ft-zoom-btn svg { width: 18px; height: 18px; }
 
+  .ft-picker-results {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 168px;
+    overflow-y: auto;
+    padding: 2px;
+  }
+
+  .ft-result-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-align: start;
+    cursor: pointer;
+    transition: background 0.12s var(--md-ease), border-color 0.12s var(--md-ease), color 0.12s var(--md-ease);
+  }
+
+  .ft-result-btn:hover {
+    background: var(--surface-2);
+    border-color: var(--border);
+  }
+
+  .ft-result-btn.selected {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+    color: var(--primary-text);
+  }
+
+  .ft-result-btn .lucide, .ft-result-btn svg { color: var(--text-subtle); }
+  .ft-result-btn.selected .lucide, .ft-result-btn.selected svg { color: var(--primary); }
+
+  .ft-result-name {
+    font-family: var(--font-ar);
+    font-size: 13.5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ft-result-more {
+    padding: 4px;
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--text-subtle);
+  }
+
+  #ftSheetCanvas { height: 360px; }
+  @media (min-width: 640px) { #ftSheetCanvas { height: 500px; } }
+
   .family-tree-canvas {
     position: relative;
     width: 100%;
@@ -2250,7 +2310,10 @@
               <i data-lucide="moon" class="w-4 h-4"></i>
             </button>
           </div>
-          <button type="button" class="icon-btn hidden sm:inline-flex" onclick="toggleFullscreen()" title="Fullscreen Mode">
+          <button type="button" class="icon-btn" id="btnOpenFamilyTree" onclick="openFamilyTreeSheet()" title="شجرہ نسب / Family Tree" aria-label="Open Family Tree">
+            <i data-lucide="network" class="w-4 h-4"></i>
+          </button>
+          <button type="button" class="icon-btn hidden sm:inline-flex" onclick="toggleFullscreen()" title="Fullscreen Mode" aria-label="Fullscreen Mode">
             <i data-lucide="maximize-2" class="w-4 h-4"></i>
           </button>
         </div>
@@ -3015,6 +3078,58 @@
   </div>
 </div>
 
+<div id="familyTreeSheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="familyTreeSheetTitle" onclick="if(event.target===this)closeSheet('familyTreeSheet')">
+  <div class="sheet-panel">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div class="flex flex-col gap-1 min-w-0 flex-1">
+        <h2 id="familyTreeSheetTitle" class="font-ar font-bold text-lg sm:text-xl leading-tight truncate" style="color: var(--text);">شجرہ نسب <span class="text-sm font-bold" style="font-family: var(--font-ui);">(Family Tree)</span></h2>
+        <p id="ftSheetSubtitle" class="text-xs truncate" style="color: var(--text-subtle);">راوی منتخب کریں</p>
+      </div>
+      <button type="button" class="icon-btn shrink-0" onclick="closeSheet('familyTreeSheet')" aria-label="Close"><i data-lucide="x" class="w-5 h-5"></i></button>
+    </div>
+    <div class="p-4 sm:p-5 sheet-scroll space-y-4 sheet-readable">
+      <div class="card p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-xs font-bold flex items-center gap-1.5" style="color: var(--primary);">
+            <i data-lucide="user-search" class="w-4 h-4"></i>
+            <span>راوی تلاش کریں</span>
+          </div>
+          <span id="ftCandidateCount" class="text-xs" style="color: var(--text-subtle);"></span>
+        </div>
+        <div class="search-box" style="min-height:44px;">
+          <i data-lucide="search" class="w-4 h-4 shrink-0" style="color: var(--primary);"></i>
+          <input type="text" id="ftNarratorSearch" class="search-input" dir="auto" autocomplete="off"
+                 aria-label="Search narrator for family tree"
+                 placeholder="راوی کا نام لکھیں... (مثلاً: عبد الله بن عباس)"
+                 oninput="filterFamilyTreeNarrators(this.value)">
+          <button type="button" id="ftClearSearch" class="hidden icon-btn w-8 h-8" onclick="clearFamilyTreeSearch()" aria-label="Clear search">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div id="ftNarratorResults" class="ft-picker-results" role="listbox" aria-label="Family tree narrators"></div>
+      </div>
+      <div class="space-y-2.5">
+        <div class="ft-toolbar">
+          <span class="text-xs" style="color: var(--text-subtle);">زوم اور گھسیٹ کر شجرہ دیکھیں — گروپ پر کلک کر کے کھولیں/بند کریں</span>
+          <div class="ft-zoom-group">
+            <button type="button" class="ft-zoom-btn" onclick="familyTreeZoom(-1, 'sheet')" title="Zoom out" aria-label="Zoom out"><i data-lucide="zoom-out" class="w-4 h-4"></i></button>
+            <button type="button" class="ft-zoom-btn" onclick="familyTreeFit('sheet')" title="Fit to view" aria-label="Fit tree"><i data-lucide="maximize-2" class="w-4 h-4"></i></button>
+            <button type="button" class="ft-zoom-btn" onclick="familyTreeZoom(1, 'sheet')" title="Zoom in" aria-label="Zoom in"><i data-lucide="zoom-in" class="w-4 h-4"></i></button>
+          </div>
+        </div>
+        <div id="ftSheetCanvas" class="family-tree-canvas" role="img" aria-label="خاندانی شجرہ (Family tree)"></div>
+        <div class="ft-legend" aria-hidden="true">
+          <span><i class="ft-dot ft-dot-parent"></i>والدین</span>
+          <span><i class="ft-dot ft-dot-sibling"></i>بھائی بہن</span>
+          <span><i class="ft-dot ft-dot-spouse"></i>ازواج</span>
+          <span><i class="ft-dot ft-dot-child"></i>اولاد</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <button type="button" id="fabScrollTop" class="fab-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Scroll to top" aria-label="Scroll to top">
   <i data-lucide="arrow-up" class="w-5 h-5"></i>
 </button>
@@ -3366,6 +3481,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     fontScale: parseInt(store.get('rijal_font_scale', '100'), 10) || 100,
     sheetScale: parseInt(store.get('rijal_sheet_scale', '120'), 10) || 120,
     familyViewMode: store.get('rijal_family_view', 'list') === 'tree' ? 'tree' : 'list',
+    ftSheetIdx: -1,
     scriptFont: store.get('rijal_script_font', 'amiri'),
     dbSourceName: 'Embedded Preview',
     isFullDb: false,
@@ -4327,6 +4443,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
 
   window.jumpToName = function(name) {
     closeSheet('detailSheet');
+    closeSheet('familyTreeSheet');
     switchTab('search');
     // Take first 3 meaningful words for best recall
     const clean = name.replace(/\(.*?\)/g, '').trim().split(/\s+/).slice(0, 3).join(' ');
@@ -4348,12 +4465,36 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
   };
 
   // --- Interactive Family Tree (D3 hierarchy, pan/zoom, collapsible groups) ---
-  let _ftSvg = null;
-  let _ftZoom = null;
-  let _ftExtents = null;
+  const _ftViews = {};
   let _ftResizeTimer = null;
   const _ftCollapsed = new Set();
-  function ftCollapseKey(id) { return (state.activeDetailKey || state.activeDetailIdx || 0) + ':' + id; }
+  const _FT_RESULT_LIMIT = 60;
+  function ftHasFamily(rec) {
+    if (!rec || rec.type !== 'structured') return false;
+    return ['father', 'mother', 'siblings', 'spouses', 'children'].some(k => {
+      const v = rec[k];
+      return v && String(v).trim() && String(v).trim().toLowerCase() !== 'none';
+    });
+  }
+  function ftCollapseKey(rec, id) { return ((rec && (rec.key || rec.idx)) || 0) + ':' + id; }
+  function getFamilyTreeCandidates() {
+    if (state._ftCandidatesSrc === state.records && state._ftCandidates) return state._ftCandidates;
+    const list = [];
+    (state.records || []).forEach(rec => {
+      if (!ftHasFamily(rec)) return;
+      const ar = (rec.arName || '').trim();
+      const en = (rec.enName || '').trim();
+      const kunyah = (rec.kunyah || '').trim();
+      list.push({
+        idx: rec.idx,
+        name: ar || en || ('#' + rec.idx),
+        norm: normalizeArabicUrdu(ar + ' ' + en + ' ' + kunyah)
+      });
+    });
+    state._ftCandidatesSrc = state.records;
+    state._ftCandidates = list;
+    return list;
+  }
 
   function buildFamilyTreeData(rec) {
     if (!rec) return null;
@@ -4367,7 +4508,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     }));
     const makeGroup = (id, relation, label, members) => members.length ? {
       id, type: 'group', relation, label,
-      collapsed: _ftCollapsed.has(ftCollapseKey(id)),
+      collapsed: _ftCollapsed.has(ftCollapseKey(rec, id)),
       children: members
     } : null;
     const groups = [
@@ -4386,10 +4527,11 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     };
   }
 
-  function fitFamilyTree(animate) {
+  function fitFamilyTree(viewId, animate) {
     const d3 = window.d3;
-    if (!d3 || !_ftSvg || !_ftZoom || !_ftExtents) return;
-    const { minX, maxX, minY, maxY, W, H } = _ftExtents;
+    const view = _ftViews[viewId];
+    if (!d3 || !view || !view.svg || !view.zoom || !view.extents) return;
+    const { minX, maxX, minY, maxY, W, H } = view.extents;
     const pad = 18;
     const boxW = Math.max(1, maxX - minX);
     const boxH = Math.max(1, maxY - minY);
@@ -4397,31 +4539,33 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     const tx = W / 2 - k * ((minX + maxX) / 2);
     const ty = H / 2 - k * ((minY + maxY) / 2);
     const transform = d3.zoomIdentity.translate(tx, ty).scale(k);
-    if (animate) _ftSvg.transition().duration(220).call(_ftZoom.transform, transform);
-    else _ftSvg.call(_ftZoom.transform, transform);
+    if (animate) view.svg.transition().duration(220).call(view.zoom.transform, transform);
+    else view.svg.call(view.zoom.transform, transform);
   }
 
-  window.familyTreeFit = function() { fitFamilyTree(true); };
-  window.familyTreeZoom = function(dir) {
-    if (!_ftSvg || !_ftZoom) return;
-    _ftSvg.transition().duration(180).call(_ftZoom.scaleBy, dir > 0 ? 1.28 : 0.78);
+  window.familyTreeFit = function(viewId) { fitFamilyTree(viewId || 'detail', true); };
+  window.familyTreeZoom = function(dir, viewId) {
+    const view = _ftViews[viewId || 'detail'];
+    if (!view || !view.svg || !view.zoom) return;
+    view.svg.transition().duration(180).call(view.zoom.scaleBy, dir > 0 ? 1.28 : 0.78);
   };
 
-  function renderFamilyTree() {
-    const canvas = document.getElementById('familyTreeCanvas');
+  function renderFamilyTreeInto(viewId, canvasId, rec, fallbackListButton) {
+    const canvas = document.getElementById(canvasId);
     if (!canvas) return;
-    const rec = state.records[state.activeDetailIdx];
+    _ftViews[viewId] = null;
+    if (!ftHasFamily(rec)) {
+      canvas.innerHTML = `<div class="family-tree-empty">خاندانی معلومات دستیاب نہیں</div>`;
+      return;
+    }
     const data = buildFamilyTreeData(rec);
-    _ftSvg = null;
-    _ftZoom = null;
-    _ftExtents = null;
     if (!data) {
       canvas.innerHTML = `<div class="family-tree-empty">خاندانی معلومات دستیاب نہیں</div>`;
       return;
     }
     const d3 = window.d3;
     if (!d3 || !d3.hierarchy || !d3.tree || !d3.zoom) {
-      canvas.innerHTML = `<div class="family-tree-empty"><span>شجرہ لائبریری لوڈ نہیں ہو سکی۔</span><button type="button" class="chip chip-soft text-xs" onclick="setFamilyViewMode('list')">فہرست ویو پر جائیں</button></div>`;
+      canvas.innerHTML = `<div class="family-tree-empty"><span>شجرہ لائبریری لوڈ نہیں ہو سکی۔</span>${fallbackListButton ? `<button type="button" class="chip chip-soft text-xs" onclick="setFamilyViewMode('list')">فہرست ویو پر جائیں</button>` : ''}</div>`;
       if (window.lucide) lucide.createIcons();
       return;
     }
@@ -4509,10 +4653,10 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
 
     const activateNode = (d) => {
       if (d.data.type === 'group') {
-        const key = ftCollapseKey(d.data.id);
+        const key = ftCollapseKey(rec, d.data.id);
         if (_ftCollapsed.has(key)) _ftCollapsed.delete(key);
         else _ftCollapsed.add(key);
-        renderFamilyTree();
+        renderFamilyTreeInto(viewId, canvasId, rec, fallbackListButton);
       } else if (d.data.type === 'member') {
         jumpToName(d.data.name);
       }
@@ -4527,14 +4671,114 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
       }
     });
 
-    _ftSvg = svg;
-    _ftZoom = d3.zoom()
+    const zoom = d3.zoom()
       .scaleExtent([0.2, 3])
       .on('zoom', event => { viewport.attr('transform', event.transform); });
-    svg.call(_ftZoom).on('dblclick.zoom', null);
-    _ftExtents = { minX, maxX, minY, maxY, W, H };
-    fitFamilyTree(false);
+    svg.call(zoom).on('dblclick.zoom', null);
+    _ftViews[viewId] = { svg, zoom, extents: { minX, maxX, minY, maxY, W, H } };
+    fitFamilyTree(viewId, false);
   }
+
+  function renderFamilyTree() {
+    renderFamilyTreeInto('detail', 'familyTreeCanvas', state.records[state.activeDetailIdx], true);
+  }
+
+  function renderFamilyTreeSheet() {
+    renderFamilyTreeInto('sheet', 'ftSheetCanvas', state.records[state.ftSheetIdx], false);
+  }
+
+  function renderFamilyTreePickerResults(list, query) {
+    const box = document.getElementById('ftNarratorResults');
+    const count = document.getElementById('ftCandidateCount');
+    if (count) {
+      count.textContent = query
+        ? `${list.length.toLocaleString('en-US')} نتائج`
+        : `کل ${list.length.toLocaleString('en-US')} راوی`;
+    }
+    if (!box) return;
+    if (!list.length) {
+      box.innerHTML = `<div class="ft-result-more">کوئی راوی نہیں ملا</div>`;
+      return;
+    }
+    const shown = list.slice(0, _FT_RESULT_LIMIT);
+    box.innerHTML = shown.map(c => `
+      <button type="button" class="ft-result-btn ${c.idx === state.ftSheetIdx ? 'selected' : ''}" data-ft-idx="${c.idx}" role="option" aria-selected="${c.idx === state.ftSheetIdx ? 'true' : 'false'}" onclick="selectFamilyTreeNarrator(${c.idx}, true)">
+        <span class="ft-result-name" dir="auto">${escHtml(c.name)}</span>
+        <i data-lucide="git-branch" class="w-3.5 h-3.5 shrink-0"></i>
+      </button>`).join('')
+      + (list.length > shown.length
+        ? `<div class="ft-result-more">مزید ${(list.length - shown.length).toLocaleString('en-US')} راوی — تلاش مختصر کریں</div>`
+        : '');
+    if (window.lucide) lucide.createIcons();
+  }
+
+  window.filterFamilyTreeNarrators = function(query) {
+    const raw = String(query || '').trim();
+    const clearBtn = document.getElementById('ftClearSearch');
+    if (clearBtn) clearBtn.classList.toggle('hidden', !raw);
+    const tokens = normalizeArabicUrdu(raw).split(/\s+/).filter(Boolean);
+    const all = getFamilyTreeCandidates();
+    const list = tokens.length ? all.filter(c => tokens.every(t => c.norm.includes(t))) : all;
+    renderFamilyTreePickerResults(list, tokens.length ? raw : '');
+  };
+
+  window.clearFamilyTreeSearch = function() {
+    const input = document.getElementById('ftNarratorSearch');
+    if (input) { input.value = ''; input.focus(); }
+    filterFamilyTreeNarrators('');
+  };
+
+  window.selectFamilyTreeNarrator = function(idx, scrollToTree) {
+    const rec = state.records[idx];
+    if (!rec || !ftHasFamily(rec)) return;
+    state.ftSheetIdx = idx;
+    document.querySelectorAll('#ftNarratorResults .ft-result-btn').forEach(btn => {
+      const on = parseInt(btn.dataset.ftIdx, 10) === idx;
+      btn.classList.toggle('selected', on);
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    const subtitle = document.getElementById('ftSheetSubtitle');
+    if (subtitle) subtitle.textContent = (rec.arName || '') + (rec.enName ? ' — ' + rec.enName : '');
+    renderFamilyTreeSheet();
+    if (scrollToTree) {
+      const canvas = document.getElementById('ftSheetCanvas');
+      if (canvas && canvas.scrollIntoView) canvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  };
+
+  window.openFamilyTreeSheet = function() {
+    if (!document.getElementById('familyTreeSheet')) return;
+    const candidates = getFamilyTreeCandidates();
+    openSheet('familyTreeSheet');
+    let defaultIdx = -1;
+    if (state.activeDetailIdx >= 0 && ftHasFamily(state.records[state.activeDetailIdx])) {
+      defaultIdx = state.activeDetailIdx;
+    }
+    if (defaultIdx < 0) {
+      for (const id of (state.displayIds || [])) {
+        const r = state.records[id];
+        if (ftHasFamily(r)) { defaultIdx = id; break; }
+      }
+    }
+    if (defaultIdx < 0 && candidates.length) defaultIdx = candidates[0].idx;
+    state.ftSheetIdx = defaultIdx;
+    const searchInput = document.getElementById('ftNarratorSearch');
+    if (searchInput) searchInput.value = '';
+    const clearBtn = document.getElementById('ftClearSearch');
+    if (clearBtn) clearBtn.classList.add('hidden');
+    renderFamilyTreePickerResults(candidates, '');
+    const subtitle = document.getElementById('ftSheetSubtitle');
+    if (defaultIdx >= 0 && state.records[defaultIdx]) {
+      const rec = state.records[defaultIdx];
+      if (subtitle) subtitle.textContent = (rec.arName || '') + (rec.enName ? ' — ' + rec.enName : '');
+      renderFamilyTreeSheet();
+    } else {
+      if (subtitle) subtitle.textContent = 'کوئی خاندانی ریکارڈ دستیاب نہیں';
+      const canvas = document.getElementById('ftSheetCanvas');
+      if (canvas) canvas.innerHTML = `<div class="family-tree-empty">خاندانی معلومات والا کوئی راوی نہیں ملا</div>`;
+    }
+    if (window.lucide) lucide.createIcons();
+  };
 
   window.setFamilyViewMode = function(mode) {
     const m = mode === 'tree' ? 'tree' : 'list';
@@ -4554,11 +4798,13 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
   };
 
   window.addEventListener('resize', () => {
-    if (state.familyViewMode !== 'tree') return;
-    const treeEl = document.getElementById('familyTreeView');
-    if (!treeEl || treeEl.classList.contains('hidden')) return;
     clearTimeout(_ftResizeTimer);
-    _ftResizeTimer = setTimeout(() => renderFamilyTree(), 180);
+    _ftResizeTimer = setTimeout(() => {
+      const treeEl = document.getElementById('familyTreeView');
+      if (state.familyViewMode === 'tree' && treeEl && !treeEl.classList.contains('hidden')) renderFamilyTree();
+      const sheetEl = document.getElementById('familyTreeSheet');
+      if (sheetEl && sheetEl.classList.contains('open') && state.ftSheetIdx >= 0) renderFamilyTreeSheet();
+    }, 180);
   });
 
   window.openNarratorDetail = function(idx) {
@@ -8223,6 +8469,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
       closeSheet('filterSheet');
       closeSheet('rijalSheet');
       closeSheet('bookSheet');
+      closeSheet('familyTreeSheet');
       closeConfirm(false);
     }
     if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
