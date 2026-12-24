@@ -1,4 +1,4 @@
-const APP_VERSION = '1798095153';
+const APP_VERSION = '1798095405';
 const PRECACHE_URLS = [
   "apple-touch-icon.png",
   "books/catalog.json",

@@ -913,6 +913,56 @@
     35% { box-shadow: inset 0 0 0 3px var(--primary); }
     100% { box-shadow: inset 0 0 0 3px transparent; }
   }
+
+  .ft-immersive {
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    display: none;
+    flex-direction: column;
+    background: var(--surface);
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .ft-immersive.open { display: flex; }
+  .ft-immersive-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+  .ft-immersive-title {
+    min-width: 0;
+    flex: 1;
+    font-family: var(--font-ar);
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .family-tree-canvas.ft-immersive-canvas {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto !important;
+    width: 100%;
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+  }
+  .ft-immersive-legend {
+    padding: 8px 12px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+  body.ft-immersive-open { overflow: hidden !important; }
   .ft-link { fill: none; stroke: var(--border); stroke-width: 1.8; stroke-linecap: round; }
   .ft-node { cursor: pointer; outline: none; }
   .ft-node rect { stroke-width: 1.4; transition: stroke-width 0.12s; }
@@ -2669,7 +2719,7 @@
             <button type="button" class="ft-zoom-btn" onclick="familyTreeZoom(-1, 'sheet')" title="Zoom out" aria-label="Zoom out"><i data-lucide="zoom-out" class="w-4 h-4"></i></button>
             <button type="button" class="ft-zoom-btn" onclick="familyTreeFit('sheet')" title="Fit to view" aria-label="Fit tree"><i data-lucide="scan" class="w-4 h-4"></i></button>
             <button type="button" class="ft-zoom-btn" onclick="familyTreeZoom(1, 'sheet')" title="Zoom in" aria-label="Zoom in"><i data-lucide="zoom-in" class="w-4 h-4"></i></button>
-            <button type="button" class="ft-zoom-btn" onclick="toggleFullscreen()" title="Fullscreen" aria-label="Toggle fullscreen"><i data-lucide="maximize-2" class="w-4 h-4"></i></button>
+            <button type="button" class="ft-zoom-btn" onclick="openTreeImmersive('sheet')" title="Immersive fullscreen tree" aria-label="Open tree in immersive fullscreen"><i data-lucide="maximize-2" class="w-4 h-4"></i></button>
           </div>
         </div>
         <div id="ftSheetCanvas" class="family-tree-canvas" role="img" aria-label="خاندانی شجرہ (Family tree)"></div>
@@ -2681,6 +2731,26 @@
         </div>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- ==================== IMMERSIVE TREE FULLSCREEN OVERLAY ==================== -->
+<div id="ftImmersive" class="ft-immersive" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="ftImmersiveTitle">
+  <div class="ft-immersive-bar">
+    <div class="ft-zoom-group">
+      <button type="button" class="ft-zoom-btn" onclick="familyTreeZoom(-1, 'immersive')" title="Zoom out" aria-label="Zoom out"><i data-lucide="zoom-out" class="w-4 h-4"></i></button>
+      <button type="button" class="ft-zoom-btn" onclick="familyTreeFit('immersive')" title="Fit to view" aria-label="Fit tree"><i data-lucide="scan" class="w-4 h-4"></i></button>
+      <button type="button" class="ft-zoom-btn" onclick="familyTreeZoom(1, 'immersive')" title="Zoom in" aria-label="Zoom in"><i data-lucide="zoom-in" class="w-4 h-4"></i></button>
+    </div>
+    <div id="ftImmersiveTitle" class="ft-immersive-title" dir="auto">شجرہ نسب</div>
+    <button type="button" id="ftImmersiveClose" class="ft-zoom-btn" onclick="closeTreeImmersive()" title="Exit immersive tree" aria-label="Exit immersive tree"><i data-lucide="minimize-2" class="w-4 h-4"></i></button>
+  </div>
+  <div id="ftImmersiveCanvas" class="family-tree-canvas ft-immersive-canvas" role="img" aria-label="خاندانی شجرہ (Immersive family tree)"></div>
+  <div class="ft-legend ft-immersive-legend" aria-hidden="true">
+    <span><i class="ft-dot ft-dot-parent"></i>والدین</span>
+    <span><i class="ft-dot ft-dot-sibling"></i>بھائی بہن</span>
+    <span><i class="ft-dot ft-dot-spouse"></i>ازواج</span>
+    <span><i class="ft-dot ft-dot-child"></i>اولاد</span>
   </div>
 </div>
 
@@ -3039,6 +3109,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     sheetScale: parseInt(store.get('rijal_sheet_scale', '120'), 10) || 120,
     familyViewMode: store.get('rijal_family_view', 'list') === 'tree' ? 'tree' : 'list',
     ftSheetIdx: -1,
+    ftImmersiveIdx: -1,
     scriptFont: store.get('rijal_script_font', 'amiri'),
     dbSourceName: 'Embedded Preview',
     isFullDb: false,
@@ -3999,6 +4070,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
   }
 
   window.jumpToName = function(name) {
+    closeTreeImmersive();
     closeSheet('detailSheet');
     closeSheet('familyTreeSheet');
     switchTab('search');
@@ -4289,6 +4361,44 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     renderFamilyTreeInto('sheet', 'ftSheetCanvas', state.records[state.ftSheetIdx], false);
   }
 
+  function renderTreeImmersive() {
+    const overlay = document.getElementById('ftImmersive');
+    if (!overlay || !overlay.classList.contains('open') || state.ftImmersiveIdx < 0) return;
+    renderFamilyTreeInto('immersive', 'ftImmersiveCanvas', state.records[state.ftImmersiveIdx], false);
+  }
+
+  window.openTreeImmersive = function(source, idx) {
+    const overlay = document.getElementById('ftImmersive');
+    if (!overlay) return;
+    let recIdx = typeof idx === 'number' ? idx : -1;
+    if (recIdx < 0) {
+      if (source === 'sheet') recIdx = state.ftSheetIdx;
+      else if (source === 'detail') recIdx = state.activeDetailIdx;
+    }
+    const rec = state.records[recIdx];
+    if (!ftHasFamily(rec)) return;
+    state.ftImmersiveIdx = recIdx;
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('ft-immersive-open');
+    const title = document.getElementById('ftImmersiveTitle');
+    if (title) title.textContent = (rec.arName || '') + (rec.enName ? ' — ' + rec.enName : '');
+    renderTreeImmersive();
+    if (window.lucide) lucide.createIcons();
+    const closeBtn = document.getElementById('ftImmersiveClose');
+    if (closeBtn && closeBtn.focus) closeBtn.focus({ preventScroll: true });
+  };
+
+  window.closeTreeImmersive = function() {
+    const overlay = document.getElementById('ftImmersive');
+    if (!overlay || !overlay.classList.contains('open')) return;
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('ft-immersive-open');
+    _ftViews.immersive = null;
+    state.ftImmersiveIdx = -1;
+  };
+
   function renderFamilyTreePickerResults(list, query) {
     const box = document.getElementById('ftNarratorResults');
     const count = document.getElementById('ftCandidateCount');
@@ -4406,6 +4516,8 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
       if (state.familyViewMode === 'tree' && treeEl && !treeEl.classList.contains('hidden')) renderFamilyTree();
       const sheetEl = document.getElementById('familyTreeSheet');
       if (sheetEl && sheetEl.classList.contains('open') && state.ftSheetIdx >= 0) renderFamilyTreeSheet();
+      const immEl = document.getElementById('ftImmersive');
+      if (immEl && immEl.classList.contains('open') && state.ftImmersiveIdx >= 0) renderTreeImmersive();
     }, 180);
   });
 
@@ -4544,7 +4656,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
                   <button type="button" class="ft-zoom-btn" onclick="familyTreeZoom(-1)" title="Zoom out" aria-label="Zoom out"><i data-lucide="zoom-out" class="w-4 h-4"></i></button>
                   <button type="button" class="ft-zoom-btn" onclick="familyTreeFit()" title="Fit to view" aria-label="Fit tree"><i data-lucide="scan" class="w-4 h-4"></i></button>
                   <button type="button" class="ft-zoom-btn" onclick="familyTreeZoom(1)" title="Zoom in" aria-label="Zoom in"><i data-lucide="zoom-in" class="w-4 h-4"></i></button>
-                  <button type="button" class="ft-zoom-btn" onclick="toggleFullscreen()" title="Fullscreen" aria-label="Toggle fullscreen"><i data-lucide="maximize-2" class="w-4 h-4"></i></button>
+                  <button type="button" class="ft-zoom-btn" onclick="openTreeImmersive('detail')" title="Immersive fullscreen tree" aria-label="Open tree in immersive fullscreen"><i data-lucide="maximize-2" class="w-4 h-4"></i></button>
                 </div>
               </div>
               <div id="familyTreeCanvas" class="family-tree-canvas" role="img" aria-label="خاندانی شجرہ (Family tree)"></div>
@@ -8063,6 +8175,11 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
   // --- Keyboard Shortcuts ---
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
+      const immEl = document.getElementById('ftImmersive');
+      if (immEl && immEl.classList.contains('open')) {
+        if (window.closeTreeImmersive) closeTreeImmersive();
+        return;
+      }
       closeSheet('detailSheet');
       closeSheet('filterSheet');
       closeSheet('rijalSheet');
