@@ -2714,8 +2714,9 @@
       </div>
       <div class="space-y-2.5">
         <div class="ft-toolbar">
-          <span class="text-xs" style="color: var(--text-subtle);">زوم اور گھسیٹ کر شجرہ دیکھیں — گروپ پر کلک کر کے کھولیں/بند کریں</span>
+          <span class="text-xs" style="color: var(--text-subtle);">زوم اور گھسیٹ کر شجرہ دیکھیں — کسی نام پر کلک کر کے اس کا شجرہ کھولیں، گروپ پر کلک کر کے کھولیں/بند کریں</span>
           <div class="ft-zoom-group">
+            <button type="button" id="ftBackSheet" class="ft-zoom-btn hidden" onclick="familyTreeBack('sheet')" title="پیچھے (Back)" aria-label="Back"><i data-lucide="arrow-right" class="w-4 h-4"></i></button>
             <button type="button" class="ft-zoom-btn" onclick="familyTreeZoom(-1, 'sheet')" title="Zoom out" aria-label="Zoom out"><i data-lucide="zoom-out" class="w-4 h-4"></i></button>
             <button type="button" class="ft-zoom-btn" onclick="familyTreeFit('sheet')" title="Fit to view" aria-label="Fit tree"><i data-lucide="scan" class="w-4 h-4"></i></button>
             <button type="button" class="ft-zoom-btn" onclick="familyTreeZoom(1, 'sheet')" title="Zoom in" aria-label="Zoom in"><i data-lucide="zoom-in" class="w-4 h-4"></i></button>
@@ -2738,6 +2739,7 @@
 <div id="ftImmersive" class="ft-immersive" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="ftImmersiveTitle">
   <div class="ft-immersive-bar">
     <div class="ft-zoom-group">
+      <button type="button" id="ftBackImmersive" class="ft-zoom-btn hidden" onclick="familyTreeBack('immersive')" title="پیچھے (Back)" aria-label="Back"><i data-lucide="arrow-right" class="w-4 h-4"></i></button>
       <button type="button" class="ft-zoom-btn" onclick="familyTreeZoom(-1, 'immersive')" title="Zoom out" aria-label="Zoom out"><i data-lucide="zoom-out" class="w-4 h-4"></i></button>
       <button type="button" class="ft-zoom-btn" onclick="familyTreeFit('immersive')" title="Fit to view" aria-label="Fit tree"><i data-lucide="scan" class="w-4 h-4"></i></button>
       <button type="button" class="ft-zoom-btn" onclick="familyTreeZoom(1, 'immersive')" title="Zoom in" aria-label="Zoom in"><i data-lucide="zoom-in" class="w-4 h-4"></i></button>
@@ -4125,6 +4127,142 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     return list;
   }
 
+  const _ftHistory = { detail: [], sheet: [], immersive: [] };
+  const _FT_BACK_BTN = { detail: 'ftBackDetail', sheet: 'ftBackSheet', immersive: 'ftBackImmersive' };
+  function updateFtBackButtons(viewId) {
+    Object.keys(_FT_BACK_BTN).forEach(v => {
+      if (viewId && viewId !== v) return;
+      const btn = document.getElementById(_FT_BACK_BTN[v]);
+      if (btn) btn.classList.toggle('hidden', !(_ftHistory[v] && _ftHistory[v].length));
+    });
+  }
+  function familyMatchNorm(s) {
+    return normalizeArabicUrdu(String(s || ''))
+      .replace(/[^\p{L}\p{N}\s]+/gu, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+  function familyStripAl(tok) {
+    return tok.length > 2 && tok.startsWith('ال') ? tok.slice(2) : tok;
+  }
+  function ensureFamilyNameIndex() {
+    if (state._ftNameIndexSrc === state.records && state._ftNameIndex) return state._ftNameIndex;
+    const list = [];
+    (state.records || []).forEach(rec => {
+      if (!rec || rec.type === 'doc') return;
+      const ar = familyMatchNorm(rec.arName);
+      const en = familyMatchNorm(rec.enName);
+      if (!ar && !en) return;
+      list.push({ idx: rec.idx, ar, en, arTokens: ar.split(' ').filter(Boolean), fam: ftHasFamily(rec) });
+    });
+    state._ftNameIndexSrc = state.records;
+    state._ftNameIndex = list;
+    return list;
+  }
+  function findFamilyNarrator(name, excludeIdx, requireFamily) {
+    const q = familyMatchNorm(name);
+    if (!q) return -1;
+    const qTokens = q.split(' ').filter(Boolean);
+    const qAl = qTokens.map(familyStripAl);
+    const index = ensureFamilyNameIndex();
+    let bestIdx = -1;
+    let bestTier = Infinity;
+    let bestScore = Infinity;
+    const consider = (c, tier, score) => {
+      if (c.idx === excludeIdx) return;
+      if (requireFamily && !c.fam) return;
+      const s = score + (c.fam ? 0 : 0.001);
+      if (tier < bestTier || (tier === bestTier && s < bestScore)) {
+        bestTier = tier;
+        bestScore = s;
+        bestIdx = c.idx;
+      }
+    };
+    for (const c of index) {
+      if (c.ar) {
+        const ar = c.ar;
+        if (ar === q || ar === 'ال' + q) { consider(c, 0, 0); continue; }
+        if (ar.startsWith(q + ' ') || ar.startsWith('ال' + q + ' ')) { consider(c, 1, ar.length - q.length); continue; }
+        if (q.startsWith(ar + ' ')) { consider(c, 1, q.length - ar.length + 0.5); continue; }
+        if (qTokens.every(t => c.arTokens.includes(t))) {
+          consider(c, 2, Math.abs(c.arTokens.length - qTokens.length)); continue;
+        }
+        if (qAl.every(t => c.arTokens.some(at => familyStripAl(at) === t))) {
+          consider(c, 3, Math.abs(c.arTokens.length - qTokens.length)); continue;
+        }
+      }
+      if (c.en) {
+        if (c.en === q) consider(c, 0.5, 0);
+        else if (c.en.startsWith(q + ' ')) consider(c, 1.5, c.en.length - q.length);
+      }
+    }
+    return bestIdx;
+  }
+
+  window.openFamilyMember = function(viewId, name, excludeIdx) {
+    const curIdx = viewId === 'sheet' ? state.ftSheetIdx : (viewId === 'detail' ? state.activeDetailIdx : state.ftImmersiveIdx);
+    const ex = (typeof excludeIdx === 'number' && excludeIdx >= 0) ? excludeIdx : curIdx;
+    let target = findFamilyNarrator(name, ex, true);
+    if (target < 0) target = findFamilyNarrator(name, ex, false);
+    if (target < 0) {
+      showToast(`«${name}» کا ریکارڈ نہیں ملا`);
+      return;
+    }
+    if (target === curIdx) return;
+    const targetRec = state.records[target];
+    if (viewId === 'detail') {
+      if (curIdx >= 0) _ftHistory.detail.push(curIdx);
+      state._ftKeepDetailHistory = true;
+      try { openNarratorDetail(target); }
+      finally { state._ftKeepDetailHistory = false; }
+      updateFtBackButtons('detail');
+      return;
+    }
+    if (!ftHasFamily(targetRec)) {
+      if (viewId === 'sheet') closeSheet('familyTreeSheet');
+      else if (viewId === 'immersive') closeTreeImmersive();
+      openNarratorDetail(target);
+      showToast(`«${targetRec.arName || name}» کا خاندانی ریکارڈ دستیاب نہیں — تفصیل کھول دی گئی`);
+      return;
+    }
+    if (viewId === 'sheet') {
+      if (curIdx >= 0) _ftHistory.sheet.push(curIdx);
+      selectFamilyTreeNarrator(target, false, true);
+      updateFtBackButtons('sheet');
+    } else if (viewId === 'immersive') {
+      if (curIdx >= 0) _ftHistory.immersive.push(curIdx);
+      state.ftImmersiveIdx = target;
+      const title = document.getElementById('ftImmersiveTitle');
+      if (title) title.textContent = (targetRec.arName || '') + (targetRec.enName ? ' — ' + targetRec.enName : '');
+      renderTreeImmersive();
+      updateFtBackButtons('immersive');
+    }
+  };
+
+  window.familyTreeBack = function(viewId) {
+    const stack = _ftHistory[viewId] || [];
+    let prev = -1;
+    while (stack.length) {
+      const p = stack.pop();
+      if (state.records[p]) { prev = p; break; }
+    }
+    updateFtBackButtons(viewId);
+    if (prev < 0) return;
+    if (viewId === 'detail') {
+      state._ftKeepDetailHistory = true;
+      try { openNarratorDetail(prev); }
+      finally { state._ftKeepDetailHistory = false; }
+    } else if (viewId === 'sheet') {
+      if (ftHasFamily(state.records[prev])) selectFamilyTreeNarrator(prev, false, true);
+    } else if (viewId === 'immersive') {
+      const rec = state.records[prev];
+      state.ftImmersiveIdx = prev;
+      const title = document.getElementById('ftImmersiveTitle');
+      if (title) title.textContent = (rec.arName || '') + (rec.enName ? ' — ' + rec.enName : '');
+      renderTreeImmersive();
+    }
+  };
+
   function buildFamilyTreeData(rec) {
     if (!rec) return null;
     const clean = v => (v && String(v).trim().toLowerCase() !== 'none') ? String(v).trim() : '';
@@ -4298,7 +4436,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
       .attr('tabindex', d => d.data.type === 'root' ? null : 0)
       .attr('role', d => d.data.type === 'root' ? 'img' : 'button')
       .attr('aria-label', d => d.data.type === 'member'
-        ? `تلاش کریں: ${d.data.name}`
+        ? `${d.data.name} — کھولیں`
         : (d.data.type === 'group' ? `${d._label} — کھولیں یا بند کریں` : d.data.name));
 
     nodes.append('rect')
@@ -4319,7 +4457,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
 
     nodes.append('title').text(d => d.data.type === 'group'
       ? `${d._label} — کلک کریں کھولنے/بند کرنے کے لیے`
-      : (d.data.type === 'member' ? `${d.data.name} — تلاش کے لیے کلک کریں` : d.data.name));
+      : (d.data.type === 'member' ? `${d.data.name} — اس راوی کا شجرہ کھولیں` : d.data.name));
 
     const activateNode = (d) => {
       if (d.data.type === 'group') {
@@ -4328,7 +4466,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
         else _ftCollapsed.add(key);
         renderFamilyTreeInto(viewId, canvasId, rec, fallbackListButton);
       } else if (d.data.type === 'member') {
-        jumpToName(d.data.name);
+        openFamilyMember(viewId, d.data.name, rec.idx);
       }
     };
     nodes.on('click', (event, d) => {
@@ -4377,6 +4515,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     }
     const rec = state.records[recIdx];
     if (!ftHasFamily(rec)) return;
+    _ftHistory.immersive = [];
     state.ftImmersiveIdx = recIdx;
     overlay.classList.add('open');
     overlay.setAttribute('aria-hidden', 'false');
@@ -4385,6 +4524,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     if (title) title.textContent = (rec.arName || '') + (rec.enName ? ' — ' + rec.enName : '');
     renderTreeImmersive();
     if (window.lucide) lucide.createIcons();
+    updateFtBackButtons('immersive');
     const closeBtn = document.getElementById('ftImmersiveClose');
     if (closeBtn && closeBtn.focus) closeBtn.focus({ preventScroll: true });
   };
@@ -4396,7 +4536,9 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     overlay.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('ft-immersive-open');
     _ftViews.immersive = null;
+    _ftHistory.immersive = [];
     state.ftImmersiveIdx = -1;
+    updateFtBackButtons('immersive');
   };
 
   function renderFamilyTreePickerResults(list, query) {
@@ -4440,9 +4582,13 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     filterFamilyTreeNarrators('');
   };
 
-  window.selectFamilyTreeNarrator = function(idx, scrollToTree) {
+  window.selectFamilyTreeNarrator = function(idx, scrollToTree, keepHistory) {
     const rec = state.records[idx];
     if (!rec || !ftHasFamily(rec)) return;
+    if (!keepHistory) {
+      _ftHistory.sheet = [];
+      updateFtBackButtons('sheet');
+    }
     state.ftSheetIdx = idx;
     document.querySelectorAll('#ftNarratorResults .ft-result-btn').forEach(btn => {
       const on = parseInt(btn.dataset.ftIdx, 10) === idx;
@@ -4461,6 +4607,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
   window.openFamilyTreeSheet = function() {
     if (!document.getElementById('familyTreeSheet')) return;
     const candidates = getFamilyTreeCandidates();
+    _ftHistory.sheet = [];
     openSheet('familyTreeSheet');
     let defaultIdx = -1;
     if (state.activeDetailIdx >= 0 && ftHasFamily(state.records[state.activeDetailIdx])) {
@@ -4490,6 +4637,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
       if (canvas) canvas.innerHTML = `<div class="family-tree-empty">خاندانی معلومات والا کوئی راوی نہیں ملا</div>`;
     }
     if (window.lucide) lucide.createIcons();
+    updateFtBackButtons('sheet');
   };
 
   window.setFamilyViewMode = function(mode) {
@@ -4524,6 +4672,10 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
   window.openNarratorDetail = function(idx) {
     const rec = state.records[idx];
     if (!rec) return;
+    if (!state._ftKeepDetailHistory) {
+      _ftHistory.detail = [];
+      updateFtBackButtons('detail');
+    }
     state.activeDetailIdx = idx;
     state.activeDetailKey = rec.key;
 
@@ -4651,8 +4803,9 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
             </div>
             <div id="familyTreeView" class="${isTreeMode ? '' : 'hidden'} space-y-2.5">
               <div class="ft-toolbar">
-                <span class="text-xs" style="color: var(--text-subtle);">زوم اور گھسیٹ کر شجرہ دیکھیں — گروپ پر کلک کر کے کھولیں/بند کریں</span>
+                <span class="text-xs" style="color: var(--text-subtle);">زوم اور گھسیٹ کر شجرہ دیکھیں — کسی نام پر کلک کر کے اس کا شجرہ کھولیں، گروپ پر کلک کر کے کھولیں/بند کریں</span>
                 <div class="ft-zoom-group">
+                  <button type="button" id="ftBackDetail" class="ft-zoom-btn hidden" onclick="familyTreeBack('detail')" title="پیچھے (Back)" aria-label="Back"><i data-lucide="arrow-right" class="w-4 h-4"></i></button>
                   <button type="button" class="ft-zoom-btn" onclick="familyTreeZoom(-1)" title="Zoom out" aria-label="Zoom out"><i data-lucide="zoom-out" class="w-4 h-4"></i></button>
                   <button type="button" class="ft-zoom-btn" onclick="familyTreeFit()" title="Fit to view" aria-label="Fit tree"><i data-lucide="scan" class="w-4 h-4"></i></button>
                   <button type="button" class="ft-zoom-btn" onclick="familyTreeZoom(1)" title="Zoom in" aria-label="Zoom in"><i data-lucide="zoom-in" class="w-4 h-4"></i></button>
