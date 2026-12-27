@@ -135,9 +135,10 @@ Deploy the folder to any static host (GitHub Pages, Netlify, Vercel, etc.). Open
 | `sahih_muslim_tashkeel.json` | Lazy-loaded vocalized (Tashkeel) matn array for the Sahih Muslim reader (~7.4 MB) |
 | `sahih_muslim_extra.json.gz` | Enrichment for the Sahih Muslim reader: grading, takhreej, Urdu translations, cross-references and narrator links (1.8 MB gzip) |
 | `tools/build_sm_extra.py` | Builder for the Sahih Muslim enrichment pack |
-| `rijal_ar/` | Arabic Rijal pack (gzip JSON): 34,109 profiles, Jarh & Ta'dil quotes, teacher/student edges, isnad appearances, book list and hadith index |
+| `rijal_ar/` | Arabic Rijal pack (gzip JSON): 34,109 profiles, Jarh & Ta'dil quotes, teacher/student edges, isnad appearances, book list, hadith index, and 68,909 verified English name transliterations (`names_en.json.gz`) |
 | `books/` | Hadith Books pack: `catalog.json` (all books with a `default` flag and shard size) plus per-book gzip shards. The 6 canonical books are bundled/installed; the other collections are listed and downloaded **only when the user selects them** |
 | `tools/build_rijal_ar.py` | Builder that reads the `islamicurdubooks-scraper` SQLite database and writes the `rijal_ar/` pack |
+| `tools/build_rijal_names_en.py` | Builder that packages the verified 68,909 Arabic→English rijal transliteration map into `rijal_ar/names_en.json.gz` |
 | `tools/build_hadith_books.py` | Builder that copies the scraper's per-book shards and generates `books/catalog.json` |
 | `quran.AM`, `seerat.AM`, `tareekh.AM`, `lughat.AM`, `arabi.AM`, `All.AM` | Alternate search scopes for `?Select` mode, built from the Maktaba Jibreel datasets (document records) |
 | `tools/build_alt_datasets.py` | Builder for the alternate `.AM` scopes (Qur'an parallel corpus + Maktaba Jibreel book datasets) |
@@ -205,17 +206,19 @@ The **رجال (عربی)** tab is fed by gzip-compressed JSON built from the `i
 | `meta.json` | Counts, 58-book list (`id, slug, name_ar, name_en, death`), shard count |
 | `profiles.json.gz` | 34,109 rows: `[rawy_id, name_short, kunyah, nasab, tabaqah, residence, death_text, country, kinship, travel, rank_ibn_hajar, rank_dhahabi, narrations, data.AM index, name_full, laqab, quotesCount, teachersCount, studentsCount, appearancesCount, deathYear]` |
 | `hadith_index.json.gz` | Global hadith index → `[book_id, hadith_number]` (337,440 entries) |
+| `names_en.json.gz` | 68,909 verified exact English transliterations (`ar` → `en`, plain ASCII, ~1.23 MB gzipped; 100.00% coverage across `profiles` names/kunyah/laqab/nasab/places, `edges`, `quotes` scholars, and `data.AM` Arabic-only USD entries) |
 | `quotes_00..15.json.gz` | Jarh & Ta'dil quotes per narrator: `[tab_key, scholar, quote, citation]`, sharded by `rawy_id % 16` |
 | `edges_00..15.json.gz` | `{t: [[rawy_id, name]], s: [...]}` teachers/students, sharded by `rawy_id % 16` |
 | `appear_00..15.json.gz` | Sorted global hadith indexes per narrator (isnad appearances), sharded by `rawy_id % 16` |
 
-The browser decompresses these with the native `DecompressionStream` API. `profiles` and `hadith_index` are cached in IndexedDB; the quote/edge/appearance shards are fetched lazily only when a profile is opened.
+The browser decompresses these with the native `DecompressionStream` API. `profiles`, `hadith_index`, and `names_en` are cached in IndexedDB (with `names_en.json.gz` enabling English display and search across Arabic Rijal cards, detail sheets, scholar badges, teacher/student chips, and `data.AM` USD entries); the quote/edge/appearance shards are fetched lazily only when a profile is opened.
 
-**Rebuild** (requires the scraper database):
+**Rebuild** (requires the scraper database / verified map):
 
 ```bash
 python tools/build_rijal_ar.py
 python tools/build_rijal_ar.py --db "C:/path/to/islamic_urdu_books.sqlite3"
+python tools/build_rijal_names_en.py
 ```
 
 Name links to `data.AM` are conservative: a profile is linked only when the normalized Arabic name has a single best candidate, optionally confirmed by kunyah, death year or residence. Unlinked profiles still offer a “search in data.AM” button.

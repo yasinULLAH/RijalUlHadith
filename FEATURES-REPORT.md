@@ -92,7 +92,7 @@
 |---|---|---|
 | **🔍 تلاش / Search** | Find any narrator | Search in 3 languages, use operators, apply filters, refine & sort, discover random narrators, export results, open details |
 | **📖 صحیح مسلم / Sahih Muslim** | Read and research Sahih Muslim | Sub-tab of **کتب**: browse 57 books and 1,353 chapters, search matn/narrators, toggle Tashkeel, click isnad narrators, copy/share hadiths |
-| **📜 رجال (عربی) / Arabic Rijal** | Jarh & Ta'dil research | Search 34,109 Arabic profiles, filter by tabaqah/rank, read 180,868 quotes with citations, explore teachers/students, see isnad appearances in 58 books, open the linked Urdu profile |
+| **📜 رجال (عربی) / Arabic Rijal** | Jarh & Ta'dil research | Search 34,109 Arabic profiles (in Arabic or English via 68,909 verified transliterations), filter by tabaqah/rank, read 180,868 quotes with citations, explore teachers/students, see isnad appearances in 58 books, open the linked Urdu profile |
 | **📚 کتب حدیث / Hadith Books** | Read the Sahih Sitta, 49 more collections on demand, and detailed Sahih Muslim | One **کتب** menu with two sub-tabs: *Sahih Sitta* (6 default books + 49 optional collections that download only when selected) and *Sahih Muslim (detailed)*. Switch books, filter chapters, search Arabic/Urdu/English or number, toggle tashkeel, read translations/takhreej/grading, open chain narrators, copy or step through hadiths |
 | **🧭 دریافت / Explore** | Understand the dataset | View KPIs, daily spotlight, quick collections, century chart, top cities |
 | **⚖️ موازنہ / Compare** | Compare narrators | Add up to 3 narrators, view overlap verdicts and shared cities, load example, clear list |
@@ -107,7 +107,8 @@
 | `index.html` | App | Full application shell, styles, markup, i18n, embedded preview, core engine |
 | `data.AM` | Dataset | 33,018 narrator records (newline-delimited UTF-8) |
 | `books/` | Dataset | Hadith Books pack: `catalog.json` (all books, `default` flag + size) and 55 per-book gzip shards — 6 default, 49 load on demand |
-| `rijal_ar/` | Dataset | Arabic Rijal pack (34,109 profiles, quotes, edges, appearances as gzip shards) |
+| `rijal_ar/` | Dataset | Arabic Rijal pack (34,109 profiles, quotes, edges, appearances as gzip shards, plus `names_en.json.gz` with 68,909 verified English transliterations) |
+| `tools/build_rijal_names_en.py` | Script | Packages verified Arabic→English rijal transliterations into `rijal_ar/names_en.json.gz` |
 | `eng_ur_db.js` | Dictionary | English→Urdu mapping (~9,970 entries) |
 | `fatawa.js` | Dictionary | 271 synonym groups |
 | `fatawa_eng.js` | Notes | English synonym replacement notes |
