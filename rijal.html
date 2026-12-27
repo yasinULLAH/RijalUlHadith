@@ -3793,6 +3793,12 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     renderSpotlight(false);
     updateSavedBadges();
 
+    if (typeof rijalArState !== 'undefined' && rijalArState.namesEn) {
+      applyRijalNamesEnToAmRecords(true);
+    } else if (typeof ensureRijalNamesEn === 'function' && isFull && (location.protocol === 'http:' || location.protocol === 'https:')) {
+      ensureRijalNamesEn().catch(() => {});
+    }
+
     const currentQuery = document.getElementById('txt').value.trim();
     if (currentQuery) {
       executeSearch(false);
@@ -7063,6 +7069,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
   const RA_SHARD_PREFIX = 'rijal_ra_shard_v1_';
   const RA_PROFILES_GZ_KEY = RA_SHARD_PREFIX + 'profiles';
   const RA_INDEX_GZ_KEY = RA_SHARD_PREFIX + 'hadith_index';
+  const RA_NAMES_EN_GZ_KEY = RA_SHARD_PREFIX + 'names_en';
   const RA_PAGE = 40;
   const RA_PROGRESS = { wrap: 'raLoadProgressWrap', bar: 'raLoadProgressBar', pct: 'raLoadPercent', detail: 'raLoadDetail', label: 'raLoadingText', phase: 'raLoadPhase' };
   // Fixed field order of profiles.json rows (keep in sync with build_rijal_ar.py).
@@ -7080,6 +7087,9 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     byId: null,
     byAm: null,
     norm: null,
+    namesEn: null,
+    namesEnPromise: null,
+    enIndexed: false,
     loadingPromise: null,
     loadError: null,
     query: '',
@@ -7224,6 +7234,97 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     }
   }
 
+  function raCleanKey(s) {
+    return String(s || '').replace(/\uFEFF/g, '').replace(/\s+/g, ' ').trim();
+  }
+
+  function raEn(text) {
+    const map = rijalArState.namesEn;
+    if (!map || !text) return '';
+    const k = raCleanKey(text);
+    return (k && map[k]) || '';
+  }
+
+  function raEnMulti(text) {
+    if (!rijalArState.namesEn || !text) return '';
+    const exact = raEn(text);
+    if (exact) return exact;
+    const parts = String(text).split(/[،,;/]+/).map(p => p.trim()).filter(Boolean);
+    if (parts.length <= 1) return '';
+    const mapped = parts.map(p => raEn(p)).filter(Boolean);
+    return mapped.length ? mapped.join(', ') : '';
+  }
+
+  function raEnName(row) {
+    return raEn(row[RA_NAME]) || raEn(row[RA_FULL]) || '';
+  }
+
+  function applyRijalNamesEnToAmRecords(skipRender) {
+    if (!rijalArState.namesEn || !Array.isArray(state.records) || !state.records.length) return 0;
+    let updated = 0;
+    for (let i = 0; i < state.records.length; i++) {
+      const rec = state.records[i];
+      if (!rec || rec.enName || rec.type !== 'usd' || !rec.arName) continue;
+      const en = raEn(rec.arName);
+      if (!en) continue;
+      rec.enName = en;
+      rec.normEnName = normalizeArabicUrdu(en);
+      rec.normName = normalizeArabicUrdu(rec.arName + ' ' + rec.enName + ' ' + rec.kunyah);
+      updated++;
+    }
+    if (updated > 0 && !skipRender) {
+      const input = document.getElementById('txt');
+      const currentQuery = input ? input.value.trim() : '';
+      if (currentQuery) executeSearch(false);
+      else showRandomNarrators();
+    }
+    return updated;
+  }
+
+  function indexRijalArNamesEn() {
+    if (!rijalArState.namesEn || !rijalArState.rows || !rijalArState.norm || rijalArState.enIndexed) return;
+    const rows = rijalArState.rows;
+    const normals = rijalArState.norm;
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      const extra = [
+        raEn(r[RA_NAME]),
+        raEn(r[RA_FULL]),
+        raEn(r[RA_KUNYAH]),
+        raEnMulti(r[RA_NASAB]),
+        raEnMulti(r[RA_RESIDENCE]),
+        raEnMulti(r[RA_COUNTRY]),
+        raEnMulti(r[RA_LAQAB])
+      ].filter(Boolean).join(' ');
+      if (extra) normals[i] = normals[i] + ' ' + normalizeArabicUrdu(extra);
+    }
+    rijalArState.enIndexed = true;
+    if (rijalArState.query) raApplySearch();
+  }
+
+  function ensureRijalNamesEn() {
+    if (rijalArState.namesEn) return Promise.resolve(rijalArState.namesEn);
+    if (rijalArState.namesEnPromise) return rijalArState.namesEnPromise;
+    rijalArState.namesEnPromise = (async () => {
+      try {
+        const text = await raFetchTextWithFallback(RA_BASE + 'names_en.json.gz', RA_NAMES_EN_GZ_KEY, null);
+        const parsed = JSON.parse(text);
+        if (!parsed || typeof parsed !== 'object') return null;
+        rijalArState.namesEn = parsed;
+        rijalArState.enIndexed = false;
+        applyRijalNamesEnToAmRecords(false);
+        indexRijalArNamesEn();
+        if (rijalArState.rows && !rijalArState.query) renderRijalArResults(true);
+        return parsed;
+      } catch (e) {
+        return null;
+      } finally {
+        rijalArState.namesEnPromise = null;
+      }
+    })();
+    return rijalArState.namesEnPromise;
+  }
+
   function ensureRijalArData() {
     if (rijalArState.rows) return Promise.resolve(rijalArState.rows);
     if (rijalArState.loadingPromise) return rijalArState.loadingPromise;
@@ -7232,6 +7333,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
 
     rijalArState.loadingPromise = (async () => {
       const meta = await raLoadMeta();
+      const namesEnTask = ensureRijalNamesEn().catch(() => null);
 
       const profText = await raFetchTextWithFallback(RA_BASE + 'profiles.json.gz', RA_PROFILES_GZ_KEY, RA_PROFILES_KEY, (pct, got, total) => {
         setLoadProgress(RA_PROGRESS, pct * 0.55, got, total, raT('عربی رجال پروفائلز ڈاؤن لوڈ ہو رہے ہیں...', 'Downloading Arabic Rijal profiles...'));
@@ -7243,6 +7345,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
         const phase = document.getElementById(RA_PROGRESS.phase);
         if (phase) phase.textContent = raT('حدیث انڈیکس', 'Hadith index');
       });
+      await namesEnTask;
       const prof = JSON.parse(profText);
       const rows = (prof && prof.p) || [];
       if (!rows.length) throw new Error('Empty Arabic Rijal dataset');
@@ -7254,6 +7357,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
       rijalArState.byId = new Map();
       rijalArState.byAm = new Map();
       rijalArState.norm = new Array(rows.length);
+      rijalArState.enIndexed = false;
       const normals = new Array(rows.length);
       for (let i = 0; i < rows.length; i++) {
         const r = rows[i];
@@ -7265,6 +7369,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
         ].join(' '));
       }
       rijalArState.norm = normals;
+      indexRijalArNamesEn();
       rijalArState.loadingPromise = null;
       rijalArState.loadError = null;
       afterRijalArDataLoaded();
@@ -7361,10 +7466,12 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
 
   function raCardHtml(row) {
     const id = row[RA_ID];
+    const enName = raEnName(row);
+    const kunyahEn = raEn(row[RA_KUNYAH]);
     const ranks = raRankBadges(row).slice(0, 2).map(([who, txt]) =>
       `<span class="badge badge-amber badge-nowrap" title="${escHtml(who)}">${escHtml(txt.length > 34 ? txt.slice(0, 34) + '…' : txt)}</span>`).join('');
     const metaBits = [
-      row[RA_KUNYAH] ? `<span>کنیت: ${escHtml(row[RA_KUNYAH])}</span>` : '',
+      row[RA_KUNYAH] ? `<span title="${escHtml(kunyahEn)}">کنیت: ${escHtml(row[RA_KUNYAH])}</span>` : '',
       row[RA_TABAQAH] ? `<span>${escHtml(row[RA_TABAQAH])}</span>` : '',
       row[RA_DEATH] ? `<span>وفات: ${escHtml(row[RA_DEATH])}</span>` : ''
     ].filter(Boolean).join('<span style="opacity:.4;">·</span>');
@@ -7378,6 +7485,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
       <div class="flex items-start justify-between gap-2">
         <div class="min-w-0 flex-1">
           <h3 class="font-ar font-bold reader-title leading-snug break-words">${escHtml(raName(row))}</h3>
+          ${enName ? `<div class="text-xs font-medium leading-snug break-words mt-0.5" dir="ltr" style="color: var(--primary);">${escHtml(enName)}</div>` : ''}
           ${metaBits ? `<div class="text-xs mt-1 flex flex-wrap items-center gap-1.5" style="color: var(--md-text-muted);">${metaBits}</div>` : ''}
         </div>
         <i data-lucide="chevron-${document.documentElement.dir === 'ltr' ? 'right' : 'left'}" class="w-4 h-4 shrink-0 mt-1" style="color: var(--md-text-muted);"></i>
@@ -7528,6 +7636,9 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     await IDB.delete(RA_INDEX_KEY);
     await IDB.deleteByPrefix(RA_SHARD_PREFIX);
     rijalArState.rows = null;
+    rijalArState.namesEn = null;
+    rijalArState.namesEnPromise = null;
+    rijalArState.enIndexed = false;
     rijalArState.shards.clear();
     rijalArState.shardFiles.clear();
     rijalArState.shardLoads.clear();
@@ -7633,10 +7744,12 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     const body = document.getElementById('raDetailBody');
     if (!body) return;
     const raHeaderName = document.getElementById('raDetailHeaderName');
+    const detailEnName = raEnName(row);
+    const detailFullEn = row[RA_FULL] && row[RA_FULL] !== row[RA_NAME] ? raEn(row[RA_FULL]) : '';
     if (raHeaderName) {
       const nm = raName(row);
       raHeaderName.textContent = nm;
-      raHeaderName.title = nm;
+      raHeaderName.title = detailEnName ? `${nm} — ${detailEnName}` : nm;
     }
 
     const eraBadge = document.getElementById('raDetailEraBadge');
@@ -7665,15 +7778,23 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
       </div>`).join('');
 
     const infoRows = [
-      ['کنیت', row[RA_KUNYAH]], ['لقب', row[RA_LAQAB]], ['نسب', row[RA_NASAB]],
-      ['طبقہ', row[RA_TABAQAH]], ['قیام', row[RA_RESIDENCE]], ['وفات', row[RA_DEATH]],
-      ['مقامِ وفات', row[RA_COUNTRY]], ['نسبت/خاندان', row[RA_KINSHIP]], ['سفر', row[RA_TRAVEL]]
+      ['کنیت', row[RA_KUNYAH], raEn(row[RA_KUNYAH])],
+      ['لقب', row[RA_LAQAB], raEnMulti(row[RA_LAQAB])],
+      ['نسب', row[RA_NASAB], raEnMulti(row[RA_NASAB])],
+      ['طبقہ', row[RA_TABAQAH], ''],
+      ['قیام', row[RA_RESIDENCE], raEnMulti(row[RA_RESIDENCE])],
+      ['وفات', row[RA_DEATH], ''],
+      ['مقامِ وفات', row[RA_COUNTRY], raEnMulti(row[RA_COUNTRY])],
+      ['نسبت/خاندان', row[RA_KINSHIP], ''],
+      ['سفر', row[RA_TRAVEL], raEnMulti(row[RA_TRAVEL])]
     ].filter(x => x[1]);
 
     body.innerHTML = `
       <div class="p-3.5 sm:p-4 rounded-2xl space-y-1.5" style="background: var(--surface-2);">
         <h2 class="font-ar font-bold text-lg sm:text-xl leading-snug break-words">${escHtml(raName(row))}</h2>
+        ${detailEnName ? `<div class="text-sm font-semibold leading-snug break-words" dir="ltr" style="color: var(--primary);">${escHtml(detailEnName)}</div>` : ''}
         ${row[RA_FULL] && row[RA_FULL] !== row[RA_NAME] ? `<div class="font-ar text-sm leading-relaxed" style="color: var(--text-muted);">${escHtml(row[RA_FULL])}</div>` : ''}
+        ${detailFullEn && detailFullEn !== detailEnName ? `<div class="text-xs leading-relaxed break-words" dir="ltr" style="color: var(--text-subtle);">${escHtml(detailFullEn)}</div>` : ''}
         <div class="flex flex-wrap gap-1 pt-1">
           ${ranks.map(([who, txt]) => `<span class="badge badge-amber" title="${escHtml(who)}">${escHtml(who)}: ${escHtml(txt)}</span>`).join('')}
           ${row[RA_TABAQAH] ? `<span class="badge badge-slate">${escHtml(row[RA_TABAQAH])}</span>` : ''}
@@ -7691,9 +7812,10 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
 
       ${infoRows.length ? `<div class="card p-3.5 space-y-2">
         <div class="text-xs font-bold flex items-center gap-1.5" style="color: var(--primary);"><i data-lucide="id-card" class="w-4 h-4"></i> تعارف و نسب</div>
-        ${infoRows.map(([label, val]) => `<div class="text-xs font-ar leading-relaxed" dir="auto">
+        ${infoRows.map(([label, val, enVal]) => `<div class="text-xs font-ar leading-relaxed" dir="auto">
           <span class="font-bold" style="color: var(--text-subtle);">${label}:</span>
           <span style="color: var(--text);">${escHtml(val)}</span>
+          ${enVal ? `<div class="text-xs leading-snug break-words" dir="ltr" style="color: var(--text-muted);">${escHtml(enVal)}</div>` : ''}
         </div>`).join('')}
       </div>` : ''}
 
@@ -7774,7 +7896,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
         <summary class="cursor-pointer text-xs font-bold">${escHtml(label)} <span class="badge badge-slate">${arr.length}</span></summary>
         <div class="mt-2 space-y-2">${arr.map(q => `
           <div class="p-2 rounded-lg" style="background: var(--surface);">
-            ${q[1] ? `<span class="badge badge-emerald mb-1">${escHtml(q[1])}</span>` : ''}
+            ${q[1] ? `<span class="badge badge-emerald mb-1" title="${escHtml(raEn(q[1]))}">${escHtml(q[1])}${raEn(q[1]) ? ` <span dir="ltr" style="opacity:.82;font-weight:500;">· ${escHtml(raEn(q[1]))}</span>` : ''}</span>` : ''}
             <div class="font-ar text-sm leading-loose" dir="auto">${escHtml(q[2] || '')}</div>
             ${q[3] ? `<div class="text-xs mt-1" style="color: var(--text-subtle);">${escHtml(q[3])}</div>` : ''}
           </div>`).join('')}</div>
@@ -7796,8 +7918,9 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
         </div>
         ${arr.length ? `<div class="flex flex-wrap gap-1">${arr.map(e => {
           const known = rijalArState.byId.has(e[0]);
-          return `<button class="chip chip-soft text-xs ${known ? '' : 'opacity-70'}" onclick="${known ? `openRijalArDetail(${e[0]})` : `showToast('اس راوی کی تفصیلی پروفائل دستیاب نہیں')`}">
-            <span class="font-ar">${escHtml(e[1] || ('#' + e[0]))}</span></button>`;
+          const enEdge = raEn(e[1]);
+          return `<button class="chip chip-soft text-xs ${known ? '' : 'opacity-70'}" title="${escHtml(enEdge)}" onclick="${known ? `openRijalArDetail(${e[0]})` : `showToast('اس راوی کی تفصیلی پروفائل دستیاب نہیں')`}">
+            <span class="font-ar">${escHtml(e[1] || ('#' + e[0]))}</span>${enEdge ? `<span dir="ltr" style="opacity:.7;font-size:10px;margin-inline-start:4px;">(${escHtml(enEdge)})</span>` : ''}</button>`;
         }).join('')}</div>` : `<div class="text-xs" style="color: var(--text-subtle);">${emptyLabel}</div>`}
       </div>`;
     return block('اساتذہ (Teachers)', 'graduation-cap', teachers, 'کوئی استاذ درج نہیں') +
@@ -8923,10 +9046,11 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
     const hasMeta = keySet.has(RA_META_KEY);
     const hasProf = keySet.has(RA_PROFILES_GZ_KEY) || keySet.has(RA_PROFILES_KEY);
     const hasIdx = keySet.has(RA_INDEX_GZ_KEY) || keySet.has(RA_INDEX_KEY);
+    const hasNamesEn = keySet.has(RA_NAMES_EN_GZ_KEY);
     const shards = buildRijalArShardKeys();
     const raShardDone = shards.filter(s => keySet.has(s.key)).length;
-    const raTotal = 3 + shards.length;
-    const raDone = (hasMeta ? 1 : 0) + (hasProf ? 1 : 0) + (hasIdx ? 1 : 0) + raShardDone;
+    const raTotal = 4 + shards.length;
+    const raDone = (hasMeta ? 1 : 0) + (hasProf ? 1 : 0) + (hasIdx ? 1 : 0) + (hasNamesEn ? 1 : 0) + raShardDone;
 
     const smDone = (keySet.has(SM_DATA_KEY) ? 1 : 0) + (keySet.has(SM_EXTRA_KEY) ? 1 : 0) + (keySet.has(SM_TASHKEEL_KEY) ? 1 : 0);
     const coreBookIds = [1, 2, 3, 4, 5, 6];
@@ -8970,7 +9094,7 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
       booksBtn.innerHTML = `<i data-lucide="${booksDone === 6 ? 'check-circle-2' : 'book-down'}" class="w-3.5 h-3.5"></i> ${booksDone === 6 ? (state.lang === 'ur' ? 'بنیادی 6 کتب محفوظ ہیں' : 'Core 6 Books Saved') : (state.lang === 'ur' ? 'بنیادی 6 کتب محفوظ کریں (~33 MB)' : 'Save Core 6 Books (~33 MB)')}`;
     }
     if (window.lucide) lucide.createIcons();
-    return { keySet, hasUrdu, hasMeta, hasProf, hasIdx, shards, raDone, raTotal, smDone, booksDone, hasCatalog, coreComplete };
+    return { keySet, hasUrdu, hasMeta, hasProf, hasIdx, hasNamesEn, shards, raDone, raTotal, smDone, booksDone, hasCatalog, coreComplete };
   }
 
   function setOfflinePackProgress(show, label, done, total) {
@@ -9078,6 +9202,19 @@ window.EMBEDDED_SAMPLE_RECORDS = ["محمّد صلى الله عليه والس�
           if (!t || t.trim().startsWith('<')) return false;
           JSON.parse(t);
           await IDB.set(RA_INDEX_GZ_KEY, bytes);
+          return true;
+        }
+      });
+    }
+    if (!status.hasNamesEn) {
+      tasks.push({
+        label: 'names_en.json.gz',
+        run: async () => {
+          const bytes = await fetchBytesWithProgress(RA_BASE + 'names_en.json.gz');
+          const t = await gunzipBytes(bytes);
+          if (!t || t.trim().startsWith('<')) return false;
+          JSON.parse(t);
+          await IDB.set(RA_NAMES_EN_GZ_KEY, bytes);
           return true;
         }
       });
