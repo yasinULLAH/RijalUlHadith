@@ -1,19 +1,12 @@
 name: Build & Release Offline APK + Live APK + Windows EXE
 
 on:
-  push:
-    branches:
-      - main
-    paths-ignore:
-      - '**.md'
-      - 'social-preview.png'
   workflow_dispatch:
     inputs:
       rebuild_live:
         description: Force rebuild of the Live PWA APK
         type: boolean
         default: false
-
 permissions:
   contents: write
 
