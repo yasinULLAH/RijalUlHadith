@@ -751,16 +751,26 @@ self.addEventListener('install', (event) => {
         } catch (err) {}
       }
     }));
+    const hasIndex = await cache.match(new Request('index.html'), { ignoreSearch: true })
+      || await cache.match(new Request('./'), { ignoreSearch: true });
+    if (!hasIndex) {
+      throw new Error('Could not precache index.html');
+    }
     await self.skipWaiting();
   })());
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
-    const keys = await caches.keys();
-    await Promise.all(keys
-      .filter((key) => key !== CACHE_NAME && key !== RUNTIME_CACHE)
-      .map((key) => caches.delete(key)));
+    const newCache = await caches.open(CACHE_NAME);
+    const hasNewIndex = await newCache.match(new Request('index.html'), { ignoreSearch: true })
+      || await newCache.match(new Request('./'), { ignoreSearch: true });
+    if (hasNewIndex) {
+      const keys = await caches.keys();
+      await Promise.all(keys
+        .filter((key) => key !== CACHE_NAME && key !== RUNTIME_CACHE)
+        .map((key) => caches.delete(key)));
+    }
     await self.clients.claim();
   })());
 });
@@ -865,21 +875,23 @@ self.addEventListener('fetch', (event) => {
 
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
-      try {
-        const response = await fetchWithTimeout(request, 4500);
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await matchPage(cache, request);
+      const refresh = fetchWithTimeout(request, 8000).then((response) => {
         if (response && response.ok) {
-          const cache = await caches.open(CACHE_NAME);
-          cache.put(request, response.clone()).catch(() => {});
+          return cache.put(request, response.clone()).catch(() => {}).then(() => response);
         }
         return response;
-      } catch (error) {
-        const cache = await caches.open(CACHE_NAME);
-        const cached = await matchPage(cache, request);
-        if (cached) return cached;
-        const scopeIndex = new URL('index.html', self.registration.scope).toString();
-        return (await cache.match(scopeIndex, { ignoreSearch: true }))
-          || (await offlineFallback());
+      }).catch(() => null);
+      if (cached) {
+        event.waitUntil(refresh);
+        return cached;
       }
+      const response = await refresh;
+      if (response && response.ok) return response;
+      const scopeIndex = new URL('index.html', self.registration.scope).toString();
+      return (await cache.match(scopeIndex, { ignoreSearch: true }))
+        || (await offlineFallback());
     })());
     return;
   }

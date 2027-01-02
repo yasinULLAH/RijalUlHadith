@@ -1,4 +1,4 @@
-const APP_VERSION = '1798347022';
+const APP_VERSION = '1798347023';
 const PRECACHE_URLS = [
   "apple-touch-icon.png",
   "books/catalog.json",
@@ -88,16 +88,24 @@ self.addEventListener('install', (event) => {
         } catch (err) {}
       }
     }));
+    const indexCached = await cache.match(new Request('index.html'), { ignoreSearch: true });
+    if (!indexCached) {
+      throw new Error('Critical shell index.html not cached');
+    }
     await self.skipWaiting();
   })());
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
-    const keys = await caches.keys();
-    await Promise.all(keys
-      .filter((key) => key !== CACHE_NAME && key !== RUNTIME_CACHE)
-      .map((key) => caches.delete(key)));
+    const cache = await caches.open(CACHE_NAME);
+    const hasShell = await cache.match(new Request('index.html'), { ignoreSearch: true });
+    if (hasShell) {
+      const keys = await caches.keys();
+      await Promise.all(keys
+        .filter((key) => key !== CACHE_NAME && key !== RUNTIME_CACHE)
+        .map((key) => caches.delete(key)));
+    }
     await self.clients.claim();
   })());
 });
@@ -210,7 +218,10 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
       }).catch(() => null);
-      if (cached) return cached;
+      if (cached) {
+        event.waitUntil(refresh);
+        return cached;
+      }
       const response = await refresh;
       if (response && response.ok) return response;
       const scopeIndex = new URL('index.html', self.registration.scope).toString();

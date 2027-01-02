@@ -9,9 +9,14 @@ import android.content.Intent;
 import android.content.res.AssetFileDescriptor;
 import android.graphics.Color;
 import android.graphics.Insets;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -54,6 +59,8 @@ public class MainActivity extends Activity {
     private TextView errorMessageView;
     private String lastErrorDetails = "";
     private boolean mainFrameFailed = false;
+    private int coldStartRetries = 0;
+    private final Handler uiHandler = new Handler(Looper.getMainLooper());
     private ValueCallback<Uri[]> filePathCallback;
     private long lastBackPress = 0L;
 
@@ -158,8 +165,17 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
-                if (!mainFrameFailed && errorOverlay != null) {
-                    errorOverlay.setVisibility(View.GONE);
+                if (!mainFrameFailed && url != null && !url.startsWith("about:") && !url.startsWith("data:")) {
+                    coldStartRetries = 0;
+                    if (errorOverlay != null) {
+                        errorOverlay.setVisibility(View.GONE);
+                    }
+                    if (BuildConfig.IS_LIVE && isNetworkAvailable()) {
+                        try {
+                            view.getSettings().setCacheMode(WebSettings.LOAD_DEFAULT);
+                        } catch (Throwable ignored) {
+                        }
+                    }
                 }
             }
 
@@ -167,11 +183,26 @@ public class MainActivity extends Activity {
             public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
                 super.onReceivedError(view, request, error);
                 if (BuildConfig.IS_LIVE && request != null && request.isForMainFrame()) {
+                    int code = error != null ? error.getErrorCode() : -1;
+                    if (coldStartRetries < 2 && isRecoverableNetworkError(code)) {
+                        coldStartRetries++;
+                        try {
+                            view.getSettings().setCacheMode(WebSettings.LOAD_CACHE_ELSE_NETWORK);
+                        } catch (Throwable ignored) {
+                        }
+                        long delay = coldStartRetries == 1 ? 350L : 900L;
+                        uiHandler.postDelayed(() -> {
+                            if (webView != null) {
+                                mainFrameFailed = false;
+                                webView.loadUrl(getFlavorStartUrl());
+                            }
+                        }, delay);
+                        return;
+                    }
                     mainFrameFailed = true;
                     String desc = error != null && error.getDescription() != null
                             ? error.getDescription().toString()
                             : "Unknown network error";
-                    int code = error != null ? error.getErrorCode() : -1;
                     String url = request.getUrl() != null ? request.getUrl().toString() : getFlavorStartUrl();
                     showLiveError("URL: " + url + "\nCode: " + code + "\nError: " + desc);
                 }
@@ -223,6 +254,7 @@ public class MainActivity extends Activity {
             }
         });
 
+        applyCacheModeForNetwork();
         if (savedInstanceState != null) {
             webView.restoreState(savedInstanceState);
         } else {
@@ -269,9 +301,11 @@ public class MainActivity extends Activity {
         retryBtn.setTextColor(Color.WHITE);
         retryBtn.setBackgroundColor(Color.parseColor("#047857"));
         retryBtn.setOnClickListener(v -> {
+            coldStartRetries = 0;
             mainFrameFailed = false;
             errorOverlay.setVisibility(View.GONE);
             if (webView != null) {
+                applyCacheModeForNetwork();
                 webView.loadUrl(getFlavorStartUrl());
             }
         });
@@ -506,9 +540,40 @@ public class MainActivity extends Activity {
         filePathCallback = null;
     }
 
+    private boolean isNetworkAvailable() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return false;
+            Network network = cm.getActiveNetwork();
+            if (network == null) return false;
+            NetworkCapabilities caps = cm.getNetworkCapabilities(network);
+            return caps != null && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+        } catch (Throwable ignored) {
+            return true;
+        }
+    }
+
+    private void applyCacheModeForNetwork() {
+        try {
+            if (webView == null || !BuildConfig.IS_LIVE) return;
+            webView.getSettings().setCacheMode(isNetworkAvailable()
+                    ? WebSettings.LOAD_DEFAULT
+                    : WebSettings.LOAD_CACHE_ELSE_NETWORK);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private boolean isRecoverableNetworkError(int code) {
+        return code == WebViewClient.ERROR_HOST_LOOKUP
+                || code == WebViewClient.ERROR_CONNECT
+                || code == WebViewClient.ERROR_IO
+                || code == WebViewClient.ERROR_TIMEOUT;
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
+        applyCacheModeForNetwork();
         if (rootLayout != null) {
             rootLayout.post(this::hideSystemBars);
         } else {
@@ -561,6 +626,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        uiHandler.removeCallbacksAndMessages(null);
         if (webView != null) {
             webView.destroy();
             webView = null;
